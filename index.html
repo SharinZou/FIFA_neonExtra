@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>FIFA 26 — CHAMPIONS EDITION</title>
+<link rel="icon" href="data:,">
 <style>
   :root {
     --bg-deep: #060913;
@@ -915,7 +916,7 @@
   }
 
   .player-plate {
-    width: 248px;
+    width: 274px;
     background: rgba(7, 11, 22, 0.84);
     border: 1px solid rgba(255, 255, 255, 0.16);
     border-radius: 11px;
@@ -941,12 +942,13 @@
   }
 
   .pp-name {
-    font-size: 14px;
+    font-size: 13.5px;
     font-weight: 900;
-    letter-spacing: 0.7px;
+    letter-spacing: 0.6px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    min-width: 0;
   }
 
   .pp-num {
@@ -957,6 +959,8 @@
     border-radius: 4px;
     background: rgba(255, 255, 255, 0.12);
     color: var(--accent-cyan);
+    white-space: nowrap;
+    flex-shrink: 0;
   }
 
   .bar-track {
@@ -1263,7 +1267,7 @@
 
   .sub-cols {
     display: grid;
-    grid-template-columns: 1.15fr 0.85fr;
+    grid-template-columns: 1fr 1fr;
     gap: 12px;
   }
 
@@ -1278,10 +1282,10 @@
 
   .sub-row {
     display: grid;
-    grid-template-columns: 38px 1fr 34px 58px;
+    grid-template-columns: 34px minmax(0, 1fr) 26px 54px;
     align-items: center;
-    gap: 8px;
-    padding: 6px 9px;
+    gap: 6px;
+    padding: 6px 8px;
     border-radius: 7px;
     background: rgba(255, 255, 255, 0.045);
     border: 1px solid rgba(255, 255, 255, 0.08);
@@ -1318,10 +1322,19 @@
   }
 
   .sub-name {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
     font-weight: 800;
+    overflow: hidden;
+  }
+
+  .sub-name-txt {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    min-width: 0;
   }
 
   .sub-ovr {
@@ -1398,10 +1411,23 @@
     gap: 8px;
   }
 
+  @keyframes tiredAlertGlow {
+    0%, 100% {
+      border-color: #ff4d6d;
+      background: rgba(255, 46, 76, 0.24);
+      box-shadow: 0 0 0 0 rgba(255, 46, 76, 0.55);
+    }
+    50% {
+      border-color: #ff8fa3;
+      background: rgba(255, 46, 76, 0.38);
+      box-shadow: 0 0 14px 2px rgba(255, 46, 76, 0.65);
+    }
+  }
+
   .hud-icon-btn.tired-alert {
-    border-color: var(--accent-red);
-    color: #ff6b81;
-    animation: pulseDot 1.1s infinite;
+    border-color: #ff4d6d;
+    color: #fff2f5;
+    animation: tiredAlertGlow 1.2s ease-in-out infinite;
   }
 
   /* Scorebug Red Card Dots */
@@ -1861,6 +1887,7 @@
   .style-badge {
     display: none;
     align-items: center;
+    flex-shrink: 0;
     padding: 1px 5px;
     border-radius: 4px;
     font-size: 9px;
@@ -2306,8 +2333,8 @@
   #exportToast {
     position: fixed;
     left: 50%;
-    top: 24px;
-    transform: translateX(-50%) translateY(-16px);
+    top: 68px;
+    transform: translateX(-50%) translateY(-12px);
     padding: 9px 18px;
     border-radius: 999px;
     background: rgba(7, 16, 30, 0.94);
@@ -2672,7 +2699,7 @@
 
     <!-- ==================== PAUSE & TEAM MANAGEMENT MODAL ==================== -->
     <div id="pauseScreen" class="screen modal-screen">
-      <div class="modal-card" style="width:min(820px,94vw);">
+      <div class="modal-card" style="width:min(900px,95vw);">
         <div class="modal-header" style="margin-bottom:10px;">
           <div class="modal-kicker">MATCH PAUSED &bull; TEAM MANAGEMENT</div>
           <div class="modal-title" id="pauseScoreTitle">RMA 0 — 0 MCI</div>
@@ -14190,6 +14217,7 @@ window.FIFA = window.FIFA || {};
       };
 
       $('replayBanner').classList.remove('show');
+      if ($('subsBtn')) $('subsBtn').classList.remove('tired-alert');
       $('penHud').classList.add('show');
       $('penHomeName').textContent = s.teams[0].abbr;
       $('penAwayName').textContent = s.teams[1].abbr;
@@ -15870,7 +15898,7 @@ window.FIFA = window.FIFA || {};
         const styBadge = sty ? ` <span class="style-badge show style-${sty}">${sty}</span>` : '';
         return `<div class="sub-row${sel}${isBlocked}" data-starter-id="${p.id}">
           <span class="sub-role">${p.role}</span>
-          <span class="sub-name">#${p.num} ${p.name}${styBadge}${cardBadge}</span>
+          <span class="sub-name"><span class="sub-name-txt">#${p.num} ${p.name}</span>${styBadge}${cardBadge}</span>
           <span class="sub-ovr">${p.ovr}</span>
           <div class="sub-stam-wrap" title="Sprint ${pct}% | Max Energy Cap ${eng}%">
             <div class="sub-stam-track dual-fatigue">
@@ -15889,7 +15917,7 @@ window.FIFA = window.FIFA || {};
         const styBadge = sty ? ` <span class="style-badge show style-${sty}">${sty}</span>` : '';
         return `<div class="sub-row${usedCls}" data-bench-idx="${idx}">
           <span class="sub-role">${b.prefRole}</span>
-          <span class="sub-name">#${b.num} ${b.name}${styBadge}</span>
+          <span class="sub-name"><span class="sub-name-txt">#${b.num} ${b.name}</span>${styBadge}</span>
           <span class="sub-ovr">${b.ovr}</span>
           <div class="sub-stam-wrap">
             <div class="sub-stam-track"><div class="sub-stam-fill" style="width:${b.used ? 0 : 100}%;background:#00e676;"></div></div>
@@ -16033,6 +16061,7 @@ window.FIFA = window.FIFA || {};
       this.state.mode = 'menu';
       $('penHud').classList.remove('show');
       $('replayBanner').classList.remove('show');
+      if ($('subsBtn')) $('subsBtn').classList.remove('tired-alert');
       if ($('offsideCard')) $('offsideCard').classList.remove('show');
       if ($('advantageBadge')) $('advantageBadge').classList.remove('show');
       if ($('gkHoldBadge')) $('gkHoldBadge').classList.remove('show');
