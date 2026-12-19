@@ -3922,6 +3922,17 @@ window.FIFA = window.FIFA || {};
       return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
     }
 
+    float vnoise(vec2 p) {
+      vec2 i = floor(p);
+      vec2 f = fract(p);
+      vec2 u = f * f * (3.0 - 2.0 * f);
+      return mix(
+        mix(hash2(i), hash2(i + vec2(1.0, 0.0)), u.x),
+        mix(hash2(i + vec2(0.0, 1.0)), hash2(i + vec2(1.0, 1.0)), u.x),
+        u.y
+      );
+    }
+
     void main() {
       vec4 tex = uUseTex > 0.5 ? texture(uTex, vUv) : vec4(1.0);
       vec3 base = uIsFace > 0.5 ? mix(uColor.rgb, tex.rgb, tex.a) : (tex.rgb * uColor.rgb);
@@ -3931,11 +3942,38 @@ window.FIFA = window.FIFA || {};
       vec3 V = normalize(uCamPos - vWorldPos);
       vec3 L = normalize(uSunDir);
 
-      // Micro-blade turf sheen & realistic grazing velvet highlight on pitch!
+      // Micro-blade turf sheen, realistic grazing velvet highlight & match-worn soil patches on pitch!
+      float pitchWear = 0.0;
       if (uIsPitch > 0.5) {
         float micro = hash2(floor(vWorldPos.xz * 7.5)) * 0.065 - 0.032;
         base *= (1.0 + micro);
         N = normalize(N + vec3(micro * 0.8, 0.0, micro * 0.8));
+
+        // Realistic subtle worn turf / compacted soil in both 6-yard GK boxes, penalty spots & center spot
+        float ax = abs(vWorldPos.x);
+        float az = abs(vWorldPos.z);
+        float wNoise = vnoise(vWorldPos.xz * 0.85) * 0.65 + vnoise(vWorldPos.xz * 2.40) * 0.35;
+        float insideGoalLine = 1.0 - smoothstep(52.0, 53.0, ax);
+
+        // 6-yard goalkeeper box & goalmouth high-traffic boot wear
+        vec2 gkCore = vec2((ax - 50.6) / 3.1, vWorldPos.z / 5.2);
+        vec2 gkBox  = vec2((ax - 49.75) / 3.5, vWorldPos.z / 8.9);
+        float gkWear = (1.0 - smoothstep(0.22, 1.15, length(gkCore))) * 0.78
+                     + (1.0 - smoothstep(0.45, 1.12, length(gkBox))) * 0.34;
+        gkWear *= insideGoalLine;
+
+        // Penalty spots (+/- 41.5, 0) & center kickoff spot (0, 0)
+        float dPen = length(vec2(ax - 41.5, az));
+        float penWear = (1.0 - smoothstep(0.32, 2.20, dPen)) * 0.64;
+        float dCen = length(vWorldPos.xz);
+        float cenWear = (1.0 - smoothstep(0.38, 2.65, dCen)) * 0.52;
+
+        // Protect painted white chalk lines while allowing natural subtle turf scuffle
+        float lineProtect = smoothstep(0.56, 0.80, min(tex.r, min(tex.g, tex.b)));
+        pitchWear = clamp((gkWear + penWear + cenWear) * (0.58 + 0.58 * wNoise), 0.0, 0.72) * (1.0 - lineProtect * 0.74);
+
+        vec3 wornSoil = mix(vec3(0.30, 0.28, 0.14), vec3(0.24, 0.19, 0.11), smoothstep(0.22, 0.65, pitchWear));
+        base = mix(base, wornSoil, pitchWear * 0.56);
       }
 
       float wrap = uIsFace > 0.5 ? 0.26 : 0.0;
@@ -3965,7 +4003,7 @@ window.FIFA = window.FIFA || {};
         sp += pow(max(dot(N, normalize(fl1 + V)), 0.0), 42.0);
         sp += pow(max(dot(N, normalize(fl2 + V)), 0.0), 42.0);
         sp += pow(max(dot(N, normalize(fl3 + V)), 0.0), 42.0);
-        floodSpec = vec3(0.80, 0.89, 1.0) * sp * wetBoost * 0.24;
+        floodSpec = vec3(0.80, 0.89, 1.0) * sp * wetBoost * 0.24 * (1.0 - pitchWear * 0.38);
         // Broadcast pitch illumination pool (richer near touchlines, crisp center illumination)
         float centerPool = 1.0 - smoothstep(22.0, 76.0, length(vWorldPos.xz));
         base *= (0.86 + centerPool * 0.18);
@@ -4885,6 +4923,114 @@ window.FIFA = window.FIFA || {};
     return { tex: uploadTexture(gl, cvs, false), cols, rows };
   }
 
+  // Single-Player High-Contrast Jersey Texture for Interactive 3D Club Preview
+  function createSingleJerseyTexture(gl, playerName, playerNum, kit, isGK) {
+    const tileW = 256, tileH = 192;
+    const cvs = document.createElement('canvas');
+    cvs.width = tileW; cvs.height = tileH;
+    const ctx = cvs.getContext('2d');
+
+    const priHex = (kit && kit.primary) || '#1d4ed8';
+    const secHex = (kit && kit.secondary) || '#ffd147';
+    const gkHex  = (kit && kit.gk) || '#ff6b00';
+    const pat    = (kit && kit.pattern) || 'trim';
+    const priRgb = F.hexToRgb(priHex);
+    const luma   = priRgb[0] * 0.299 + priRgb[1] * 0.587 + priRgb[2] * 0.114;
+    const defaultTextCol = luma > 0.62 ? '#111827' : '#ffffff';
+
+    ctx.save();
+    ctx.translate(0, tileH);
+    ctx.scale(1, -1);
+
+    const baseCol = isGK ? gkHex : priHex;
+    const secCol  = isGK ? '#111827' : secHex;
+    const txtCol  = isGK ? '#111827' : defaultTextCol;
+
+    ctx.fillStyle = baseCol;
+    ctx.fillRect(0, 0, tileW, tileH);
+
+    ctx.fillStyle = luma > 0.62 ? 'rgba(0,0,0,0.04)' : 'rgba(255,255,255,0.04)';
+    for (let y = 0; y < tileH; y += 6) ctx.fillRect(0, y, tileW, 2);
+
+    if (!isGK && pat === 'stripes') {
+      ctx.fillStyle = secCol;
+      for (let sx = 0; sx < tileW; sx += 36) ctx.fillRect(sx, 0, 17, tileH);
+      ctx.fillStyle = baseCol;
+      ctx.fillRect(tileW * 0.61, 34, tileW * 0.28, tileH - 54);
+    } else if (!isGK && pat === 'sash') {
+      ctx.fillStyle = secCol;
+      ctx.beginPath();
+      ctx.moveTo(tileW * 0.14, 0);
+      ctx.lineTo(tileW * 0.28, 0);
+      ctx.lineTo(tileW * 0.42, tileH);
+      ctx.lineTo(tileW * 0.28, tileH);
+      ctx.closePath();
+      ctx.fill();
+    } else if (!isGK && pat === 'halves') {
+      ctx.fillStyle = secCol;
+      ctx.fillRect(0, 0, tileW * 0.09, tileH);
+      ctx.fillRect(tileW * 0.41, 0, tileW * 0.18, tileH);
+      ctx.fillRect(tileW * 0.91, 0, tileW * 0.09, tileH);
+    }
+
+    ctx.fillStyle = secCol;
+    ctx.fillRect(0, 0, tileW, 18);
+    ctx.fillStyle = 'rgba(0,0,0,0.16)';
+    ctx.fillRect(0, tileH - 10, tileW, 10);
+
+    const frontX = tileW * 0.25;
+    ctx.fillStyle = secCol;
+    ctx.beginPath();
+    ctx.arc(frontX + 20, 48, 9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+
+    ctx.fillStyle = txtCol;
+    ctx.fillRect(frontX - 24, 45, 11, 4);
+
+    ctx.save();
+    ctx.translate(frontX, 88);
+    ctx.scale(-1, 1);
+    ctx.fillStyle = txtCol;
+    ctx.globalAlpha = 0.88;
+    ctx.font = '900 13px "Segoe UI", Arial, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('FLY CHAMPIONS', 0, 0);
+    ctx.restore();
+    ctx.globalAlpha = 1.0;
+
+    const backX = tileW * 0.75;
+    const numCol = (!isGK && pat === 'stripes') ? '#ffd147' : txtCol;
+    ctx.save();
+    ctx.translate(backX, 0);
+    ctx.scale(-1, 1);
+    ctx.font = '900 13px "Segoe UI", Arial, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineWidth = 2.4;
+    ctx.strokeStyle = 'rgba(0,0,0,0.45)';
+    const rawName = String(playerName || 'STAR').toUpperCase();
+    const shortName = rawName.length > 11 ? rawName.slice(0, 10) : rawName;
+    ctx.strokeText(shortName, 0, 42);
+    ctx.fillStyle = numCol;
+    ctx.fillText(shortName, 0, 42);
+
+    ctx.font = '900 66px "Segoe UI", Impact, Arial, sans-serif';
+    ctx.lineWidth = 4.0;
+    ctx.strokeStyle = 'rgba(0,0,0,0.42)';
+    const numStr = String(playerNum != null ? playerNum : 10);
+    ctx.strokeText(numStr, 0, 106);
+    ctx.fillStyle = numCol;
+    ctx.fillText(numStr, 0, 106);
+    ctx.restore();
+
+    ctx.restore();
+    return uploadTexture(gl, cvs, false);
+  }
+
   // Photorealistic Champions League Pitch Turf Texture (2048x1024)
   function createPitchTexture(gl) {
     const W = 2048, H = 1024;
@@ -5278,6 +5424,16 @@ window.FIFA = window.FIFA || {};
       };
       this.torsoDraws = [];
       this.headDraws = [];
+
+      // Offscreen FBO & reusable state for zero-flicker Interactive 3D Player Preview + Ref card tracking
+      this._previewFbo = null;
+      this._previewJerseyTex = null;
+      this._previewJerseyKey = '';
+      this._previewProj = F.Mat4.create();
+      this._previewView = F.Mat4.create();
+      this._previewVP   = F.Mat4.create();
+      this._refCardPeak = 0;
+      this._createSingleJerseyTexture = createSingleJerseyTexture;
 
       // Upload Static Stadium Geometry
       this.stadiumInstVao = this.createStaticInstancedVao(this.boxMesh, this.stadiumData);
@@ -5694,10 +5850,11 @@ window.FIFA = window.FIFA || {};
   }
 
   // Push Sculpted Broadcast-Grade Footballer (22 unique athletes on pitch!)
-  RProto.pushPlayer = function(p, kit, isUserControlled) {
+  RProto.pushPlayer = function(p, kit, isUserControlled, ball = null) {
     const yaw = Math.PI * 0.5 - p.angle;
-    const speed = Math.hypot(p.vx, p.vz);
+    const speed = Math.hypot(p.vx || 0, p.vz || 0);
     const spNorm = F.clamp(speed / 9.2, 0, 1.18);
+    const animState = p.animState || p.anim || 'idle';
 
     const isGK = p.role === 'GK';
     const primary = isGK ? kit.gkRgb : kit.primaryRgb;
@@ -5709,7 +5866,7 @@ window.FIFA = window.FIFA || {};
     const bootCol = p.bootRgb;
 
     // Realistic height/build variation per player (1.76m – 1.94m)
-    const buildScale = isGK ? 1.05 : (0.96 + ((p.id * 17) % 10) * 0.011);
+    const buildScale = isGK ? 1.05 : (0.96 + (((p.id || 1) * 17) % 10) * 0.011);
     const s = buildScale;
 
     // Natural Upright Athletic Biomechanics (zero waist-fold shear!)
@@ -5729,8 +5886,9 @@ window.FIFA = window.FIFA || {};
     let lForeRollExtra = 0, rForeRollExtra = 0; // Inward forearm cross-body pump during athletic sprint!
     let lElbowFlex = 0.16, rElbowFlex = 0.16;
     let bob = 0;
+    let gkSaveEnv = 0;
 
-    if (p.animState === 'slide') {
+    if (animState === 'slide') {
       baseY = -0.62 * s;
       bodyPitch = -0.88;
       rigidLowerPitch = -0.88;
@@ -5743,7 +5901,7 @@ window.FIFA = window.FIFA || {};
       lArmRoll = -0.38; rArmRoll = 0.45;
       lElbowFlex = 0.45; rElbowFlex = 0.35;
       headPitchExtra = 0.48;
-    } else if (p.animState === 'fallen') {
+    } else if (animState === 'fallen') {
       // Tripped/fouled player tumbling realistically onto grass and pushing back up
       const dur = p.animDur || 1.0;
       const prog = F.clamp(1 - p.animTimer / dur, 0, 1);
@@ -5758,7 +5916,7 @@ window.FIFA = window.FIFA || {};
       lArmRoll = -0.55 * downEnv; rArmRoll = 0.55 * downEnv;
       lElbowFlex = 0.65; rElbowFlex = 0.65;
       headPitchExtra = 0.25 * downEnv;
-    } else if (p.animState === 'throw_hold') {
+    } else if (animState === 'throw_hold') {
       // Authentic FIFA Throw-In Stance: standing tall outside touchline holding ball overhead with BOTH hands!
       const breath = Math.sin(this.time * 3.0 + p.id) * 0.01;
       bob = breath;
@@ -5769,7 +5927,7 @@ window.FIFA = window.FIFA || {};
       lArmPitch = -2.42; rArmPitch = -2.42;
       lArmRoll = -0.18; rArmRoll = 0.18;
       lElbowFlex = 0.74; rElbowFlex = 0.74;
-    } else if (p.animState === 'throw_in') {
+    } else if (animState === 'throw_in') {
       // Authentic 2-Handed Overhead Throw-In Motion: cock back -> whip forward -> follow-through!
       const prog = F.clamp(1 - p.animTimer / 0.48, 0, 1);
       const cock = Math.sin(Math.min(1, prog / 0.34) * Math.PI * 0.5);
@@ -5786,7 +5944,7 @@ window.FIFA = window.FIFA || {};
       lLegPitch = F.lerp(-0.16, -0.24, whip);
       rLegPitch = F.lerp( 0.18,  0.34, whip);
       lKneeBend = 0.22; rKneeBend = 0.24 + whip * 0.32;
-    } else if (p.animState === 'react_miss') {
+    } else if (animState === 'react_miss') {
       // Striker disbelief after near miss: hands up to head / temples!
       const prog = F.clamp(1 - p.animTimer / 1.7, 0, 1);
       const env = F.smoothstep(0, 0.20, prog) * (1 - F.smoothstep(0.82, 1.0, prog));
@@ -5798,27 +5956,49 @@ window.FIFA = window.FIFA || {};
       lArmPitch = -1.95 * env; rArmPitch = -1.95 * env;
       lArmRoll = -0.45 * env - 0.10; rArmRoll = 0.45 * env + 0.10;
       lElbowFlex = 1.55 * env + 0.20; rElbowFlex = 1.55 * env + 0.20;
-    } else if (p.animState === 'gk_catch') {
+    } else if (animState === 'gk_catch' || animState === 'save_reach') {
       // Natural standing / stepping reach save when ball is close (NO sudden horizontal flip!)
-      const prog = F.clamp(1 - p.animTimer / 0.42, 0, 1);
+      const dur = p.animDur || 0.42;
+      const prog = F.clamp(1 - p.animTimer / dur, 0, 1);
       const env = Math.sin(prog * Math.PI);
-      const sideSign = p.diveDir >= 0 ? 1 : -1;
-      baseY = -0.06 * s * env;
-      bodyPitch = 0.10;
-      bodyRoll = sideSign * 0.26 * env;
-      lArmPitch = -1.35 * env - 0.35;
-      rArmPitch = -1.35 * env - 0.35;
+      gkSaveEnv = env;
+      const sideSign = (p.diveDir != null && p.diveDir !== 0) ? (p.diveDir >= 0 ? 1 : -1) : ((p.saveTargetSide || 1) >= 0 ? 1 : -1);
+      const tyBias = p.saveTargetY != null ? F.clamp((p.saveTargetY - 1.25) * 0.45, -0.45, 0.65) : 0;
+      baseY = (-0.06 + Math.max(0, tyBias) * 0.18) * s * env;
+      bodyPitch = 0.10 - tyBias * 0.10 * env;
+      bodyRoll = sideSign * 0.28 * env;
+      lArmPitch = (-1.35 - tyBias * 0.75) * env - 0.35;
+      rArmPitch = (-1.35 - tyBias * 0.75) * env - 0.35;
       lArmRoll = -0.18 + sideSign * 0.12 * env;
       rArmRoll =  0.18 + sideSign * 0.12 * env;
-      lElbowFlex = 0.26; rElbowFlex = 0.26;
+      lElbowFlex = 0.24; rElbowFlex = 0.24;
       lLegPitch = -0.18; rLegPitch = -0.18;
       lKneeBend = 0.32; rKneeBend = 0.32;
-    } else if (p.animState === 'dive_low') {
+    } else if (animState === 'save_smother') {
+      // Low forward-collapsing goalkeeper smothering dive over a loose/low ball!
+      const dur = p.animDur || 0.68;
+      const prog = F.clamp(1 - p.animTimer / dur, 0, 1);
+      const env = F.smoothstep(0, 0.16, prog) * (1 - F.smoothstep(0.76, 1.0, prog));
+      gkSaveEnv = env;
+      const sideSign = (p.diveDir != null && p.diveDir !== 0) ? (p.diveDir >= 0 ? 1 : -1) : ((p.saveTargetSide || 1) >= 0 ? 1 : -1);
+      baseY = -0.58 * s * env;
+      bodyPitch = 0.92 * env;
+      rigidLowerPitch = 0.72 * env;
+      bodyRoll = sideSign * 0.42 * env;
+      lArmPitch = -1.65 * env - 0.35;
+      rArmPitch = -1.65 * env - 0.35;
+      lArmRoll = -0.22; rArmRoll = 0.22;
+      lElbowFlex = 0.35; rElbowFlex = 0.35;
+      lLegPitch = 0.24 * env; rLegPitch = -0.12 * env;
+      lKneeBend = 0.48 * env; rKneeBend = 0.62 * env;
+      headPitchExtra = -0.45 * env;
+    } else if (animState === 'dive_low' || (animState === 'save_dive' && p.saveTargetY != null && p.saveTargetY < 1.15)) {
       // Smooth progressive low collapsing save: push off -> low turf slide -> push back up cleanly!
       const dur = p.animDur || 0.72;
       const prog = F.clamp(1 - p.animTimer / dur, 0, 1);
       const env = F.smoothstep(0, 0.18, prog) * (1 - F.smoothstep(0.76, 1.0, prog));
-      const sideSign = p.diveDir >= 0 ? 1 : -1;
+      gkSaveEnv = env;
+      const sideSign = (p.diveDir != null && p.diveDir !== 0) ? (p.diveDir >= 0 ? 1 : -1) : ((p.saveTargetSide || 1) >= 0 ? 1 : -1);
       // Drops smoothly onto turf and stays grounded during slide, then rises!
       const groundDrop = F.smoothstep(0.08, 0.36, prog) * (1 - F.smoothstep(0.76, 1.0, prog));
       baseY = -0.52 * s * groundDrop;
@@ -5830,17 +6010,19 @@ window.FIFA = window.FIFA || {};
       lElbowFlex = 0.14; rElbowFlex = 0.14;
       lLegPitch = -0.20 * env; rLegPitch = 0.16 * env;
       lKneeBend = 0.36 * env; rKneeBend = 0.24 * env;
-    } else if (p.animState === 'dive') {
+    } else if (animState === 'dive' || animState === 'save_dive') {
       // Full-extension high dive with REAL parabolic flight -> grounded turf landing -> roll & push-up!
       const dur = p.animDur || 0.86;
       const prog = F.clamp(1 - p.animTimer / dur, 0, 1);
       const env = F.smoothstep(0, 0.14, prog) * (1 - F.smoothstep(0.80, 1.0, prog));
-      const sideSign = p.diveDir >= 0 ? 1 : -1;
+      gkSaveEnv = env;
+      const sideSign = (p.diveDir != null && p.diveDir !== 0) ? (p.diveDir >= 0 ? 1 : -1) : ((p.saveTargetSide || 1) >= 0 ? 1 : -1);
+      const targetHBoost = p.saveTargetY != null ? F.clamp((p.saveTargetY - 1.35) * 0.36, -0.16, 0.38) : 0;
       // Parabolic jump peaks around prog=0.28, touches down onto grass at prog=0.58, stays grounded until prog=0.80, then stands up!
       let yArc = 0;
       if (prog < 0.56) {
         const ft = prog / 0.56;
-        yArc = Math.sin(ft * Math.PI) * 0.52 * s - ft * 0.42 * s;
+        yArc = Math.sin(ft * Math.PI) * (0.52 + targetHBoost) * s - ft * 0.42 * s;
       } else if (prog < 0.80) {
         // Sliding low on the turf after landing (never hovering in mid-air!)
         yArc = -0.48 * s;
@@ -5857,7 +6039,7 @@ window.FIFA = window.FIFA || {};
       lElbowFlex = 0.10; rElbowFlex = 0.10;
       lLegPitch = 0.16 * env; rLegPitch = -0.14 * env;
       lKneeBend = 0.28 * env; rKneeBend = 0.34 * env;
-    } else if (p.animState === 'kick') {
+    } else if (animState === 'kick') {
       const kt = F.clamp(1 - p.animTimer / 0.28, 0, 1);
       // Realistic backswing -> explosive strike -> high follow-through!
       const swing = Math.sin(kt * Math.PI * 1.25 - 0.45);
@@ -5873,7 +6055,7 @@ window.FIFA = window.FIFA || {};
       bodyRoll = -0.14 * Math.max(0, swing); // Subtle counter-lean over plant foot!
       torsoTwist = swing * 0.26;
       headPitchExtra = 0.08;
-    } else if (p.animState === 'skill_stepover') {
+    } else if (animState === 'skill_stepover') {
       // 1. RAPID DOUBLE STEP-OVER & EXPLOSIVE SHOULDER DROP!
       const dur = p.animDur || 0.46;
       const prog = F.clamp(1 - p.animTimer / dur, 0, 1);
@@ -5891,7 +6073,7 @@ window.FIFA = window.FIFA || {};
       lArmPitch = -0.25 + scis * 0.28; rArmPitch = -0.25 - scis * 0.28;
       lElbowFlex = 0.72; rElbowFlex = 0.72;
       bob = -0.09 * s + Math.abs(scis) * 0.05 * s;
-    } else if (p.animState === 'skill_roulette') {
+    } else if (animState === 'skill_roulette') {
       // 2. ZIDANE / MBAPPÉ 360° MARSEILLE ROULETTE SPIN!
       const dur = p.animDur || 0.54;
       const prog = F.clamp(1 - p.animTimer / dur, 0, 1);
@@ -5909,7 +6091,7 @@ window.FIFA = window.FIFA || {};
       lArmPitch = -0.22; rArmPitch = -0.22;
       lElbowFlex = 0.55; rElbowFlex = 0.55;
       bob = -0.07 * s + Math.sin(prog * Math.PI) * 0.06 * s;
-    } else if (p.animState === 'skill_rainbow') {
+    } else if (animState === 'skill_rainbow') {
       // 3. NEYMAR / VINÍCIUS OVERHEAD RAINBOW FLICK!
       const dur = p.animDur || 0.52;
       const prog = F.clamp(1 - p.animTimer / dur, 0, 1);
@@ -5926,7 +6108,7 @@ window.FIFA = window.FIFA || {};
       lArmRoll = -0.62 * flick - 0.15; rArmRoll = 0.62 * flick + 0.15;
       lArmPitch = -0.38 * flick; rArmPitch = -0.38 * flick;
       lElbowFlex = 0.45; rElbowFlex = 0.45;
-    } else if (p.animState === 'skill_elastico') {
+    } else if (animState === 'skill_elastico') {
       // 4. RONALDINHO ELASTICO / FLIP-FLAP SNAKE WHIP!
       const dur = p.animDur || 0.48;
       const prog = F.clamp(1 - p.animTimer / dur, 0, 1);
@@ -5945,7 +6127,7 @@ window.FIFA = window.FIFA || {};
       lArmPitch = -0.20 + whip * 0.35; rArmPitch = -0.20 - whip * 0.35;
       lElbowFlex = 0.65; rElbowFlex = 0.65;
       bob = -0.10 * s;
-    } else if (p.animState === 'skill_heel') {
+    } else if (animState === 'skill_heel') {
       // 5. CR7 HEEL-TO-HEEL FLICK & EXPLOSIVE WING ACCELERATION!
       const dur = p.animDur || 0.42;
       const prog = F.clamp(1 - p.animTimer / dur, 0, 1);
@@ -5963,7 +6145,7 @@ window.FIFA = window.FIFA || {};
       lArmRoll = -0.26; rArmRoll = 0.26;
       lElbowFlex = 1.05; rElbowFlex = 1.05;
       torsoTwist = (tap - 0.5) * 0.38;
-    } else if (p.animState === 'skill_cruyff') {
+    } else if (animState === 'skill_cruyff') {
       // 6. JOHAN CRUYFF TURN (FAKE SHOT WIND-UP -> BEHIND-THE-LEG DRAG & SEAMLESS 180° CUTBACK)!
       const dur = p.animDur || 0.56;
       const prog = F.clamp(1 - p.animTimer / dur, 0, 1);
@@ -5990,14 +6172,28 @@ window.FIFA = window.FIFA || {};
         lElbowFlex = 0.65; rElbowFlex = 0.65;
         bob = -0.08 * s;
       }
-    } else if (p.animState === 'celebrate') {
-      // 5 Iconic, Expressive FIFA Goal Celebrations (zero stiff clones!)
-      const style = p.celebStyle || 0;
-      const ct = Math.max(0, 3.2 - p.animTimer);
-      const t = this.time * 7.5 + p.id;
-      if (style === 0) {
-        // 0: CLASSIC KNEE SLIDE! Joyful sprint -> drops onto knees leaning proudly back + double fist pump!
-        if (ct < 0.80) {
+    } else if (animState === 'celebrate') {
+      // 5+ Signature Choreography Variants (samba, salute, siuu, kneeslide, armswide, crossed!)
+      const celebDur = p.animDur || 3.2;
+      const ct = Math.max(0, celebDur - (p.animTimer || 0));
+      const t = this.time * 7.5 + (p.id || 0);
+      let variant = p.celebVariant;
+      if (!variant) {
+        const pName = (p.name || '').toUpperCase();
+        const styleMap = ['kneeslide', 'siuu', 'armswide', 'salute', 'samba'];
+        if (typeof p.celebStyle === 'number' && p.celebStyle >= 0) {
+          variant = styleMap[p.celebStyle % styleMap.length];
+        } else {
+          variant = styleMap[Math.abs((p.team || 0) * 3 + (p.num || p.id || 0)) % styleMap.length];
+        }
+        if ((pName.includes('VIN') || pName.includes('NEYMAR') || pName.includes('RAPHINHA') || pName.includes('RODRYGO')) && p.celebStyle === 1) {
+          variant = 'samba';
+        }
+      }
+
+      if (variant === 'kneeslide') {
+        // KNEE SLIDE: Joyful sprint -> drops onto knees leaning proudly back + double fist pump!
+        if (ct < 0.78) {
           const stride = Math.sin(p.stridePhase);
           bob = Math.abs(Math.cos(p.stridePhase)) * 0.08;
           lLegPitch = stride * 0.65; rLegPitch = -stride * 0.65;
@@ -6006,7 +6202,7 @@ window.FIFA = window.FIFA || {};
           torsoTwist = stride * 0.15;
           bodyPitch = 0.06;
         } else {
-          const sl = F.smoothstep(0.80, 1.08, ct);
+          const sl = F.smoothstep(0.78, 1.06, ct);
           baseY = -0.44 * s * sl;
           lLegPitch = -0.20 * sl; rLegPitch = -0.20 * sl;
           kneeFlexOverride = 1.62 * sl; // Shins fold cleanly back along the grass!
@@ -6017,8 +6213,8 @@ window.FIFA = window.FIFA || {};
           lArmPitch = -0.28; rArmPitch = -0.28;
           lElbowFlex = 0.82; rElbowFlex = 0.82;
         }
-      } else if (style === 1) {
-        // 1: ICONIC "SIUUU!" JUMP & 180° SPIN POWER LANDING!
+      } else if (variant === 'siuu') {
+        // ICONIC "SIUUU!" JUMP & 360° SPIN POWER LANDING!
         if (ct < 0.72) {
           const stride = Math.sin(p.stridePhase);
           bob = Math.abs(Math.cos(p.stridePhase)) * 0.08;
@@ -6027,7 +6223,7 @@ window.FIFA = window.FIFA || {};
           lArmPitch = -stride * 0.55; lArmRoll = -0.20; lElbowFlex = 0.65;
         } else if (ct < 1.34) {
           const jp = (ct - 0.72) / 0.62;
-          baseY = Math.sin(jp * Math.PI) * 0.88 * s;
+          baseY = Math.sin(jp * Math.PI) * 0.90 * s;
           extraYaw = jp * Math.PI * 2.0; // Explosive full 360° mid-air spin!
           lLegPitch = -0.38; rLegPitch = -0.38; kneeFlexOverride = 0.75;
           lArmRoll = -1.35 * jp - 0.35; rArmRoll = 1.35 * jp + 0.35;
@@ -6037,75 +6233,116 @@ window.FIFA = window.FIFA || {};
           // Power stance landing: arms snapped sharply downward & outward, proud chest!
           const ld = F.smoothstep(1.34, 1.50, ct);
           baseY = -0.08 * s * (1 - ld);
-          bodyPitch = -0.07; headPitchExtra = -0.12;
-          lLegPitch = -0.10; rLegPitch = 0.10; kneeFlexOverride = 0.14;
-          lArmRoll = -0.68; rArmRoll = 0.68;
-          lArmPitch = 0.35; rArmPitch = 0.35;
+          bodyPitch = -0.08; headPitchExtra = -0.14;
+          lLegPitch = -0.12; rLegPitch = 0.12; kneeFlexOverride = 0.14;
+          lArmRoll = -0.74; rArmRoll = 0.74;
+          lArmPitch = 0.36; rArmPitch = 0.36;
           lElbowFlex = 0.12; rElbowFlex = 0.12;
         }
-      } else if (style === 2) {
-        // 2: BELLINGHAM WIDE-OPEN CROWD SALUTE!
-        if (ct < 0.75) {
+      } else if (variant === 'armswide') {
+        // BELLINGHAM / GLADIATOR WIDE-OPEN CROWD EMBRACE!
+        if (ct < 0.72) {
           const stride = Math.sin(p.stridePhase);
           lLegPitch = stride * 0.55; rLegPitch = -stride * 0.55;
           lArmPitch = -stride * 0.45; rArmPitch = stride * 0.45;
           lArmRoll = -0.20; rArmRoll = 0.20; lElbowFlex = 0.55; rElbowFlex = 0.55;
         } else {
-          const op = F.smoothstep(0.75, 1.20, ct);
-          bodyPitch = -0.06 * op; headPitchExtra = -0.16 * op;
-          lLegPitch = -0.04; rLegPitch = 0.04; kneeFlexOverride = 0.0;
-          lArmRoll = -1.52 * op - 0.10; rArmRoll = 1.52 * op + 0.10;
-          lArmPitch = 0.12 * op; rArmPitch = 0.12 * op;
-          lElbowFlex = 0.10; rElbowFlex = 0.10;
+          const op = F.smoothstep(0.72, 1.15, ct);
+          const breathe = Math.sin(ct * 4.5) * 0.05;
+          bodyPitch = (-0.08 + breathe * 0.4) * op;
+          headPitchExtra = -0.18 * op;
+          lLegPitch = -0.05; rLegPitch = 0.05; kneeFlexOverride = 0.0;
+          lArmRoll = (-1.56 - breathe) * op - 0.10; rArmRoll = (1.56 + breathe) * op + 0.10;
+          lArmPitch = 0.14 * op; rArmPitch = 0.14 * op;
+          lElbowFlex = 0.08; rElbowFlex = 0.08;
         }
-      } else if (style === 3) {
-        // 3: MBAPPÉ CONFIDENT CROSSED-ARMS STANCE!
-        if (ct < 0.78) {
+      } else if (variant === 'salute') {
+        // SIGNATURE CHAMPIONS SALUTE: Stride -> tall commanding stance -> crisp right hand brow salute!
+        if (ct < 0.68) {
+          const stride = Math.sin(p.stridePhase);
+          bob = Math.abs(Math.cos(p.stridePhase)) * 0.08;
+          lLegPitch = stride * 0.58; rLegPitch = -stride * 0.58;
+          rArmRoll = 1.95; lArmRoll = -0.22; lElbowFlex = 0.58; rElbowFlex = 0.48;
+        } else {
+          const sl = F.smoothstep(0.68, 1.02, ct);
+          bodyPitch = -0.05 * sl; headPitchExtra = -0.08 * sl;
+          lLegPitch = -0.04; rLegPitch = 0.04; kneeFlexOverride = 0.02;
+          // Crisp right-hand temple salute!
+          rArmPitch = -2.05 * sl;
+          rArmRoll = 0.62 * sl + 0.08;
+          rElbowFlex = 1.15 * sl + 0.16;
+          rForeRollExtra = -1.65 * sl;
+          // Left hand poised firmly at hip/side
+          lArmPitch = 0.08 * sl;
+          lArmRoll = -0.44 * sl - 0.10;
+          lElbowFlex = 1.18 * sl + 0.18;
+          lForeRollExtra = 0.68 * sl;
+        }
+      } else if (variant === 'crossed') {
+        // MBAPPÉ CONFIDENT CROSSED-ARMS STANCE!
+        if (ct < 0.75) {
           const stride = Math.sin(p.stridePhase);
           bob = Math.abs(Math.cos(p.stridePhase)) * 0.09;
           lLegPitch = stride * 0.60; rLegPitch = -stride * 0.60;
           rArmRoll = 1.95; lArmRoll = -0.25; lElbowFlex = 0.6; rElbowFlex = 0.5;
         } else {
-          const cr = F.smoothstep(0.78, 1.12, ct);
+          const cr = F.smoothstep(0.75, 1.10, ct);
           bodyPitch = -0.04 * cr; headPitchExtra = -0.06 * cr;
           lLegPitch = -0.05; rLegPitch = 0.05; kneeFlexOverride = 0.0;
-          // Folded arms proudly across upper chest!
           lArmPitch = -1.15 * cr; rArmPitch = -1.15 * cr;
           lArmRoll = -0.18; rArmRoll = 0.18;
           lElbowFlex = 1.48 * cr; rElbowFlex = 1.48 * cr;
+          lForeRollExtra = 0.72 * cr; rForeRollExtra = -0.72 * cr;
         }
       } else {
-        // 4: EXPRESSIVE ALTERNATING FIST-PUMPS & JOYFUL HOPS!
-        const beat = Math.sin(ct * 8.2);
-        bob = Math.max(0, Math.sin(ct * 8.2)) * 0.18 * s;
-        lLegPitch = beat * 0.32; rLegPitch = -beat * 0.32;
-        const rUp = beat > 0 ? 1 : 0.2;
-        const lUp = beat <= 0 ? 1 : 0.2;
-        rArmRoll = 0.40 + rUp * 2.15;
-        lArmRoll = -0.40 - lUp * 2.15;
-        rArmPitch = -0.35 * rUp; lArmPitch = -0.35 * lUp;
-        lElbowFlex = 0.72; rElbowFlex = 0.72;
-        torsoTwist = beat * 0.24;
+        // SAMBA DANCE: Rhythmic Brazilian hip-sway, lively footwork & joyful shimmying arms!
+        const beat = Math.sin(ct * 10.6);
+        const offBeat = Math.cos(ct * 10.6);
+        bob = Math.abs(beat) * 0.12 * s;
+        bodyRoll = beat * 0.22;
+        torsoTwist = beat * 0.36;
+        bodyPitch = -0.03 + offBeat * 0.04;
         headPitchExtra = -0.10;
+        lLegPitch = beat * 0.42 - 0.14;
+        rLegPitch = -beat * 0.42 - 0.14;
+        lKneeBend = 0.36 + Math.max(0, beat) * 0.48;
+        rKneeBend = 0.36 + Math.max(0, -beat) * 0.48;
+        lArmRoll = -1.05 - beat * 0.52;
+        rArmRoll =  1.05 - beat * 0.52;
+        lArmPitch = -1.12 + offBeat * 0.30;
+        rArmPitch = -1.12 - offBeat * 0.30;
+        lElbowFlex = 1.08 + Math.max(0, beat) * 0.25;
+        rElbowFlex = 1.08 + Math.max(0, -beat) * 0.25;
       }
-    } else if (p.animState === 'celeb_rush') {
-      // Teammate sprinting in to congratulate scorer (single arm raised, natural stride!)
-      const stride = speed > 0.4 ? Math.sin(p.stridePhase) : 0;
+    } else if (animState === 'celeb_rush') {
+      // Teammate sprinting in enthusiastically with raised arms to mob scorer!
+      const stride = speed > 0.35 ? Math.sin(p.stridePhase) : 0;
+      const bothUp = (p.id % 3) === 0;
       const isRightArm = (p.id % 2) === 0;
-      bob = Math.abs(stride) * 0.06;
-      lLegPitch = stride * 0.62; rLegPitch = -stride * 0.62;
-      if (speed > 0.6) {
-        if (isRightArm) { rArmRoll = 2.05; rArmPitch = -0.35; rElbowFlex = 0.50; lArmPitch = -stride * 0.5; lArmRoll = -0.18; lElbowFlex = 0.65; }
-        else { lArmRoll = -2.05; lArmPitch = -0.35; lElbowFlex = 0.50; rArmPitch = stride * 0.5; rArmRoll = 0.18; rElbowFlex = 0.65; }
+      bob = Math.abs(stride) * 0.07;
+      lLegPitch = stride * 0.64; rLegPitch = -stride * 0.64;
+      if (speed > 0.55) {
+        const wave = Math.sin(this.time * 10.0 + (p.id || 0)) * 0.18;
+        if (bothUp) {
+          lArmRoll = -2.18 - wave; lArmPitch = -0.35; lElbowFlex = 0.42;
+          rArmRoll =  2.18 + wave; rArmPitch = -0.35; rElbowFlex = 0.42;
+        } else if (isRightArm) {
+          rArmRoll = 2.22 + wave; rArmPitch = -0.38; rElbowFlex = 0.44;
+          lArmPitch = -stride * 0.5; lArmRoll = -0.22; lElbowFlex = 0.65;
+        } else {
+          lArmRoll = -2.22 - wave; lArmPitch = -0.38; lElbowFlex = 0.44;
+          rArmPitch = stride * 0.5; rArmRoll = 0.22; rElbowFlex = 0.65;
+        }
       } else {
-        // Arrived beside scorer -> celebratory clapping & fist pump!
-        const clap = Math.abs(Math.sin(this.time * 9.0 + p.id));
-        lArmPitch = -1.15; rArmPitch = -1.15;
-        lArmRoll = -0.22 + clap * 0.18; rArmRoll = 0.22 - clap * 0.18;
-        lElbowFlex = 0.95; rElbowFlex = 0.95;
+        // Arrived beside scorer -> celebratory overhead fist-pump / hug clap!
+        const hop = Math.max(0, Math.sin(this.time * 8.5 + (p.id || 0)));
+        bob = hop * 0.10 * s;
+        lArmPitch = -1.55 - hop * 0.45; rArmPitch = -1.55 - hop * 0.45;
+        lArmRoll = -0.75 - hop * 0.35; rArmRoll = 0.75 + hop * 0.35;
+        lElbowFlex = 0.62; rElbowFlex = 0.62;
       }
       bodyPitch = 0.05;
-    } else if (p.animState === 'celeb_clap') {
+    } else if (animState === 'celeb_clap') {
       // Natural distant midfielder/defender applause (hands clapping rhythmically in front of chest!)
       const clap = Math.abs(Math.sin(this.time * 8.4 + p.id * 1.7));
       bob = clap * 0.025;
@@ -6114,7 +6351,7 @@ window.FIFA = window.FIFA || {};
       lArmRoll = -0.24 + clap * 0.20; rArmRoll = 0.24 - clap * 0.20;
       lElbowFlex = 1.05; rElbowFlex = 1.05;
       lLegPitch = 0; rLegPitch = 0; kneeFlexOverride = 0;
-    } else if (p.animState === 'celeb_fist') {
+    } else if (animState === 'celeb_fist') {
       // Natural single-arm fist pump (defenders / GK punching the air in relief!)
       const pump = Math.max(0, Math.sin(this.time * 6.5 + p.id * 2.1));
       bob = pump * 0.08;
@@ -6128,17 +6365,38 @@ window.FIFA = window.FIFA || {};
         rArmRoll = 0.12; rArmPitch = -0.05; rElbowFlex = 0.20;
       }
       lLegPitch = 0; rLegPitch = 0; kneeFlexOverride = 0;
-    } else if (p.animState === 'dejected') {
-      // Conceding team realistic disappointment: head bowed, hands on hips / weary trudge!
-      const stride = speed > 0.25 ? Math.sin(p.stridePhase) * 0.26 : 0;
-      bob = Math.abs(stride) * 0.03;
-      lLegPitch = stride;
-      rLegPitch = -stride;
-      bodyPitch = 0.09;
-      headPitchExtra = 0.32; // Looking down in frustration
-      lArmRoll = -0.32; rArmRoll = 0.32;
-      lArmPitch = 0.08; rArmPitch = 0.08;
-      lElbowFlex = 0.65; rElbowFlex = 0.65;
+    } else if (animState === 'dejected') {
+      // Conceding team visibly slumping: bent-over hands-on-knees, head bowed, or defeated hands-on-hips!
+      const stride = speed > 0.25 ? Math.sin(p.stridePhase) * 0.24 : 0;
+      const slumpStyle = (p.id || 0) % 3;
+      bob = Math.abs(stride) * 0.025 - (slumpStyle === 0 && speed < 0.35 ? 0.10 * s : 0.03 * s);
+      lLegPitch = stride - (slumpStyle === 0 && speed < 0.35 ? 0.18 : 0.04);
+      rLegPitch = -stride - (slumpStyle === 0 && speed < 0.35 ? 0.18 : 0.04);
+      lKneeBend = slumpStyle === 0 && speed < 0.35 ? 0.44 : 0.18;
+      rKneeBend = slumpStyle === 0 && speed < 0.35 ? 0.44 : 0.18;
+      if (slumpStyle === 0 && speed < 0.35) {
+        // Deep deflated slump: bent forward with hands resting on knees!
+        bodyPitch = 0.52;
+        headPitchExtra = 0.38;
+        lArmPitch = -0.35; rArmPitch = -0.35;
+        lArmRoll = -0.16; rArmRoll = 0.16;
+        lElbowFlex = 0.22; rElbowFlex = 0.22;
+      } else if (slumpStyle === 1) {
+        // Defeated hands-on-hips, shoulders drooping, head hanging low
+        bodyPitch = 0.18;
+        headPitchExtra = 0.44;
+        lArmRoll = -0.46; rArmRoll = 0.46;
+        lArmPitch = 0.12; rArmPitch = 0.12;
+        lElbowFlex = 1.25; rElbowFlex = 1.25;
+        lForeRollExtra = 0.65; rForeRollExtra = -0.65;
+      } else {
+        // Slumped weary trudge with arms hanging heavy and head bowed
+        bodyPitch = 0.22;
+        headPitchExtra = 0.42;
+        lArmRoll = -0.16; rArmRoll = 0.16;
+        lArmPitch = -0.14; rArmPitch = -0.14;
+        lElbowFlex = 0.24; rElbowFlex = 0.24;
+      }
     } else if (speed > 0.35) {
       // TRUE BIOMECHANICAL HUMAN RUNNING & SPRINTING CYCLE (Asymmetric High-Knee Drive + Cycloid Heel-Tuck!)
       const ph = p.stridePhase;
@@ -6202,7 +6460,29 @@ window.FIFA = window.FIFA || {};
       rElbowFlex = isGK ? 0.65 : 0.18;
     }
 
-    const px = p.x, py = Math.max(0, p.y) + baseY + bob, pz = p.z;
+    // Wrong-Foot Stumble Visual (off-balance torso roll, staggered stance & recovery arms when beaten by a skill move!)
+    const wfVal = p.wrongFoot || 0;
+    if (wfVal > 0.01 && animState !== 'slide' && animState !== 'fallen' && gkSaveEnv <= 0) {
+      const wfEnv = F.clamp(wfVal / 0.55, 0, 1);
+      const wfDir = (p.wrongFootDir && p.wrongFootDir !== 0) ? Math.sign(p.wrongFootDir) : (((p.id || 0) % 2 === 0) ? 1 : -1);
+      const wob = Math.sin(this.time * 16.5 + (p.id || 0) * 2.3);
+      bodyRoll += wfDir * (0.28 + 0.09 * wob) * wfEnv;
+      bodyPitch -= 0.09 * wfEnv;
+      torsoTwist -= wfDir * 0.32 * wfEnv;
+      bob -= 0.08 * s * wfEnv;
+      lLegPitch += wfDir * 0.26 * wfEnv;
+      rLegPitch -= wfDir * 0.26 * wfEnv;
+      lKneeBend = (lKneeBend < 0 ? 0.16 : lKneeBend) + (wfDir > 0 ? 0.32 : 0.14) * wfEnv;
+      rKneeBend = (rKneeBend < 0 ? 0.16 : rKneeBend) + (wfDir < 0 ? 0.32 : 0.14) * wfEnv;
+      lArmRoll -= (0.48 + 0.14 * wob) * wfEnv;
+      rArmRoll += (0.48 - 0.14 * wob) * wfEnv;
+      lArmPitch -= 0.20 * wfEnv;
+      rArmPitch -= 0.18 * wfEnv;
+      lElbowFlex = F.lerp(lElbowFlex, 0.42, wfEnv);
+      rElbowFlex = F.lerp(rElbowFlex, 0.42, wfEnv);
+    }
+
+    const px = p.x, py = Math.max(0, p.y || 0) + baseY + bob, pz = p.z;
     const em = isUserControlled ? 0.055 : 0.0;
     const baseYaw = yaw + extraYaw;
     const upperYaw = baseYaw + torsoTwist;
@@ -6210,6 +6490,80 @@ window.FIFA = window.FIFA || {};
     // True Anatomical Pelvis/Waist Pivot! Upper body pivots cleanly from waist (0.93*s), NEVER from ground (0)!
     const pelvisY = 0.92 * s;
     const waistY  = 0.94 * s;
+
+    // Goalkeeper Analytical IK Hand-to-Ball Alignment during Saves!
+    if (isGK && gkSaveEnv > 0.04) {
+      let ikTx = null, ikTy = null, ikTz = null;
+      const bDist = ball ? Math.hypot(ball.x - px, ball.z - pz) : 99;
+      if (p.saveTargetX != null && p.saveTargetZ != null) {
+        const liveW = (ball && bDist < 5.2 && !ball.owner) ? F.smoothstep(5.2, 1.3, bDist) : 0;
+        ikTx = F.lerp(p.saveTargetX, ball ? ball.x : p.saveTargetX, liveW);
+        ikTy = F.lerp(p.saveTargetY != null ? p.saveTargetY : 1.15, ball ? ball.y : (p.saveTargetY != null ? p.saveTargetY : 1.15), liveW);
+        ikTz = F.lerp(p.saveTargetZ, ball ? ball.z : p.saveTargetZ, liveW);
+      } else if (ball && bDist < 7.2) {
+        ikTx = ball.x;
+        ikTy = p.saveTargetY != null ? F.lerp(p.saveTargetY, ball.y, F.smoothstep(5.2, 1.5, bDist)) : ball.y;
+        ikTz = ball.z;
+      } else if (p.saveTargetY != null || p.saveTargetSide != null) {
+        const sDir = p.saveTargetSide != null ? Math.sign(p.saveTargetSide) : ((p.diveDir || 1) >= 0 ? 1 : -1);
+        const cyW = Math.cos(upperYaw), syW = Math.sin(upperYaw);
+        const locX = -sDir * 1.15 * s, locZ = 0.65 * s;
+        ikTx = px + locX * cyW + locZ * syW;
+        ikTy = p.saveTargetY != null ? p.saveTargetY : 1.15;
+        ikTz = pz - locX * syW + locZ * cyW;
+      }
+
+      if (ikTx != null) {
+        const dxW = ikTx - px, dyW = ikTy - (py + waistY), dzW = ikTz - pz;
+        const distWorld = Math.hypot(dxW, dyW, dzW);
+        // Inverse transform Ry(-upperYaw) -> Rx(-bodyPitch) -> Rz(-bodyRoll) into spine-local space
+        const cyI = Math.cos(upperYaw), syI = Math.sin(upperYaw);
+        const x1 =  dxW * cyI - dzW * syI;
+        const y1 =  dyW;
+        const z1 =  dxW * syI + dzW * cyI;
+        const cxI = Math.cos(bodyPitch), sxI = Math.sin(bodyPitch);
+        const x2 =  x1;
+        const y2 =  y1 * cxI + z1 * sxI;
+        const z2 = -y1 * sxI + z1 * cxI;
+        const czI = Math.cos(bodyRoll), szI = Math.sin(bodyRoll);
+        const lx =  x2 * czI + y2 * szI;
+        const ly = -x2 * szI + y2 * czI;
+        const lz =  z2;
+
+        // Smoothly fade IK off if ball has already zipped well behind the GK's plane
+        const fwdMask = F.smoothstep(-1.05 * s, -0.15 * s, lz);
+        const ikBlend = gkSaveEnv * F.smoothstep(8.5, 1.6, distWorld) * fwdMask * 0.92;
+        if (ikBlend > 0.02) {
+          const shRelY = 0.49 * s;
+          const maxReach = 0.53 * s;
+          const solveGKArm = (ax, gOffX, baseAP, baseAR, baseEF, baseFR) => {
+            const vx = (lx + gOffX) - ax;
+            const vy = ly - shRelY;
+            const vz = lz;
+            const d = Math.max(0.08, Math.hypot(vx, vy, vz));
+            const nx = vx / d, ny = vy / d, nz = vz / d;
+            const rawRoll = Math.asin(F.clamp(nx, -0.94, 0.94));
+            let rawPitch = Math.atan2(-nz, -ny);
+            if (rawPitch > Math.PI * 0.5) rawPitch -= Math.PI * 2;
+            let ikEF = 0.10;
+            if (d < maxReach * 0.96) {
+              const cosH = F.clamp(d / maxReach, 0.25, 1.0);
+              ikEF = F.clamp(Math.acos(cosH) * 1.72, 0.08, 1.28);
+            }
+            const ikAP = rawPitch + ikEF * 0.48;
+            const outAP = F.lerpAngle(baseAP, ikAP, ikBlend);
+            const outAR = F.lerp(baseAR, rawRoll, ikBlend);
+            const outEF = F.lerp(baseEF, ikEF, ikBlend);
+            const outFR = F.lerp(baseFR, outAR * 0.12, ikBlend);
+            return [outAP, outAR, outEF, outFR];
+          };
+          const lSol = solveGKArm(-0.235 * s, -0.10 * s, lArmPitch, lArmRoll, lElbowFlex, lForeRollExtra);
+          const rSol = solveGKArm( 0.235 * s,  0.10 * s, rArmPitch, rArmRoll, rElbowFlex, rForeRollExtra);
+          lArmPitch = lSol[0]; lArmRoll = lSol[1]; lElbowFlex = lSol[2]; lForeRollExtra = lSol[3];
+          rArmPitch = rSol[0]; rArmRoll = rSol[1]; rElbowFlex = rSol[2]; rForeRollExtra = rSol[3];
+        }
+      }
+    }
 
     // 1. SCULPTED ANATOMICAL TORSO / JERSEY (locked directly onto waist pivot!)
     const torso = pivotToWorld(px, py, pz, upperYaw, bodyPitch, bodyRoll, waistY, 0, 0.30 * s, 0);
@@ -6229,15 +6583,15 @@ window.FIFA = window.FIFA || {};
 
     // 3. SCULPTED EXPRESSIVE HUMAN HEAD (3D Features + Dynamic Facial Expression Atlas!) + HAIRSTYLE
     const head = pivotToWorld(px, py, pz, upperYaw, bodyPitch, bodyRoll, waistY, 0, 0.72 * s, 0.01 * s);
-    const headPitch = (p.animState === 'slide' || p.animState === 'fallen' ? bodyPitch * 0.55 : bodyPitch) + headPitchExtra;
+    const headPitch = (animState === 'slide' || animState === 'fallen' ? bodyPitch * 0.55 : bodyPitch) + headPitchExtra;
 
     // Choose dynamic live facial expression: 0=Focused, 1=Intense Effort/Shout, 2=Joy/Goal Smile, 3=Dejected/Pain
     let exprCol = 0;
-    if (p.animState === 'celebrate' || p.animState === 'celeb_rush' || p.animState === 'celeb_clap' || p.animState === 'celeb_fist') {
+    if (animState === 'celebrate' || animState === 'celeb_rush' || animState === 'celeb_clap' || animState === 'celeb_fist') {
       exprCol = 2;
-    } else if (p.animState === 'dejected' || p.animState === 'react_miss' || p.animState === 'fallen' || p.stunTimer > 0.05) {
+    } else if (animState === 'dejected' || animState === 'react_miss' || animState === 'fallen' || p.stunTimer > 0.05 || (p.wrongFoot || 0) > 0.08) {
       exprCol = 3;
-    } else if (spNorm > 0.70 || p.animState === 'kick' || p.animState === 'slide' || p.animState === 'dive' || p.animState === 'dive_low' || p.animState === 'gk_catch' || p.animState === 'throw_in' || p.animState.startsWith('skill_')) {
+    } else if (spNorm > 0.70 || animState === 'kick' || animState === 'slide' || animState === 'dive' || animState === 'dive_low' || animState === 'gk_catch' || animState === 'save_dive' || animState === 'save_reach' || animState === 'save_smother' || animState === 'throw_in' || animState.startsWith('skill_')) {
       exprCol = 1;
     }
     const faceRow = Math.abs((p.num || p.id) * 5 + (p.ovr || 80)) % 4;
@@ -6331,7 +6685,7 @@ window.FIFA = window.FIFA || {};
       // Sculpted Calf & Pro Football Sock (supports cycloid sprint tuck, knee-slide fold & natural flexion!)
       const kneeBend = kneeFlexOverride >= 0
         ? kneeFlexOverride
-        : (kb >= 0 ? kb : ((speed < 0.35 && !isGK && p.animState === 'idle') ? 0.04 : (lp < 0 ? (isGK ? 0.28 : 0.22) : lp * 0.72)));
+        : (kb >= 0 ? kb : ((speed < 0.35 && !isGK && animState === 'idle') ? 0.04 : (lp < 0 ? (isGK ? 0.28 : 0.22) : lp * 0.72)));
       const sp = lp + kneeBend;
       const sY = kY - Math.cos(sp) * (shinLen * 0.50);
       const sZ = kZ - Math.sin(sp) * (shinLen * 0.50);
@@ -6350,6 +6704,386 @@ window.FIFA = window.FIFA || {};
       const fPos = pivotToWorld(px, py, pz, baseYaw, lBasePitch, bodyRoll, pelvisY, lx, fY, fZ);
       fPos[1] = Math.max(0.055, fPos[1]);
       this.pushInst('boot', fPos[0], fPos[1], fPos[2], (lBasePitch + sp) * 0.38 + fpExtra, baseYaw, bodyRoll, s, s, s, bootCol, 0.06, 0.25);
+    });
+  };
+
+  // Push Sculpted 3D Match Official (Main Referee with Whistle/Advantage/Cards OR Touchline Linesman with Waving Flag!)
+  RProto.pushOfficial = function(o, role, state) {
+    if (!o || o.hidden) return;
+    const isRef = role === 'ref';
+    const vx = o.vx || 0, vz = o.vz || 0;
+    const speed = Math.hypot(vx, vz);
+    const spNorm = F.clamp(speed / 8.5, 0, 1.05);
+    const angle = o.angle != null ? o.angle : (isRef ? 0 : (o.side < 0 ? Math.PI * 0.5 : -Math.PI * 0.5));
+    const yaw = Math.PI * 0.5 - angle;
+    const ph = o.animPhase != null ? o.animPhase : (o.stridePhase != null ? o.stridePhase : this.time * 7.5);
+    const s = isRef ? 1.00 : 0.98;
+
+    // Kit clash-aware sleek referee attire (zero team jersey atlas collision!)
+    const lumaOf = (rgb) => rgb ? (rgb[0] * 0.299 + rgb[1] * 0.587 + rgb[2] * 0.114) : 0.5;
+    let darkTeam = false, yellowTeam = false;
+    if (state && state.kits) {
+      for (let k = 0; k < state.kits.length; k++) {
+        const kr = state.kits[k] && state.kits[k].primaryRgb;
+        if (!kr) continue;
+        if (lumaOf(kr) < 0.21) darkTeam = true;
+        if (kr[0] > 0.72 && kr[1] > 0.68 && kr[2] < 0.36) yellowTeam = true;
+      }
+    }
+    const primary = isRef
+      ? (darkTeam ? [0.88, 0.94, 0.16] : [0.12, 0.14, 0.18])
+      : (yellowTeam ? [0.10, 0.78, 0.96] : [0.90, 0.95, 0.16]);
+    const accent    = isRef ? (darkTeam ? [0.09, 0.11, 0.14] : [0.84, 0.96, 0.18]) : [0.10, 0.12, 0.16];
+    const shortsCol = [0.07, 0.08, 0.10];
+    const socksCol  = [0.08, 0.09, 0.12];
+    const bootCol   = [0.08, 0.09, 0.11];
+    const skin = o.skinRgb || (isRef ? [0.88, 0.69, 0.55] : (o.side < 0 ? [0.82, 0.60, 0.45] : [0.64, 0.42, 0.29]));
+    const hair = o.hairRgb || (isRef ? [0.18, 0.16, 0.15] : (o.side < 0 ? [0.10, 0.09, 0.09] : [0.22, 0.15, 0.10]));
+
+    let bodyPitch = 0.02 + spNorm * 0.12;
+    let bodyRoll = 0;
+    let torsoTwist = 0;
+    let headPitchExtra = -bodyPitch * 0.65;
+    let lLegPitch = 0, rLegPitch = 0;
+    let lKneeBend = 0.05, rKneeBend = 0.05;
+    let lFootPitchExtra = 0, rFootPitchExtra = 0;
+    let lArmPitch = -0.05, rArmPitch = -0.05;
+    let lArmRoll = -0.10, rArmRoll = 0.10;
+    let lForeRollExtra = 0, rForeRollExtra = 0;
+    let lElbowFlex = 0.20, rElbowFlex = 0.20;
+    let bob = Math.sin(this.time * 2.6 + (isRef ? 0.5 : (o.side || 1) * 2.1)) * 0.008;
+    let exprCol = 0;
+
+    // Natural athletic jogging / running stride
+    if (speed > 0.30) {
+      const evalLeg = (ang) => {
+        const sVal = Math.sin(ang), cVal = Math.cos(ang);
+        const fwdAmp = 0.24 + spNorm * 0.58;
+        const backAmp = 0.16 + spNorm * 0.28;
+        const thigh = (sVal < 0 ? sVal * fwdAmp : sVal * backAmp) - 0.04 * spNorm;
+        const stanceFlex = Math.max(0, cVal) * (0.16 + spNorm * 0.16);
+        const swingTuck  = (Math.max(0, -cVal) * 0.70 + Math.max(0, sVal) * 0.38) * (0.32 + spNorm * 0.82);
+        const knee = F.clamp(stanceFlex + swingTuck, 0.08, 1.42);
+        const foot = Math.max(0, sVal) * 0.28 - Math.max(0, -sVal) * 0.14;
+        return { thigh, knee, foot };
+      };
+      const lLeg = evalLeg(ph);
+      const rLeg = evalLeg(ph + Math.PI);
+      lLegPitch = lLeg.thigh; lKneeBend = lLeg.knee; lFootPitchExtra = lLeg.foot;
+      rLegPitch = rLeg.thigh; rKneeBend = rLeg.knee; rFootPitchExtra = rLeg.foot;
+
+      const sPh = Math.sin(ph);
+      const lUp = Math.max(0, sPh), rUp = Math.max(0, -sPh);
+      const lBk = Math.max(0, -sPh), rBk = Math.max(0, sPh);
+      lArmPitch = -lUp * (0.10 + spNorm * 0.16) + lBk * (0.18 + spNorm * 0.44);
+      rArmPitch = -rUp * (0.10 + spNorm * 0.16) + rBk * (0.18 + spNorm * 0.44);
+      lElbowFlex = 0.72 + spNorm * 0.30 + lUp * (0.36 + spNorm * 0.36);
+      rElbowFlex = 0.72 + spNorm * 0.30 + rUp * (0.36 + spNorm * 0.36);
+      lArmRoll = -0.14 - lBk * 0.05 * spNorm;
+      rArmRoll =  0.14 + rBk * 0.05 * spNorm;
+      lForeRollExtra =  lUp * (0.18 + spNorm * 0.20);
+      rForeRollExtra = -rUp * (0.18 + spNorm * 0.20);
+      torsoTwist = sPh * (0.04 + spNorm * 0.09);
+      bob = (Math.abs(sPh) - 0.42) * (0.035 + spNorm * 0.08) * s;
+    }
+
+    // Active Referee / Linesman Signal Animations!
+    let showCardCol = null;
+    let showWhistle = false;
+    let flagHand = 1; // +1 = Right hand, -1 = Left hand (switches dynamically when pointing left/right!)
+    let flagWaveFreq = 7.5, flagWaveAmp = 0.032;
+
+    if (isRef) {
+      const cardT = o.cardTimer || 0;
+      const whisT = o.whistleTimer || 0;
+      const advT  = o.advantageTimer || 0;
+
+      if (cardT > 0) {
+        const dur = o.cardDur || o.cardMaxTimer || (this._refCardPeak = Math.max(this._refCardPeak, cardT, 1.8));
+        const prog = F.clamp(1 - cardT / Math.max(0.5, dur), 0, 1);
+        const cRaw = String(o.cardColor || 'yellow').toLowerCase();
+        const isSecondY = cRaw === 'second_yellow' || cRaw === '2nd_yellow' || cRaw === 'yellow_red' || !!o.secondYellow;
+        const yellowCol = [0.98, 0.80, 0.08]; // #facc15
+        const redCol    = [0.94, 0.27, 0.27]; // #ef4444
+        exprCol = 1;
+
+        // Compute normalized stage progress (supports both single card & 2-stage second_yellow -> red!)
+        let stProg = prog;
+        let activeCol = (cRaw === 'red') ? redCol : yellowCol;
+        if (isSecondY) {
+          if (prog < 0.50) {
+            stProg = prog / 0.50;
+            activeCol = yellowCol;
+          } else {
+            stProg = (prog - 0.50) / 0.50;
+            activeCol = redCol;
+          }
+        }
+
+        if (stProg < 0.22) {
+          // Stage 1: Reach briskly across to chest pocket!
+          const k = F.smoothstep(0, 0.22, stProg);
+          rArmPitch = F.lerp(-0.12, -1.05, k);
+          rArmRoll = F.lerp(0.14, 0.08, k);
+          rElbowFlex = F.lerp(0.30, 1.82, k);
+          rForeRollExtra = F.lerp(0, -1.08, k);
+          if (stProg > 0.14) showCardCol = activeCol;
+        } else if (stProg < 0.86) {
+          // Stage 2: Thrust card high overhead with commanding authority!
+          const lift = F.smoothstep(0.22, 0.42, stProg);
+          const sternLean = activeCol === redCol ? -0.07 : -0.04;
+          bodyPitch = F.lerp(bodyPitch, sternLean, lift);
+          headPitchExtra = -0.06 * lift;
+          rArmPitch = F.lerp(-1.05, -2.98, lift);
+          rArmRoll = F.lerp(0.08, 0.16, lift);
+          rElbowFlex = F.lerp(1.82, 0.08, lift);
+          rForeRollExtra = F.lerp(-1.08, 0.0, lift);
+          showCardCol = activeCol;
+        } else {
+          // Stage 3: Smoothly lower arm
+          const dn = F.smoothstep(0.86, 1.0, stProg);
+          rArmPitch = F.lerp(-2.98, -0.25, dn);
+          rArmRoll = F.lerp(0.16, 0.14, dn);
+          rElbowFlex = F.lerp(0.08, 0.42, dn);
+          rForeRollExtra = 0;
+          if (stProg < 0.93) showCardCol = activeCol;
+        }
+        // Commanding balance posture for left arm
+        lArmPitch = -0.22; lArmRoll = -0.24; lElbowFlex = 0.46; lForeRollExtra = 0;
+      } else {
+        this._refCardPeak = 0;
+        if (whisT > 0) {
+          // Whistle-to-mouth arm raise + assertive stoppage gesture!
+          const wEnv = Math.min(1, whisT * 4.5);
+          exprCol = 1;
+          showWhistle = true;
+          rArmPitch = F.lerp(rArmPitch, -1.45, wEnv);
+          rArmRoll = F.lerp(rArmRoll, 0.15, wEnv);
+          rElbowFlex = F.lerp(rElbowFlex, 1.85, wEnv);
+          rForeRollExtra = F.lerp(rForeRollExtra, -1.05, wEnv);
+          lArmPitch = F.lerp(lArmPitch, -1.18, wEnv);
+          lArmRoll = F.lerp(lArmRoll, -0.32, wEnv);
+          lElbowFlex = F.lerp(lElbowFlex, 0.18, wEnv);
+          lForeRollExtra = 0;
+        } else if (advT > 0) {
+          // Play-On Advantage Gesture: BOTH arms extended forward parallel to the pitch!
+          const aEnv = Math.min(1, advT * 3.8);
+          const pulse = Math.sin(this.time * 7.2) * 0.08;
+          lArmPitch = F.lerp(lArmPitch, -1.56, aEnv);
+          rArmPitch = F.lerp(rArmPitch, -1.56, aEnv);
+          lArmRoll = F.lerp(lArmRoll, -0.22 - pulse, aEnv);
+          rArmRoll = F.lerp(rArmRoll,  0.22 + pulse, aEnv);
+          lElbowFlex = F.lerp(lElbowFlex, 0.10, aEnv);
+          rElbowFlex = F.lerp(rElbowFlex, 0.10, aEnv);
+          lForeRollExtra = 0; rForeRollExtra = 0;
+        }
+      }
+    } else {
+      // Touchline Linesman Flag Choreography!
+      const fState = String(o.flagState || 'down').toLowerCase();
+      if (fState === 'offside' || fState === 'flag_up' || fState === 'raise') {
+        flagHand = 1;
+        const wave = Math.sin(this.time * 11.5 + (o.side || 1)) * 0.20;
+        rArmPitch = -3.00;
+        rArmRoll = 0.14 + wave;
+        rElbowFlex = 0.08;
+        rForeRollExtra = 0;
+        flagWaveFreq = 16.0;
+        flagWaveAmp = 0.075;
+        exprCol = 1;
+      } else if (fState === 'left' || fState === 'right' || fState === 'throw_left' || fState === 'throw_right') {
+        const dirX = fState.includes('left') ? -1 : 1;
+        const localRight = dirX * Math.cos(yaw);
+        const localFwd = dirX * Math.sin(yaw);
+        flagWaveFreq = 11.5;
+        flagWaveAmp = 0.055;
+        if (localRight < -0.35) {
+          // Switch flag to Left arm so linesman points cleanly along world touchline direction!
+          flagHand = -1;
+          lArmPitch = -0.18;
+          lArmRoll = -1.48;
+          lElbowFlex = 0.08;
+          lForeRollExtra = 0;
+        } else if (localRight > 0.35) {
+          flagHand = 1;
+          rArmPitch = -0.18;
+          rArmRoll = 1.48;
+          rElbowFlex = 0.08;
+          rForeRollExtra = 0;
+        } else if (localFwd >= 0) {
+          flagHand = 1;
+          rArmPitch = -1.54;
+          rArmRoll = 0.14;
+          rElbowFlex = 0.08;
+          rForeRollExtra = 0;
+        } else {
+          flagHand = 1;
+          rArmPitch = -2.28;
+          rArmRoll = 0.36;
+          rElbowFlex = 0.08;
+          rForeRollExtra = 0;
+        }
+      } else {
+        // Carrying flag naturally in right hand while tracking play along touchline
+        flagHand = 1;
+        rArmPitch = Math.min(rArmPitch, -0.24);
+        rArmRoll = Math.max(rArmRoll, 0.22);
+        rElbowFlex = Math.min(rElbowFlex, 0.48);
+        rForeRollExtra = 0;
+      }
+    }
+
+    const px = o.x || 0, py = Math.max(0, o.y || 0) + bob, pz = o.z || 0;
+    const baseYaw = yaw;
+    const upperYaw = baseYaw + torsoTwist;
+    const pelvisY = 0.92 * s;
+    const waistY  = 0.94 * s;
+
+    // 1. Sculpted Official Torso (solid cloth color — zero team jersey atlas collision!)
+    const torso = pivotToWorld(px, py, pz, upperYaw, bodyPitch, bodyRoll, waistY, 0, 0.30 * s, 0);
+    this.torsoDraws.push({
+      team: -1,
+      slot: 0,
+      solidColor: primary,
+      x: torso[0], y: torso[1], z: torso[2],
+      rx: bodyPitch, ry: upperYaw, rz: bodyRoll,
+      sx: s, sy: s, sz: s,
+      em: 0.04
+    });
+
+    // Crisp referee chest badge & breast card-pocket detail (flush with sculpted chest surface)!
+    const badgePos = pivotToWorld(px, py, pz, upperYaw, bodyPitch, bodyRoll, waistY, 0.09 * s, 0.40 * s, 0.166 * s);
+    this.pushInst('box', badgePos[0], badgePos[1], badgePos[2], bodyPitch, upperYaw, bodyRoll, 0.065 * s, 0.075 * s, 0.02 * s, accent, 0.16, 0.2);
+    const pocketPos = pivotToWorld(px, py, pz, upperYaw, bodyPitch, bodyRoll, waistY, -0.09 * s, 0.39 * s, 0.166 * s);
+    this.pushInst('box', pocketPos[0], pocketPos[1], pocketPos[2], bodyPitch, upperYaw, bodyRoll, 0.07 * s, 0.08 * s, 0.018 * s, [0.06, 0.07, 0.09], 0.04, 0.2);
+
+    // 2. Sculpted Black Official Shorts
+    const shortsPitch = bodyPitch * 0.25;
+    const shorts = pivotToWorld(px, py, pz, baseYaw, shortsPitch, bodyRoll, pelvisY, 0, -0.04 * s, 0);
+    this.pushInst('shorts', shorts[0], shorts[1], shorts[2], shortsPitch, baseYaw, bodyRoll, s, s, s, shortsCol, 0, 0.65);
+
+    // 3. Sculpted Expressive Human Head (`uIsFace` atlas) + Hair
+    const head = pivotToWorld(px, py, pz, upperYaw, bodyPitch, bodyRoll, waistY, 0, 0.72 * s, 0.01 * s);
+    const headPitch = bodyPitch + headPitchExtra;
+    const faceRow = isRef ? 1 : (o.side < 0 ? 0 : 2);
+    this.headDraws.push({
+      x: head[0], y: head[1], z: head[2],
+      rx: headPitch, ry: upperYaw, rz: bodyRoll * 0.85,
+      sx: s, sy: s, sz: s,
+      skin, exprCol, faceRow, em: 0.01
+    });
+    this.pushInst('hair', head[0], head[1] + 0.008 * s, head[2], headPitch, upperYaw, bodyRoll * 0.85, 1.02 * s, 1.00 * s, 1.02 * s, hair, 0, 0.35);
+
+    // 4. Articulated Arms + Whistle / 3D Yellow-Red Card / Dynamic Waving Checkered Flag!
+    [[-0.235 * s, lArmPitch, lArmRoll, lElbowFlex, lForeRollExtra, -1],
+     [ 0.235 * s, rArmPitch, rArmRoll, rElbowFlex, rForeRollExtra,  1]].forEach(([ax, ap, ar, ef, frExtra, sideIdx]) => {
+      const shRelY = 0.49 * s;
+      const shCap = pivotToWorld(px, py, pz, upperYaw, bodyPitch, bodyRoll, waistY, ax * 0.94, shRelY, 0);
+      this.pushInst('sph', shCap[0], shCap[1], shCap[2], 0, upperYaw, 0, 0.155 * s, 0.155 * s, 0.155 * s, primary, 0.03, 0.65);
+
+      const uLen = 0.27 * s, fLen = 0.26 * s;
+      const udx = Math.sin(ar);
+      const udy = -Math.cos(ar) * Math.cos(ap);
+      const udz = -Math.cos(ar) * Math.sin(ap);
+
+      const slvPos = pivotToWorld(px, py, pz, upperYaw, bodyPitch, bodyRoll, waistY,
+        ax + udx * uLen * 0.48, shRelY + udy * uLen * 0.48, udz * uLen * 0.48);
+      this.pushInst('limb', slvPos[0], slvPos[1], slvPos[2], bodyPitch + ap, upperYaw, bodyRoll + ar, 0.152 * s, uLen, 0.152 * s, primary, 0.03, 0.65);
+
+      const eX = ax + udx * uLen, eY = shRelY + udy * uLen, eZ = udz * uLen;
+      const elPos = pivotToWorld(px, py, pz, upperYaw, bodyPitch, bodyRoll, waistY, eX, eY, eZ);
+      this.pushInst('sph', elPos[0], elPos[1], elPos[2], 0, upperYaw, 0, 0.102 * s, 0.102 * s, 0.102 * s, skin, 0, 1.0);
+
+      const fPitch = ap - ef;
+      const fRoll  = ar * 0.88 + frExtra;
+      const fdx = Math.sin(fRoll);
+      const fdy = -Math.cos(fRoll) * Math.cos(fPitch);
+      const fdz = -Math.cos(fRoll) * Math.sin(fPitch);
+
+      const faPos = pivotToWorld(px, py, pz, upperYaw, bodyPitch, bodyRoll, waistY,
+        eX + fdx * fLen * 0.50, eY + fdy * fLen * 0.50, eZ + fdz * fLen * 0.50);
+      this.pushInst('limb', faPos[0], faPos[1], faPos[2], bodyPitch + fPitch, upperYaw, bodyRoll + fRoll, 0.112 * s, fLen, 0.112 * s, skin, 0, 1.0);
+
+      const hX = eX + fdx * fLen, hY = eY + fdy * fLen, hZ = eZ + fdz * fLen;
+      const handPos = pivotToWorld(px, py, pz, upperYaw, bodyPitch, bodyRoll, waistY, hX, hY, hZ);
+      this.pushInst('sph', handPos[0], handPos[1], handPos[2], 0, upperYaw, 0, 0.095 * s, 0.11 * s, 0.10 * s, skin, 0, 1.0);
+
+      // Helper: transform forearm-local offset (ox, oy, oz) relative to wrist/hand into spine-local space
+      const crF = Math.cos(fRoll), srF = Math.sin(fRoll);
+      const cpF = Math.cos(fPitch), spF = Math.sin(fPitch);
+      const handOffsetToWorld = (ox, oy, oz) => {
+        const rx1 = ox * crF - oy * srF;
+        const ry1 = ox * srF + oy * crF;
+        const sx = rx1;
+        const sy = ry1 * cpF - oz * spF;
+        const sz = ry1 * spF + oz * cpF;
+        return pivotToWorld(px, py, pz, upperYaw, bodyPitch, bodyRoll, waistY, hX + sx, hY + sy, hZ + sz);
+      };
+
+      // Main Referee Props: Bright 3D Yellow/Red Card OR Metallic Whistle!
+      if (isRef && sideIdx === 1) {
+        if (showCardCol) {
+          const cardPos = handOffsetToWorld(0, -0.145 * s, 0.015 * s);
+          this.pushInst('box', cardPos[0], cardPos[1], cardPos[2], bodyPitch + fPitch, upperYaw, bodyRoll + fRoll,
+            0.155 * s, 0.225 * s, 0.022 * s, showCardCol, 0.45, 0.0);
+        } else if (showWhistle) {
+          const wPos = handOffsetToWorld(-0.03 * s, -0.05 * s, 0.02 * s);
+          this.pushInst('box', wPos[0], wPos[1], wPos[2], bodyPitch + fPitch, upperYaw, bodyRoll + fRoll,
+            0.055 * s, 0.035 * s, 0.075 * s, [0.88, 0.92, 0.98], 0.30, 0.0);
+        }
+      }
+
+      // Touchline Linesman Prop: 3D Flag Pole + Dynamic Waving 2x2 Checkered Neon-Orange/Yellow Flag!
+      if (!isRef && sideIdx === flagHand) {
+        const poleLen = 0.62 * s;
+        const polePos = handOffsetToWorld(0, -poleLen * 0.48, 0);
+        this.pushInst('box', polePos[0], polePos[1], polePos[2], bodyPitch + fPitch, upperYaw, bodyRoll + fRoll,
+          0.024 * s, poleLen, 0.024 * s, [0.92, 0.94, 0.98], 0.16, 0.0);
+
+        const orangeCol = [1.0, 0.34, 0.04];
+        const brightYel = [1.0, 0.88, 0.08];
+        const segAlong = 0.175 * s;
+        const segOut   = 0.185 * s;
+        for (let row = 0; row < 2; row++) {
+          for (let col = 0; col < 2; col++) {
+            const oy = -(0.27 * s + row * segAlong + segAlong * 0.5);
+            const oz = (col * segOut + segOut * 0.5);
+            const phWave = this.time * flagWaveFreq - col * 1.45 - row * 0.65 + (o.side || 1) * 1.3;
+            const ox = Math.sin(phWave) * flagWaveAmp * (col + 0.55) * s;
+            const flPos = handOffsetToWorld(ox, oy, oz);
+            const flCol = ((row + col) % 2 === 0) ? orangeCol : brightYel;
+            const flutterRoll = Math.cos(phWave) * 0.08 * (col + 0.5);
+            this.pushInst('box', flPos[0], flPos[1], flPos[2],
+              bodyPitch + fPitch, upperYaw, bodyRoll + fRoll + flutterRoll,
+              0.020 * s, segAlong * 0.98, segOut * 0.98, flCol, 0.28, 0.0);
+          }
+        }
+      }
+    });
+
+    // 5. Articulated Legs (Black Official Shorts, Socks with Accent Trim & Black Cleats)
+    [[-0.118 * s, lLegPitch, lKneeBend, lFootPitchExtra], [0.118 * s, rLegPitch, rKneeBend, rFootPitchExtra]].forEach(([lx, lp, kb, fpExtra]) => {
+      const hipRelY = -0.06 * s, thighLen = 0.41 * s, shinLen = 0.40 * s;
+      const cPos = pivotToWorld(px, py, pz, baseYaw, 0, bodyRoll, pelvisY, lx, hipRelY - Math.cos(lp) * thighLen * 0.25, -Math.sin(lp) * thighLen * 0.25);
+      this.pushInst('limb', cPos[0], cPos[1], cPos[2], lp, baseYaw, bodyRoll, 0.212 * s, thighLen * 0.56, 0.212 * s, shortsCol, 0, 0.65);
+
+      const tPos = pivotToWorld(px, py, pz, baseYaw, 0, bodyRoll, pelvisY, lx, hipRelY - Math.cos(lp) * thighLen * 0.52, -Math.sin(lp) * thighLen * 0.52);
+      this.pushInst('limb', tPos[0], tPos[1], tPos[2], lp, baseYaw, bodyRoll, 0.182 * s, thighLen, 0.182 * s, skin, 0, 1.0);
+
+      const kY = hipRelY - Math.cos(lp) * thighLen, kZ = -Math.sin(lp) * thighLen;
+      const kPos = pivotToWorld(px, py, pz, baseYaw, 0, bodyRoll, pelvisY, lx, kY, kZ);
+      this.pushInst('sph', kPos[0], kPos[1], kPos[2], 0, baseYaw, 0, 0.130 * s, 0.130 * s, 0.132 * s, skin, 0, 1.0);
+
+      const sp = lp + kb;
+      const sPos = pivotToWorld(px, py, pz, baseYaw, 0, bodyRoll, pelvisY, lx, kY - Math.cos(sp) * shinLen * 0.50, kZ - Math.sin(sp) * shinLen * 0.50);
+      this.pushInst('limb', sPos[0], sPos[1], sPos[2], sp, baseYaw, bodyRoll, 0.152 * s, shinLen, 0.155 * s, socksCol, 0, 0.6);
+
+      const stPos = pivotToWorld(px, py, pz, baseYaw, 0, bodyRoll, pelvisY, lx, kY - Math.cos(sp) * shinLen * 0.12, kZ - Math.sin(sp) * shinLen * 0.12);
+      this.pushInst('limb', stPos[0], stPos[1], stPos[2], sp, baseYaw, bodyRoll, 0.158 * s, 0.055 * s, 0.160 * s, accent, 0.08, 0.4);
+
+      const fPos = pivotToWorld(px, py, pz, baseYaw, 0, bodyRoll, pelvisY, lx, kY - Math.cos(sp) * shinLen, kZ - Math.sin(sp) * shinLen + 0.03 * s);
+      fPos[1] = Math.max(0.055, fPos[1]);
+      this.pushInst('boot', fPos[0], fPos[1], fPos[2], sp * 0.38 + fpExtra, baseYaw, bodyRoll, s, s, s, bootCol, 0.04, 0.25);
     });
   };
 
@@ -6396,7 +7130,19 @@ window.FIFA = window.FIFA || {};
       for (let i = 0; i < state.players.length; i++) {
         const p = state.players[i];
         if (p.hidden) continue;
-        this.pushPlayer(p, state.kits[p.team], p === state.activeUserPlayer);
+        this.pushPlayer(p, state.kits[p.team], p === state.activeUserPlayer, state.ball);
+      }
+    }
+
+    // 3D Match Officials (Main Referee + 2 Flag-Bearing Touchline Linesmen — graceful no-op if undefined!)
+    if (state.officials) {
+      if (state.officials.ref) {
+        this.pushOfficial(state.officials.ref, 'ref', state);
+      }
+      if (Array.isArray(state.officials.linesmen)) {
+        for (let i = 0; i < state.officials.linesmen.length; i++) {
+          this.pushOfficial(state.officials.linesmen[i], 'linesman', state);
+        }
       }
     }
 
@@ -6479,33 +7225,53 @@ window.FIFA = window.FIFA || {};
       gl.drawElements(gl.TRIANGLES, this.sphMesh.count, gl.UNSIGNED_SHORT, 0);
     }
 
-    // 2d. SCULPTED UV-MAPPED PLAYER JERSEYS (Individual Player Name & Squad # on Back!)
-    if (this.torsoDraws.length > 0 && this.teamAtlases[0] && this.teamAtlases[1]) {
+    // 2d. SCULPTED UV-MAPPED PLAYER JERSEYS & SOLID OFFICIAL KITS (Individual Player Name & Squad # on Back!)
+    if (this.torsoDraws.length > 0) {
       gl.uniform1f(lLoc('uUseTex'), 1.0);
       gl.uniform1f(lLoc('uIsPitch'), 0.0);
       gl.uniform1f(lLoc('uIsCloth'), 1.0);
+      gl.uniform1f(lLoc('uIsFace'), 0.0);
       gl.uniform1f(lLoc('uRoughness'), 0.72);
       gl.uniform4f(lLoc('uColor'), 1, 1, 1, 1);
       gl.bindVertexArray(this.torsoMesh.vao);
 
-      let boundTeam = -1;
+      let boundTeam = -99;
       for (let i = 0; i < this.torsoDraws.length; i++) {
         const td = this.torsoDraws[i];
-        const atl = this.teamAtlases[td.team];
-        if (!atl) continue;
-        if (boundTeam !== td.team) {
-          gl.bindTexture(gl.TEXTURE_2D, atl.tex);
-          boundTeam = td.team;
+        if (td.customTex) {
+          gl.bindTexture(gl.TEXTURE_2D, td.customTex);
+          gl.uniform1f(lLoc('uUseTex'), 1.0);
+          gl.uniform4f(lLoc('uColor'), 1, 1, 1, 1);
+          gl.uniform2f(lLoc('uUvOffset'), 0, 0);
+          gl.uniform2f(lLoc('uUvScale'), 1, 1);
+          boundTeam = -2;
+        } else if (td.solidColor) {
+          gl.uniform1f(lLoc('uUseTex'), 0.0);
+          gl.uniform4f(lLoc('uColor'), td.solidColor[0], td.solidColor[1], td.solidColor[2], 1.0);
+          gl.uniform2f(lLoc('uUvOffset'), 0, 0);
+          gl.uniform2f(lLoc('uUvScale'), 1, 1);
+          boundTeam = -3;
+        } else {
+          const atl = this.teamAtlases[td.team];
+          if (!atl) continue;
+          if (boundTeam !== td.team) {
+            gl.bindTexture(gl.TEXTURE_2D, atl.tex);
+            gl.uniform1f(lLoc('uUseTex'), 1.0);
+            gl.uniform4f(lLoc('uColor'), 1, 1, 1, 1);
+            boundTeam = td.team;
+          }
+          const col = td.slot % atl.cols;
+          const row = Math.floor(td.slot / atl.cols);
+          gl.uniform2f(lLoc('uUvOffset'), col / atl.cols, row / atl.rows);
+          gl.uniform2f(lLoc('uUvScale'), 1 / atl.cols, 1 / atl.rows);
         }
-        const col = td.slot % atl.cols;
-        const row = Math.floor(td.slot / atl.cols);
-        gl.uniform2f(lLoc('uUvOffset'), col / atl.cols, row / atl.rows);
-        gl.uniform2f(lLoc('uUvScale'), 1 / atl.cols, 1 / atl.rows);
         gl.uniform3f(lLoc('uEmissive'), td.em, td.em, td.em);
         this.setModelTRS(model, td.x, td.y, td.z, td.rx, td.ry, td.rz, td.sx, td.sy, td.sz);
         gl.uniformMatrix4fv(lLoc('uModel'), false, model);
         gl.drawElements(gl.TRIANGLES, this.torsoMesh.count, gl.UNSIGNED_SHORT, 0);
       }
+      gl.uniform1f(lLoc('uUseTex'), 1.0);
+      gl.uniform4f(lLoc('uColor'), 1, 1, 1, 1);
     }
 
     // 2e. SCULPTED EXPRESSIVE PLAYER HEADS (3D Nose/Ears + Dynamic Facial Expressions!)
@@ -6649,6 +7415,17 @@ window.FIFA = window.FIFA || {};
         pushShadowEllipse(p.x + Math.cos(shAng) * shLen * 0.55, p.z + Math.sin(shAng) * shLen * 0.55, shLen * 0.68, 0.44, 0.24, shAng);
         // Subtle secondary cross floodlight shadow (authentic FIFA 4-tower look!)
         pushShadowEllipse(p.x - 0.42, p.z - 0.35, 0.58, 0.40, 0.14, 0.6);
+      }
+    }
+    if (state.officials) {
+      const pushOfficialShadow = (o) => {
+        if (!o || o.hidden) return;
+        pushShadowEllipse(o.x || 0, o.z || 0, 0.58, 0.58, 0.44, 0);
+        pushShadowEllipse((o.x || 0) + Math.cos(shAng) * shLen * 0.52, (o.z || 0) + Math.sin(shAng) * shLen * 0.52, shLen * 0.64, 0.42, 0.22, shAng);
+      };
+      pushOfficialShadow(state.officials.ref);
+      if (Array.isArray(state.officials.linesmen)) {
+        for (let i = 0; i < state.officials.linesmen.length; i++) pushOfficialShadow(state.officials.linesmen[i]);
       }
     }
     if (state.ball) {
@@ -6896,6 +7673,390 @@ window.FIFA = window.FIFA || {};
       0, 1, 0
     );
     F.Mat4.multiply(this.vpMat, this.projMat, this.viewMat);
+  };
+
+  // --- INTERACTIVE 3D PLAYER PREVIEW (ZERO EXTRA WEBGL CONTEXTS, ZERO-FLICKER OFFSCREEN FBO) ---
+  RProto.ensurePreviewFbo = function(w, h) {
+    const gl = this.gl;
+    if (this._previewFbo && this._previewFbo.w === w && this._previewFbo.h === h) {
+      return this._previewFbo;
+    }
+    if (this._previewFbo) {
+      gl.deleteFramebuffer(this._previewFbo.fbo);
+      gl.deleteTexture(this._previewFbo.colorTex);
+      gl.deleteRenderbuffer(this._previewFbo.depthRb);
+      this._previewFbo = null;
+    }
+
+    const fbo = gl.createFramebuffer();
+    const colorTex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, colorTex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+
+    const depthRb = gl.createRenderbuffer();
+    gl.bindRenderbuffer(gl.RENDERBUFFER, depthRb);
+    gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, w, h);
+
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, colorTex, 0);
+    gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, depthRb);
+    const status = gl.checkFramebufferStatus(gl.FRAMEBUFFER);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.bindRenderbuffer(gl.RENDERBUFFER, null);
+    gl.bindTexture(gl.TEXTURE_2D, null);
+
+    if (status !== gl.FRAMEBUFFER_COMPLETE) {
+      gl.deleteFramebuffer(fbo);
+      gl.deleteTexture(colorTex);
+      gl.deleteRenderbuffer(depthRb);
+      return null;
+    }
+
+    const scratch = document.createElement('canvas');
+    scratch.width = w; scratch.height = h;
+    const scratchCtx = scratch.getContext('2d');
+    const imgData = scratchCtx.createImageData(w, h);
+    this._previewFbo = {
+      w, h, fbo, colorTex, depthRb,
+      pixels: new Uint8Array(w * h * 4),
+      scratch, scratchCtx, imgData
+    };
+    return this._previewFbo;
+  };
+
+  RProto.renderPlayerPreview = function(targetCanvas2D, playerData, teamColors, rotY, timeSec) {
+    if (!targetCanvas2D || typeof targetCanvas2D.getContext !== 'function') return;
+    const cw = targetCanvas2D.width | 0;
+    const ch = targetCanvas2D.height | 0;
+    if (cw < 8 || ch < 8) return;
+
+    const ctx2d = targetCanvas2D.getContext('2d');
+    if (!ctx2d) return;
+
+    const w = F.clamp(cw, 64, 512) | 0;
+    const h = F.clamp(ch, 64, 512) | 0;
+    const fboObj = this.ensurePreviewFbo(w, h);
+    if (!fboObj) return;
+
+    const gl = this.gl;
+    const t = typeof timeSec === 'number' && isFinite(timeSec) ? timeSec : this.time;
+    const pData = playerData || {};
+
+    // Flexible RGB / Hex normalization helpers for any caller shape (My Club, Market, Match Player)
+    const rgbToHex = (rgb, fb) => {
+      if (!Array.isArray(rgb) || rgb.length < 3) return fb;
+      const sc = (rgb[0] > 1.5 || rgb[1] > 1.5 || rgb[2] > 1.5) ? 1 : 255;
+      const toH = (v) => F.clamp(Math.round(v * sc), 0, 255).toString(16).padStart(2, '0');
+      return '#' + toH(rgb[0]) + toH(rgb[1]) + toH(rgb[2]);
+    };
+    const parseColorHex = (val, fb) => {
+      if (typeof val === 'string' && val.startsWith('#') && (val.length === 7 || val.length === 4)) {
+        if (val.length === 4) return '#' + val[1] + val[1] + val[2] + val[2] + val[3] + val[3];
+        return val;
+      }
+      if (Array.isArray(val)) return rgbToHex(val, fb);
+      return fb;
+    };
+    const parseColorRgb = (val, fb) => {
+      if (Array.isArray(val) && val.length >= 3) {
+        const div = (val[0] > 1.5 || val[1] > 1.5 || val[2] > 1.5) ? 255 : 1;
+        return [F.clamp(val[0] / div, 0, 1), F.clamp(val[1] / div, 0, 1), F.clamp(val[2] / div, 0, 1)];
+      }
+      if (typeof val === 'string' && val.startsWith('#')) {
+        const hex = parseColorHex(val, null);
+        if (hex) return F.hexToRgb(hex);
+      }
+      return fb;
+    };
+
+    // Unpack teamColors whether passed as kit object, team object, or [primary, secondary] array
+    const rawKit = Array.isArray(teamColors)
+      ? { primary: teamColors[0], secondary: teamColors[1], shorts: teamColors[2], socks: teamColors[3] }
+      : ((teamColors && teamColors.kit) ? teamColors.kit : (teamColors || {}));
+
+    const priHex = parseColorHex(rawKit.primary || rawKit.primaryRgb, '#00c853');
+    const secHex = parseColorHex(rawKit.secondary || rawKit.secondaryRgb, '#ffd147');
+    const shoHex = parseColorHex(rawKit.shorts || rawKit.shortsRgb, '#0d1424');
+    const sokHex = parseColorHex(rawKit.socks || rawKit.socksRgb, priHex);
+    const gkHex  = parseColorHex(rawKit.gk || rawKit.gkRgb, '#ff6b00');
+    const kitHex = { primary: priHex, secondary: secHex, shorts: shoHex, socks: sokHex, gk: gkHex, pattern: rawKit.pattern || 'trim' };
+    const kitRgb = {
+      primaryRgb:   parseColorRgb(rawKit.primaryRgb || priHex, [0.0, 0.78, 0.33]),
+      secondaryRgb: parseColorRgb(rawKit.secondaryRgb || secHex, [1.0, 0.82, 0.28]),
+      shortsRgb:    parseColorRgb(rawKit.shortsRgb || shoHex, [0.08, 0.10, 0.16]),
+      socksRgb:     parseColorRgb(rawKit.socksRgb || sokHex, [0.0, 0.78, 0.33]),
+      gkRgb:        parseColorRgb(rawKit.gkRgb || gkHex, [1.0, 0.42, 0.0])
+    };
+
+    const pName = pData.name || 'STAR';
+    const pNum  = pData.num != null ? pData.num : 10;
+    const pOvr  = pData.ovr != null ? pData.ovr : 85;
+    const pRole = pData.role || pData.prefRole || 'ST';
+    const isGK  = pRole === 'GK' || pData.posGroup === 'GK';
+    const pStyle = String(pData.style || '').toLowerCase();
+
+    // Deterministic player ID hash for stable hair & facial beard/eye styling across preview frames
+    let idHash = 17;
+    for (let i = 0; i < pName.length; i++) idHash = (idHash * 31 + pName.charCodeAt(i)) & 0x7fffffff;
+    idHash += pNum * 13;
+
+    const styleGlowMap = {
+      silk:  [0.04, 0.92, 0.56],
+      flash: [0.04, 0.84, 1.00],
+      power: [1.00, 0.46, 0.08],
+      curve: [0.78, 0.44, 1.00]
+    };
+    const glowRgb = styleGlowMap[pStyle] || [
+      F.clamp(kitRgb.secondaryRgb[0] * 0.9 + 0.18, 0, 1),
+      F.clamp(kitRgb.secondaryRgb[1] * 0.9 + 0.18, 0, 1),
+      F.clamp(kitRgb.secondaryRgb[2] * 0.9 + 0.18, 0, 1)
+    ];
+
+    // Cache single-player sculpted jersey texture (only rebuilds when player or kit changes!)
+    const jKey = `${pName}|${pNum}|${priHex}|${secHex}|${gkHex}|${kitHex.pattern}|${isGK ? 1 : 0}`;
+    if (this._previewJerseyKey !== jKey || !this._previewJerseyTex) {
+      if (this._previewJerseyTex) gl.deleteTexture(this._previewJerseyTex);
+      this._previewJerseyTex = this._createSingleJerseyTexture(gl, pName, pNum, kitHex, isGK);
+      this._previewJerseyKey = jKey;
+    }
+
+    const previewP = {
+      id: pData.id != null && typeof pData.id === 'number' ? pData.id : (idHash % 97) + 1,
+      team: 0,
+      slot: 0,
+      role: isGK ? 'GK' : pRole,
+      name: pName,
+      num: pNum,
+      ovr: pOvr,
+      skinRgb: parseColorRgb(pData.skinRgb || pData.skin, [0.89, 0.70, 0.56]),
+      hairRgb: parseColorRgb(pData.hairRgb || pData.hair, [0.12, 0.10, 0.09]),
+      bootRgb: parseColorRgb(pData.bootRgb || pData.boot, glowRgb),
+      x: 0, y: 0, z: 0,
+      vx: 0, vz: 0,
+      angle: Math.PI * 0.5 - (typeof rotY === 'number' && isFinite(rotY) ? rotY : t * 0.72),
+      stridePhase: 0,
+      animState: 'idle',
+      animTimer: 0,
+      turnRate: 0
+    };
+
+    const prevTime = this.time;
+    try {
+      this.time = t;
+
+      // Studio hero turntable framing (full player head-to-cleat + glowing pedestal)
+      const aspect = w / Math.max(1, h);
+      const camZ = aspect < 0.72 ? (3.62 * (0.76 / aspect)) : 3.62;
+      const camPos = [0, 1.30, camZ];
+      F.Mat4.perspective(this._previewProj, 34 * Math.PI / 180, aspect, 0.25, 40.0);
+      F.Mat4.lookAt(this._previewView, camPos[0], camPos[1], camPos[2], 0, 0.96, 0, 0, 1, 0);
+      F.Mat4.multiply(this._previewVP, this._previewProj, this._previewView);
+
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fboObj.fbo);
+      gl.viewport(0, 0, w, h);
+      gl.disable(gl.SCISSOR_TEST);
+      gl.disable(gl.BLEND);
+      gl.enable(gl.DEPTH_TEST);
+      gl.depthMask(true);
+      gl.enable(gl.CULL_FACE);
+      gl.cullFace(gl.BACK);
+
+      // 1. Studio Broadcast Arena Backdrop (reuses skyProg cleanly)
+      const skyTop = [0.025 + glowRgb[0] * 0.04, 0.045 + glowRgb[1] * 0.04, 0.11 + glowRgb[2] * 0.05];
+      const skyHor = [0.06 + glowRgb[0] * 0.10, 0.10 + glowRgb[1] * 0.10, 0.20 + glowRgb[2] * 0.12];
+      gl.depthMask(false);
+      gl.disable(gl.CULL_FACE);
+      gl.useProgram(this.skyProg);
+      gl.bindVertexArray(this.emptyVao);
+      gl.uniform3fv(gl.getUniformLocation(this.skyProg, 'uSkyTop'), skyTop);
+      gl.uniform3fv(gl.getUniformLocation(this.skyProg, 'uSkyHor'), skyHor);
+      gl.uniform1f(gl.getUniformLocation(this.skyProg, 'uTime'), t);
+      gl.uniform1f(gl.getUniformLocation(this.skyProg, 'uIsNight'), 1.0);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.depthMask(true);
+      gl.enable(gl.CULL_FACE);
+      gl.clear(gl.DEPTH_BUFFER_BIT);
+
+      // Stage articulated preview player (with custom single-player jersey texture & subtle style glow!)
+      this.resetBatches();
+      this.pushPlayer(previewP, kitRgb, false, null);
+      if (this.torsoDraws.length > 0) {
+        this.torsoDraws[0].customTex = this._previewJerseyTex;
+        this.torsoDraws[0].em = 0.04;
+      }
+      if (this.headDraws.length > 0 && pOvr >= 88) {
+        this.headDraws[0].exprCol = 0; // Confident superstar gaze
+      }
+
+      const sunDir = [0.46, 0.72, 0.62];
+      const sunCol = [1.18, 1.15, 1.10];
+      const ambCol = [0.34, 0.39, 0.48];
+      const bounce = [0.08 + glowRgb[0] * 0.10, 0.12 + glowRgb[1] * 0.10, 0.14 + glowRgb[2] * 0.10];
+      const fogCol = [0.04, 0.07, 0.14];
+      const model  = F.Mat4.create();
+
+      // 2. LIT_PROG PASS: Beveled Studio Pedestal, Glowing Style Halo, Sculpted Jersey & Expressive Face!
+      gl.useProgram(this.litProg);
+      const lLoc = (n) => gl.getUniformLocation(this.litProg, n);
+      gl.uniformMatrix4fv(lLoc('uVP'), false, this._previewVP);
+      gl.uniform3fv(lLoc('uCamPos'), camPos);
+      gl.uniform3fv(lLoc('uSunDir'), sunDir);
+      gl.uniform3fv(lLoc('uSunColor'), sunCol);
+      gl.uniform3fv(lLoc('uAmbient'), ambCol);
+      gl.uniform3fv(lLoc('uTurfBounce'), bounce);
+      gl.uniform3fv(lLoc('uFogColor'), fogCol);
+      gl.uniform1f(lLoc('uFogDensity'), 0.0);
+      gl.uniform1f(lLoc('uWetness'), 0.15);
+      gl.uniform1i(lLoc('uTex'), 0);
+      gl.activeTexture(gl.TEXTURE0);
+
+      // 2a. Sleek Studio Turntable Pedestal + Glowing Style Accent Ring
+      const pulse = 0.78 + 0.22 * Math.sin(t * 3.2);
+      gl.uniform1f(lLoc('uUseTex'), 0.0);
+      gl.uniform1f(lLoc('uIsPitch'), 0.0);
+      gl.uniform1f(lLoc('uIsCloth'), 0.0);
+      gl.uniform1f(lLoc('uIsFace'), 0.0);
+      gl.uniform2f(lLoc('uUvOffset'), 0, 0);
+      gl.uniform2f(lLoc('uUvScale'), 1, 1);
+      gl.bindVertexArray(this.sphMesh.vao);
+
+      // Metallic slate stage disc
+      this.setModelTRS(model, 0, -0.055, 0, 0, 0, 0, 1.34, 0.12, 1.34);
+      gl.uniformMatrix4fv(lLoc('uModel'), false, model);
+      gl.uniform4f(lLoc('uColor'), 0.10, 0.14, 0.22, 1.0);
+      gl.uniform3f(lLoc('uEmissive'), 0.02, 0.03, 0.05);
+      gl.uniform1f(lLoc('uRoughness'), 0.28);
+      gl.drawElements(gl.TRIANGLES, this.sphMesh.count, gl.UNSIGNED_SHORT, 0);
+
+      // Inner turf mat top
+      this.setModelTRS(model, 0, -0.002, 0, 0, 0, 0, 1.12, 0.022, 1.12);
+      gl.uniformMatrix4fv(lLoc('uModel'), false, model);
+      gl.uniform4f(lLoc('uColor'), 0.14, 0.38, 0.19, 1.0);
+      gl.uniform3f(lLoc('uEmissive'), 0.01, 0.03, 0.01);
+      gl.uniform1f(lLoc('uRoughness'), 0.75);
+      gl.drawElements(gl.TRIANGLES, this.sphMesh.count, gl.UNSIGNED_SHORT, 0);
+
+      // Glowing outer signature-style neon halo ring
+      this.setModelTRS(model, 0, -0.068, 0, 0, 0, 0, 1.48, 0.048, 1.48);
+      gl.uniformMatrix4fv(lLoc('uModel'), false, model);
+      gl.uniform4f(lLoc('uColor'), glowRgb[0], glowRgb[1], glowRgb[2], 1.0);
+      gl.uniform3f(lLoc('uEmissive'), glowRgb[0] * 0.72 * pulse, glowRgb[1] * 0.72 * pulse, glowRgb[2] * 0.72 * pulse);
+      gl.uniform1f(lLoc('uRoughness'), 0.18);
+      gl.drawElements(gl.TRIANGLES, this.sphMesh.count, gl.UNSIGNED_SHORT, 0);
+
+      // 2b. Player Sculpted Custom Jersey
+      if (this.torsoDraws.length > 0) {
+        const td = this.torsoDraws[0];
+        gl.uniform1f(lLoc('uUseTex'), 1.0);
+        gl.uniform1f(lLoc('uIsCloth'), 1.0);
+        gl.uniform1f(lLoc('uRoughness'), 0.68);
+        gl.uniform4f(lLoc('uColor'), 1, 1, 1, 1);
+        gl.uniform3f(lLoc('uEmissive'), td.em + glowRgb[0] * 0.03, td.em + glowRgb[1] * 0.03, td.em + glowRgb[2] * 0.03);
+        gl.uniform2f(lLoc('uUvOffset'), 0, 0);
+        gl.uniform2f(lLoc('uUvScale'), 1, 1);
+        gl.bindTexture(gl.TEXTURE_2D, td.customTex);
+        gl.bindVertexArray(this.torsoMesh.vao);
+        this.setModelTRS(model, td.x, td.y, td.z, td.rx, td.ry, td.rz, td.sx, td.sy, td.sz);
+        gl.uniformMatrix4fv(lLoc('uModel'), false, model);
+        gl.drawElements(gl.TRIANGLES, this.torsoMesh.count, gl.UNSIGNED_SHORT, 0);
+      }
+
+      // 2c. Player Sculpted Expressive Head (`uIsFace`)
+      if (this.headDraws.length > 0 && this.faceAtlas) {
+        const hd = this.headDraws[0];
+        const fCols = this.faceAtlas.cols, fRows = this.faceAtlas.rows;
+        gl.uniform1f(lLoc('uUseTex'), 1.0);
+        gl.uniform1f(lLoc('uIsCloth'), 0.0);
+        gl.uniform1f(lLoc('uIsFace'), 1.0);
+        gl.uniform1f(lLoc('uRoughness'), 0.54);
+        gl.uniform4f(lLoc('uColor'), hd.skin[0], hd.skin[1], hd.skin[2], 1.0);
+        gl.uniform3f(lLoc('uEmissive'), 0.02, 0.02, 0.02);
+        gl.uniform2f(lLoc('uUvOffset'), hd.exprCol / fCols, hd.faceRow / fRows);
+        gl.uniform2f(lLoc('uUvScale'), 1 / fCols, 1 / fRows);
+        gl.bindTexture(gl.TEXTURE_2D, this.faceAtlas.tex);
+        gl.bindVertexArray(this.headMesh.vao);
+        this.setModelTRS(model, hd.x, hd.y, hd.z, hd.rx, hd.ry, hd.rz, hd.sx, hd.sy, hd.sz);
+        gl.uniformMatrix4fv(lLoc('uModel'), false, model);
+        gl.drawElements(gl.TRIANGLES, this.headMesh.count, gl.UNSIGNED_SHORT, 0);
+        gl.uniform1f(lLoc('uIsFace'), 0.0);
+      }
+
+      // 3. INST_PROG PASS: Articulated Limbs, Shorts, Hair & Cleats
+      gl.useProgram(this.instProg);
+      const iLoc = (n) => gl.getUniformLocation(this.instProg, n);
+      gl.uniformMatrix4fv(iLoc('uVP'), false, this._previewVP);
+      gl.uniform3fv(iLoc('uCamPos'), camPos);
+      gl.uniform3fv(iLoc('uSunDir'), sunDir);
+      gl.uniform3fv(iLoc('uSunColor'), sunCol);
+      gl.uniform3fv(iLoc('uAmbient'), ambCol);
+      gl.uniform3fv(iLoc('uTurfBounce'), bounce);
+      gl.uniform3fv(iLoc('uFogColor'), fogCol);
+      gl.uniform1f(iLoc('uFogDensity'), 0.0);
+      for (const k in this.batches) {
+        const batch = this.batches[k];
+        if (batch.count > 0) this.drawDynBatch(batch.buf, batch.data, batch.count);
+      }
+
+      // 4. FX_PROG PASS: Grounded Contact Shadow + Soft Pedestal Style Glow Ring
+      gl.useProgram(this.fxProg);
+      gl.uniformMatrix4fv(gl.getUniformLocation(this.fxProg, 'uVP'), false, this._previewVP);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      gl.depthMask(false);
+      gl.disable(gl.CULL_FACE);
+
+      const arr = this.fxFloats;
+      let vCount = 0;
+      const pushV = (x, y, z, r, g, b, a) => {
+        const o = vCount * 7;
+        arr[o] = x; arr[o + 1] = y; arr[o + 2] = z;
+        arr[o + 3] = r; arr[o + 4] = g; arr[o + 5] = b; arr[o + 6] = a;
+        vCount++;
+      };
+      const segs = 24;
+      for (let i = 0; i < segs; i++) {
+        const a0 = (i / segs) * Math.PI * 2;
+        const a1 = ((i + 1) / segs) * Math.PI * 2;
+        pushV(0, 0.015, 0, 0.01, 0.03, 0.04, 0.50);
+        pushV(Math.cos(a0) * 0.48, 0.015, Math.sin(a0) * 0.48, 0.01, 0.03, 0.04, 0.0);
+        pushV(Math.cos(a1) * 0.48, 0.015, Math.sin(a1) * 0.48, 0.01, 0.03, 0.04, 0.0);
+      }
+      gl.bindVertexArray(this.fxVao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.fxVbo);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, arr.subarray(0, vCount * 7));
+      gl.drawArrays(gl.TRIANGLES, 0, vCount);
+
+      gl.disable(gl.BLEND);
+      gl.depthMask(true);
+      gl.enable(gl.CULL_FACE);
+
+      // Read back offscreen FBO (never touches main canvas!) & vertically flip into targetCanvas2D
+      gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, fboObj.pixels);
+      const src = fboObj.pixels;
+      const dst = fboObj.imgData.data;
+      const rowBytes = w * 4;
+      for (let y = 0; y < h; y++) {
+        const srcOff = (h - 1 - y) * rowBytes;
+        dst.set(src.subarray(srcOff, srcOff + rowBytes), y * rowBytes);
+      }
+
+      if (w === cw && h === ch) {
+        ctx2d.putImageData(fboObj.imgData, 0, 0);
+      } else {
+        fboObj.scratchCtx.putImageData(fboObj.imgData, 0, 0);
+        ctx2d.clearRect(0, 0, cw, ch);
+        ctx2d.drawImage(fboObj.scratch, 0, 0, cw, ch);
+      }
+    } finally {
+      this.time = prevTime;
+      gl.bindVertexArray(null);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.viewport(0, 0, this.width, this.height);
+    }
   };
 
 })(window.FIFA);
