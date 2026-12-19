@@ -1744,6 +1744,585 @@
     background: linear-gradient(155deg, rgba(255,209,71,0.18), rgba(14,22,42,0.92));
     border: 1.5px solid rgba(255,209,71,0.52);
   }
+
+  /* ==================== IFAB ADVANTAGE, GK 8S HOLD, DRAMA & FATIGUE HUD ==================== */
+  .hud-status-pills {
+    margin-top: 7px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .hud-rule-pill {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 11px;
+    border-radius: 8px;
+    background: rgba(7, 12, 24, 0.90);
+    backdrop-filter: blur(10px);
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 1.2px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  }
+  .hud-rule-pill.show { display: inline-flex; }
+  #advantageBadge {
+    border: 1px solid rgba(0, 230, 118, 0.65);
+    color: #00e676;
+  }
+  .adv-bar {
+    width: 66px;
+    height: 5px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.16);
+    overflow: hidden;
+  }
+  .adv-fill {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, #ffd147, #00e676);
+    transition: width 0.06s linear;
+  }
+  #gkHoldBadge {
+    border: 1px solid rgba(255, 209, 71, 0.72);
+    color: #ffd147;
+  }
+  #gkHoldBadge.urgent {
+    border-color: rgba(255, 59, 92, 0.88);
+    color: #ff4b63;
+    animation: pulseDot 0.65s infinite;
+  }
+
+  /* Semantic Drama Event Banner Styles */
+  #eventBanner.drama-gold .event-title {
+    background: linear-gradient(180deg, #fff9d6 10%, #ffd147 58%, #ff9100 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  #eventBanner.drama-crimson .event-title {
+    background: linear-gradient(180deg, #ffffff 10%, #ff8fa3 55%, #ff2e4c 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  #eventBanner.drama-electric .event-title {
+    background: linear-gradient(180deg, #ffffff 10%, #7ce8ff 52%, #00e676 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  #eventBanner.drama-title .event-title {
+    background: linear-gradient(180deg, #fffef0 5%, #ffe259 45%, #ff9100 85%, #00e676 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 28px rgba(255, 209, 71, 0.75));
+  }
+  #eventBanner.drama-gold .event-sub,
+  #eventBanner.drama-title .event-sub {
+    border-color: rgba(255, 209, 71, 0.65);
+    color: #fff3c4;
+  }
+
+  /* Dual-Layer Fatigue Bar (Sprint + Long-Term Energy Cap) */
+  .bar-track.dual-fatigue {
+    position: relative;
+    background: rgba(255, 255, 255, 0.14);
+  }
+  .energy-cap-shade {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 0%;
+    background: repeating-linear-gradient(
+      -45deg,
+      rgba(255, 59, 92, 0.42) 0px,
+      rgba(255, 59, 92, 0.42) 3px,
+      rgba(15, 20, 34, 0.78) 3px,
+      rgba(15, 20, 34, 0.78) 6px
+    );
+    border-left: 1.5px solid rgba(255, 196, 61, 0.85);
+    pointer-events: none;
+    transition: width 0.18s linear;
+  }
+  .sub-stam-track.dual-fatigue {
+    position: relative;
+  }
+  .sub-energy-shade {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(255, 59, 92, 0.46);
+    border-left: 1px solid rgba(255, 209, 71, 0.85);
+    pointer-events: none;
+  }
+
+  /* Star Signature Style Badges (SILK / FLASH / POWER / CURVE) */
+  .style-badge {
+    display: none;
+    align-items: center;
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+    vertical-align: middle;
+    line-height: 1.3;
+  }
+  .style-badge.show { display: inline-flex; }
+  .style-silk  { background: rgba(16, 185, 129, 0.24); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.52); }
+  .style-flash { background: rgba(0, 212, 255, 0.22);  color: #38e8ff; border: 1px solid rgba(0, 212, 255, 0.55); }
+  .style-power { background: rgba(255, 87, 34, 0.24);  color: #ff8a65; border: 1px solid rgba(255, 87, 34, 0.55); }
+  .style-curve { background: rgba(192, 132, 252, 0.24);color: #d8b4fe; border: 1px solid rgba(192, 132, 252, 0.55); }
+
+  /* Active Penalty Shootout Current Kick Dot Pulse */
+  .pen-dot.current {
+    border-color: var(--accent-gold);
+    box-shadow: 0 0 10px rgba(255, 209, 71, 0.85);
+    animation: pulseDot 0.9s infinite;
+  }
+
+  /* Broadcast 2D Tactical SVG Offside Card */
+  #offsideCard {
+    position: absolute;
+    right: 24px;
+    top: 82px;
+    width: 344px;
+    background: rgba(7, 12, 24, 0.93);
+    border: 1.5px solid rgba(255, 46, 76, 0.65);
+    border-radius: 14px;
+    padding: 10px 12px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+    backdrop-filter: blur(12px);
+    opacity: 0;
+    transform: translateX(26px);
+    pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    z-index: 28;
+  }
+  #offsideCard.show {
+    opacity: 1;
+    transform: translateX(0);
+    pointer-events: auto;
+  }
+  .offside-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .offside-margin-pill {
+    padding: 2px 8px;
+    border-radius: 99px;
+    background: rgba(255, 46, 76, 0.22);
+    border: 1px solid rgba(255, 46, 76, 0.65);
+    color: #ff6b81;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 0.8px;
+  }
+
+  /* Live Tactical Sliders Row in Pause Modal */
+  .tactics-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 12px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: rgba(0, 212, 255, 0.05);
+    border: 1px solid rgba(0, 212, 255, 0.16);
+  }
+  .tactics-grid label {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.1px;
+    color: var(--accent-cyan);
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 5px;
+  }
+
+  /* Stats Modal Match Timeline + Expandable SVG Offside */
+  .stats-drama-pill {
+    display: none;
+    margin: 6px auto 0;
+    padding: 3px 12px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, rgba(255, 209, 71, 0.22), rgba(255, 145, 0, 0.18));
+    border: 1px solid rgba(255, 209, 71, 0.6);
+    color: #ffe27a;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 1.4px;
+  }
+  .stats-drama-pill.show { display: inline-block; }
+  .stats-timeline {
+    background: rgba(0, 0, 0, 0.26);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 9px 12px;
+    margin-bottom: 14px;
+    max-height: 175px;
+    overflow-y: auto;
+  }
+  .stats-timeline-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 1.6px;
+    color: var(--accent-cyan);
+    margin-bottom: 7px;
+  }
+  .tl-item {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    padding: 5px 0;
+  }
+  .tl-item:last-child { border-bottom: none; }
+  .tl-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 11.5px;
+  }
+  .tl-left {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+  }
+  .tl-min {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 800;
+    color: var(--accent-gold);
+    min-width: 32px;
+  }
+  .tl-badge {
+    font-size: 9.5px;
+    font-weight: 900;
+    padding: 1px 6px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    flex-shrink: 0;
+  }
+  .tl-badge.goal    { background: rgba(0, 230, 118, 0.22); color: #00e676; }
+  .tl-badge.save    { background: rgba(0, 212, 255, 0.22); color: #00d4ff; }
+  .tl-badge.yellow  { background: rgba(255, 209, 71, 0.25); color: #ffd147; }
+  .tl-badge.red     { background: rgba(255, 59, 92, 0.25); color: #ff5c77; }
+  .tl-badge.offside { background: rgba(255, 145, 0, 0.24); color: #ffab40; }
+  .tl-badge.sub     { background: rgba(168, 85, 247, 0.24); color: #c084fc; }
+  .tl-badge.foul    { background: rgba(251, 113, 133, 0.22); color: #fda4af; }
+  .tl-actions {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+  .tl-mini-btn {
+    padding: 2px 7px;
+    border-radius: 5px;
+    font-size: 9.5px;
+    font-weight: 800;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #fff;
+    cursor: pointer;
+  }
+  .tl-mini-btn:hover { border-color: var(--accent-cyan); color: var(--accent-cyan); }
+  .tl-offside-svg {
+    display: none;
+    margin-top: 7px;
+    padding: 6px;
+    border-radius: 8px;
+    background: rgba(5, 10, 22, 0.85);
+    border: 1px solid rgba(255, 46, 76, 0.35);
+  }
+  .tl-offside-svg.open { display: block; }
+
+  /* Interactive 3D Player Preview Panel (My Club & Market) */
+  #clubPreviewBox {
+    display: grid;
+    grid-template-columns: 148px 1fr;
+    gap: 12px;
+    align-items: center;
+    padding: 9px 11px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(16, 28, 52, 0.92), rgba(7, 13, 28, 0.88));
+    border: 1px solid rgba(0, 212, 255, 0.26);
+    flex-shrink: 0;
+  }
+  .preview-canvas-wrap {
+    position: relative;
+    width: 148px;
+    height: 150px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 35%, rgba(0, 212, 255, 0.22), rgba(6, 12, 24, 0.95) 75%);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+  }
+  #clubPreview3D {
+    width: 148px;
+    height: 150px;
+    display: block;
+    cursor: grab;
+  }
+  #clubPreview3D:active { cursor: grabbing; }
+  .preview-drag-hint {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 3px;
+    text-align: center;
+    font-size: 8.5px;
+    font-weight: 800;
+    letter-spacing: 0.7px;
+    color: rgba(255, 255, 255, 0.62);
+    pointer-events: none;
+  }
+  .preview-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 5px;
+    margin-top: 7px;
+  }
+  .pstat-cell {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 6px;
+    padding: 4px 3px;
+    text-align: center;
+  }
+  .pstat-val { font-size: 13px; font-weight: 900; color: #fff; }
+  .pstat-lbl { font-size: 8.5px; font-weight: 800; color: var(--text-dim); letter-spacing: 0.5px; }
+
+  /* ==================== FULL-MATCH REPLAY THEATER & WEBM EXPORTER ==================== */
+  #replayTheater {
+    display: none;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 16px 22px 18px;
+    pointer-events: none;
+  }
+  #replayTheater.active { display: flex; }
+  .rt-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    pointer-events: auto;
+    flex-wrap: wrap;
+  }
+  .rt-score-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 14px;
+    border-radius: 10px;
+    background: rgba(7, 12, 24, 0.90);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    backdrop-filter: blur(10px);
+    font-weight: 900;
+    font-size: 13px;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+  }
+  .rt-tag-badge {
+    padding: 2px 7px;
+    border-radius: 5px;
+    background: linear-gradient(135deg, #ff3b5c, #ff9100);
+    color: #fff;
+    font-size: 9.5px;
+    letter-spacing: 1.4px;
+  }
+  .rt-caption-pill {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 13px;
+    border-radius: 999px;
+    background: rgba(7, 14, 28, 0.88);
+    border: 1px solid rgba(0, 230, 118, 0.48);
+    color: #e2fff1;
+    font-size: 11.5px;
+    font-weight: 800;
+  }
+  .rt-caption-pill.show { display: inline-flex; }
+  .rt-top-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .rt-rec-pill {
+    display: none;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(255, 46, 76, 0.90);
+    color: #fff;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 900;
+    letter-spacing: 0.8px;
+    box-shadow: 0 0 18px rgba(255, 46, 76, 0.55);
+  }
+  .rt-rec-pill.show { display: inline-flex; }
+  .rt-console {
+    pointer-events: auto;
+    background: rgba(7, 12, 24, 0.90);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 15px;
+    padding: 12px 16px 11px;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.62);
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .rt-timeline-wrap {
+    position: relative;
+    padding: 10px 0 6px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .rt-track {
+    position: relative;
+    height: 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+  }
+  .rt-progress {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #00d4ff, #00e676);
+    pointer-events: none;
+  }
+  .rt-playhead {
+    position: absolute;
+    top: 50%;
+    left: 0%;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 2.5px solid #00e676;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0 10px rgba(0, 230, 118, 0.85);
+    pointer-events: none;
+  }
+  .rt-pins-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .rt-pin {
+    position: absolute;
+    top: 50%;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    border: 1.5px solid rgba(255, 255, 255, 0.9);
+    cursor: pointer;
+    pointer-events: auto;
+    transition: transform 0.14s ease;
+    z-index: 3;
+  }
+  .rt-pin:hover { transform: translate(-50%, -50%) scale(1.45); z-index: 5; }
+  .rt-pin.goal    { background: #00e676; box-shadow: 0 0 8px rgba(0, 230, 118, 0.8); }
+  .rt-pin.save    { background: #00d4ff; }
+  .rt-pin.yellow  { background: #ffd147; }
+  .rt-pin.red     { background: #ff3b5c; }
+  .rt-pin.offside { background: #ff9100; }
+  .rt-pin.sub     { background: #a855f7; }
+  .rt-pin.foul    { background: #fb7185; }
+  .rt-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .rt-btn-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .rt-btn {
+    padding: 6px 11px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #fff;
+    font-size: 11.5px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: 0.14s;
+  }
+  .rt-btn:hover { border-color: var(--accent-cyan); color: var(--accent-cyan); }
+  .rt-btn.primary {
+    background: linear-gradient(135deg, #00e676, #00b865);
+    color: #05130c;
+    border-color: #00e676;
+  }
+  .rt-btn.active {
+    background: rgba(0, 212, 255, 0.24);
+    border-color: var(--accent-cyan);
+    color: #fff;
+  }
+  .rt-btn.export-btn {
+    background: linear-gradient(135deg, #ff3b5c, #ff7b00);
+    border-color: rgba(255, 255, 255, 0.3);
+    color: #fff;
+  }
+  .rt-events-strip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+  }
+  .rt-event-chip {
+    flex-shrink: 0;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 800;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: var(--text);
+    cursor: pointer;
+    transition: 0.14s;
+  }
+  .rt-event-chip:hover { border-color: var(--accent); color: #fff; background: rgba(0, 230, 118, 0.14); }
+  #exportToast {
+    position: fixed;
+    left: 50%;
+    top: 24px;
+    transform: translateX(-50%) translateY(-16px);
+    padding: 9px 18px;
+    border-radius: 999px;
+    background: rgba(7, 16, 30, 0.94);
+    border: 1.5px solid #00e676;
+    color: #e5fff2;
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 0.8px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.25s ease;
+    z-index: 90;
+  }
+  #exportToast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 </style>
 </head>
 <body>
@@ -1957,6 +2536,17 @@
               <span class="sb-added" id="sbAdded">+2</span>
             </div>
           </div>
+          <div class="hud-status-pills">
+            <div id="advantageBadge" class="hud-rule-pill">
+              <span>▶ ADVANTAGE</span>
+              <span id="advantageTeamLbl" style="color:#fff;"></span>
+              <div class="adv-bar"><div class="adv-fill" id="advantageFill"></div></div>
+            </div>
+            <div id="gkHoldBadge" class="hud-rule-pill">
+              <span>🧤 GK HOLD:</span>
+              <span id="gkHoldSec">3.0s</span>
+            </div>
+          </div>
           <div id="broadcastTicker" class="broadcast-ticker">
             <span id="tickerLabel" style="color:var(--accent-cyan);">POSSESSION</span>
             <span id="tickerValue">RMA 54% — 46% MCI</span>
@@ -2021,6 +2611,15 @@
         </div>
       </div>
 
+      <!-- Broadcast 2D Tactical SVG Offside Diagram Card -->
+      <div id="offsideCard">
+        <div class="offside-card-head">
+          <span style="font-size:10.5px;font-weight:900;letter-spacing:1.4px;color:#fff;">📐 VAR OFFSIDE LINE</span>
+          <span class="offside-margin-pill" id="offsideMarginPill">OFFSIDE BY 0.42 m</span>
+        </div>
+        <div id="offsideSvgSlot"></div>
+      </div>
+
       <!-- Contextual Prompt -->
       <div id="actionPrompt">PRESS [SPACE] OR [J] TO TAKE KICK</div>
 
@@ -2028,10 +2627,16 @@
       <div class="hud-bottom-row">
         <div class="player-plate" id="homePlate">
           <div class="pp-header">
-            <span class="pp-name" id="homePlayerName">MBAPPÉ</span>
+            <span style="display:flex;align-items:center;gap:5px;min-width:0;">
+              <span class="pp-name" id="homePlayerName">MBAPPÉ</span>
+              <span class="style-badge" id="homeStyleBadge"></span>
+            </span>
             <span class="pp-num" id="homePlayerNum">#9 ST</span>
           </div>
-          <div class="bar-track"><div class="bar-fill stamina-fill" id="homeStaminaBar"></div></div>
+          <div class="bar-track dual-fatigue">
+            <div class="bar-fill stamina-fill" id="homeStaminaBar"></div>
+            <div class="energy-cap-shade" id="homeEnergyShade"></div>
+          </div>
           <div class="bar-track power-track" style="margin-top:6px;">
             <div class="power-sweetspot"></div>
             <div class="bar-fill power-fill" id="homePowerBar"></div>
@@ -2050,10 +2655,16 @@
 
         <div class="player-plate right" id="awayPlate">
           <div class="pp-header">
-            <span class="pp-name" id="awayPlayerName">HAALAND</span>
+            <span style="display:flex;align-items:center;gap:5px;min-width:0;flex-direction:row-reverse;">
+              <span class="pp-name" id="awayPlayerName">HAALAND</span>
+              <span class="style-badge" id="awayStyleBadge"></span>
+            </span>
             <span class="pp-num" id="awayPlayerNum">#9 ST</span>
           </div>
-          <div class="bar-track"><div class="bar-fill stamina-fill" id="awayStaminaBar"></div></div>
+          <div class="bar-track dual-fatigue">
+            <div class="bar-fill stamina-fill" id="awayStaminaBar"></div>
+            <div class="energy-cap-shade" id="awayEnergyShade"></div>
+          </div>
           <div style="font-size:10px;color:var(--text-dim);margin-top:6px;letter-spacing:1px;" id="awayActionTag">CPU PRESSING</div>
         </div>
       </div>
@@ -2096,6 +2707,33 @@
           </div>
         </div>
 
+        <div class="tactics-grid" id="pauseTacticsGrid">
+          <div>
+            <label>Pressing Intensity</label>
+            <div class="seg-control" id="pausePressCtrl" data-tactic="press">
+              <button class="seg-btn" data-val="0">Low</button>
+              <button class="seg-btn active" data-val="1">Mid</button>
+              <button class="seg-btn" data-val="2">High</button>
+            </div>
+          </div>
+          <div>
+            <label>Defensive Line</label>
+            <div class="seg-control" id="pauseDepthCtrl" data-tactic="depth">
+              <button class="seg-btn" data-val="0">Deep</button>
+              <button class="seg-btn active" data-val="1">Mid</button>
+              <button class="seg-btn" data-val="2">High</button>
+            </div>
+          </div>
+          <div>
+            <label>Attacking Width</label>
+            <div class="seg-control" id="pauseWidthCtrl" data-tactic="width">
+              <button class="seg-btn" data-val="0">Narrow</button>
+              <button class="seg-btn active" data-val="1">Balanced</button>
+              <button class="seg-btn" data-val="2">Wide</button>
+            </div>
+          </div>
+        </div>
+
         <div class="sub-panel" id="subPanel">
           <div class="sub-header">
             <div style="display:flex;align-items:center;gap:10px;white-space:nowrap;">
@@ -2121,6 +2759,7 @@
 
         <div class="modal-actions">
           <button id="resumeBtn" class="btn-primary"><span>RESUME MATCH</span></button>
+          <button id="pauseTheaterBtn" class="btn-secondary"><span>🎬 REPLAY THEATER</span></button>
           <button id="restartMatchBtn" class="btn-secondary"><span>RESTART</span></button>
           <button id="quitMenuBtn" class="btn-secondary"><span>MAIN MENU</span></button>
         </div>
@@ -2133,6 +2772,7 @@
         <div class="modal-header">
           <div class="modal-kicker" id="statsKicker">HALF-TIME REPORT</div>
           <div class="modal-title" id="statsTitle">MATCH STATISTICS</div>
+          <div class="stats-drama-pill" id="statsDramaPill"></div>
         </div>
 
         <div class="scoreboard-hero">
@@ -2159,6 +2799,14 @@
         </div>
 
         <div class="stats-list" id="statsRows"></div>
+
+        <div class="stats-timeline" id="statsTimelineWrap" style="display:none;">
+          <div class="stats-timeline-head">
+            <span>MATCH EVENTS TIMELINE (CLICK OFFSIDE FOR 2D VAR DIAGRAM)</span>
+            <span id="statsTimelineCount">0 EVENTS</span>
+          </div>
+          <div id="statsTimelineList"></div>
+        </div>
 
         <div style="text-align:center;font-size:12px;color:var(--accent-gold);font-weight:800;letter-spacing:1.2px;margin-bottom:16px;" id="motmBanner"></div>
 
@@ -2206,8 +2854,33 @@
           <div class="bench-strip" id="clubBenchStrip"></div>
         </div>
 
-        <!-- Right: Transfer Market & Club Identity Customizer -->
+        <!-- Right: 3D Player Showcase + Transfer Market & Club Identity Customizer -->
         <div class="hub-card">
+          <div id="clubPreviewBox">
+            <div class="preview-canvas-wrap">
+              <canvas id="clubPreview3D" width="148" height="150"></canvas>
+              <div class="preview-drag-hint">⟲ DRAG 360°</div>
+            </div>
+            <div style="min-width:0;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                <span style="font-size:10px;font-weight:900;letter-spacing:1.2px;color:var(--accent-cyan);" id="previewRoleClub">ST • MY DREAM FC</span>
+                <span class="style-badge" id="previewStyleBadge"></span>
+              </div>
+              <div style="display:flex;align-items:baseline;gap:8px;margin-top:2px;">
+                <span style="font-size:18px;font-weight:950;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="previewPlayerName">SELECT A PLAYER</span>
+                <span style="font-size:13px;font-weight:900;color:var(--accent-gold);flex-shrink:0;" id="previewPlayerOvr">-- OVR</span>
+              </div>
+              <div style="font-size:10.5px;color:var(--text-dim);margin-top:1px;" id="previewPlayerMeta">Click any squad player or transfer target to inspect in 3D</div>
+              <div class="preview-stat-grid" id="previewStatGrid">
+                <div class="pstat-cell"><div class="pstat-val" id="pvPac">--</div><div class="pstat-lbl">PAC</div></div>
+                <div class="pstat-cell"><div class="pstat-val" id="pvSho">--</div><div class="pstat-lbl">SHO</div></div>
+                <div class="pstat-cell"><div class="pstat-val" id="pvPas">--</div><div class="pstat-lbl">PAS</div></div>
+                <div class="pstat-cell"><div class="pstat-val" id="pvDri">--</div><div class="pstat-lbl">DRI</div></div>
+                <div class="pstat-cell"><div class="pstat-val" id="pvDef">--</div><div class="pstat-lbl">DEF</div></div>
+              </div>
+            </div>
+          </div>
+
           <div class="tab-row">
             <button class="hub-tab active" id="tabMarketBtn">🛒 TRANSFER MARKET (60+ STARS)</button>
             <button class="hub-tab" id="tabKitBtn">🎨 CLUB NAME &amp; KIT</button>
@@ -2306,6 +2979,60 @@
 
       <div class="bracket-stage" id="cupBracketStage"></div>
     </div>
+
+    <!-- ==================== FULL-MATCH REPLAY THEATER & WEBM EXPORTER ==================== -->
+    <div id="replayTheater" class="screen">
+      <div class="rt-topbar">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <div class="rt-score-pill">
+            <span class="rt-tag-badge">REPLAY THEATER</span>
+            <span id="rtScoreText">RMA 0 - 0 MCI</span>
+            <span style="color:var(--accent-cyan);font-family:var(--font-mono);" id="rtMatchClock">00:00</span>
+          </div>
+          <div class="rt-caption-pill" id="rtCaptionPill">
+            <span id="rtCaptionText">MATCH HIGHLIGHT</span>
+            <button id="rtOffsideViewBtn" class="tl-mini-btn" style="display:none;border-color:#ff6b81;color:#ff8fa3;">📐 VAR SVG</button>
+          </div>
+        </div>
+        <div class="rt-top-actions">
+          <div class="rt-rec-pill" id="rtRecPill"><span class="rec-dot"></span><span id="rtRecTimer">REC 00:00</span></div>
+          <button id="rtCamBtn" class="rt-btn">🎥 CAM: TV WIDE</button>
+          <button id="rtExportBtn" class="rt-btn export-btn">⏺ EXPORT WEBM</button>
+          <button id="rtExitBtn" class="rt-btn">✕ EXIT THEATER</button>
+        </div>
+      </div>
+
+      <div class="rt-console">
+        <div class="rt-timeline-wrap" id="rtTimelineWrap" title="Click or drag to scrub full match">
+          <div class="rt-track" id="rtTrack">
+            <div class="rt-progress" id="rtProgress"></div>
+            <div class="rt-pins-layer" id="rtPinsLayer"></div>
+            <div class="rt-playhead" id="rtPlayhead"></div>
+          </div>
+        </div>
+
+        <div class="rt-controls">
+          <div class="rt-btn-group">
+            <button id="rtSkipBackBtn" class="rt-btn">⏪ -5s</button>
+            <button id="rtPlayPauseBtn" class="rt-btn primary">⏸ PAUSE</button>
+            <button id="rtSkipFwdBtn" class="rt-btn">⏩ +5s</button>
+            <span style="font-family:var(--font-mono);font-size:11.5px;color:var(--text-dim);margin-left:6px;" id="rtTimecode">00:00 / 00:00</span>
+          </div>
+          <div class="rt-btn-group" id="rtSpeedGroup">
+            <button class="rt-btn" data-spd="0.25">0.25×</button>
+            <button class="rt-btn" data-spd="0.5">0.5×</button>
+            <button class="rt-btn active" data-spd="1">1×</button>
+            <button class="rt-btn" data-spd="2">2×</button>
+            <button class="rt-btn" data-spd="4">4×</button>
+          </div>
+          <div style="font-family:var(--font-mono);font-size:10.5px;color:var(--text-dim);" id="rtMetaInfo">0 FRAMES &bull; INT16</div>
+        </div>
+
+        <div class="rt-events-strip" id="rtEventsStrip"></div>
+      </div>
+    </div>
+
+    <div id="exportToast"></div>
   </div>
 </div>
 
@@ -8286,6 +9013,18 @@ window.FIFA = window.FIFA || {};
 
   const C = F.CFG;
 
+  function normFatigue(p) {
+    const hasE = typeof p.energy === 'number';
+    const ePct = hasE ? (p.energy <= 1.05 ? p.energy * 100 : p.energy)
+      : (typeof p.maxStamina === 'number' ? (p.maxStamina <= 1.05 ? p.maxStamina * 100 : p.maxStamina) : 100);
+    const rawS = typeof p.stamina === 'number' ? p.stamina : 100;
+    const sPct = (rawS <= 1.05 && typeof p.maxStamina === 'number' && p.maxStamina <= 1.05) ? rawS * 100 : rawS;
+    return {
+      energy: F.clamp(ePct, 19, 100),
+      stamina: F.clamp(sPct, 0, Math.min(100, F.clamp(ePct, 19, 100)))
+    };
+  }
+
   class Overlay2D {
     constructor(canvas) {
       this.canvas = canvas;
@@ -8308,7 +9047,7 @@ window.FIFA = window.FIFA || {};
       const ctx = this.ctx;
       ctx.clearRect(0, 0, w, h);
 
-      if (state.mode === 'menu') return;
+      if (state.mode === 'menu' || state.mode === 'theater') return;
 
       const vp = renderer.vpMat;
       const proj = (x, y, z) => F.Mat4.project(vp, x, y, z, w, h);
@@ -8407,7 +9146,8 @@ window.FIFA = window.FIFA || {};
 
           ctx.font = `800 ${Math.round(10.5 * dpr)}px "Segoe UI", Arial, sans-serif`;
           ctx.textAlign = 'center';
-          const upLabel = up.yellowCards > 0 ? `${up.name} 🟨` : up.name;
+          const upStyle = up.style ? ` [${up.style.toUpperCase()}]` : '';
+          const upLabel = (up.yellowCards > 0 ? `${up.name} 🟨` : up.name) + upStyle;
           ctx.fillStyle = 'rgba(0,0,0,0.65)';
           ctx.fillText(upLabel, head.x + 1, cy - sz - 3 * dpr + 1);
           ctx.fillStyle = '#ffffff';
@@ -8458,20 +9198,57 @@ window.FIFA = window.FIFA || {};
         }
       }
 
-      // Mini on-pitch fatigue bars for any visibly tired user teammates (< 40% stamina!)
+      // Dual-layer on-pitch fatigue bars (sprint stamina + long-term energy cap shading) for tired user players!
       if (state.mode === 'match' && state.players && state.phase === 'play') {
         for (let i = 0; i < state.players.length; i++) {
           const tp = state.players[i];
-          if (tp.team !== 0 || tp.role === 'GK' || tp.hidden || tp.stamina >= 40) continue;
+          if (tp.team !== 0 || tp.role === 'GK' || tp.hidden) continue;
+          const fat = normFatigue(tp);
+          if (fat.stamina >= 42 && fat.energy >= 68) continue;
           const ft = proj(tp.x, 0.06, tp.z);
           if (ft && ft.visible) {
-            const bw = 24 * dpr, bh = 3.2 * dpr;
+            const bw = 28 * dpr, bh = 3.8 * dpr;
             const bx = ft.x - bw * 0.5, by = ft.y + (tp === up ? 22 : 11) * dpr;
-            ctx.fillStyle = 'rgba(0,0,0,0.72)';
+            ctx.fillStyle = 'rgba(4, 8, 18, 0.80)';
             ctx.fillRect(bx - 1, by - 1, bw + 2, bh + 2);
-            ctx.fillStyle = tp.stamina < 24 ? '#ff3b5c' : '#ffab00';
-            ctx.fillRect(bx, by, bw * F.clamp(tp.stamina / 100, 0, 1), bh);
+            // Exhausted energy ceiling zone (right-hand shaded red block)
+            const capX = bx + bw * (fat.energy / 100);
+            if (fat.energy < 98) {
+              ctx.fillStyle = 'rgba(255, 59, 92, 0.42)';
+              ctx.fillRect(capX, by, (bx + bw) - capX, bh);
+              ctx.fillStyle = '#ffd147';
+              ctx.fillRect(capX - 0.8 * dpr, by, 1.2 * dpr, bh);
+            }
+            // Instant sprint bar fill
+            ctx.fillStyle = fat.stamina < 24 ? '#ff3b5c' : (fat.stamina < 45 ? '#ffab00' : '#00d4ff');
+            ctx.fillRect(bx, by, bw * (fat.stamina / 100), bh);
           }
+        }
+      }
+
+      // GK 8-Second Hold Rule Warning Pill above Goalkeeper!
+      if (state.mode === 'match' && state.phase === 'play' && b && b.owner && b.owner.role === 'GK' && (state.gkHoldTimer || 0) >= 4.2) {
+        const gk = b.owner;
+        const remain = Math.max(0, 8.0 - (state.gkHoldTimer || 0));
+        const gp = proj(gk.x, 2.65, gk.z);
+        if (gp && gp.visible) {
+          const urgent = remain <= 2.2;
+          const pw = 86 * dpr, ph = 20 * dpr;
+          const px = gp.x - pw * 0.5, py = gp.y - ph;
+          ctx.fillStyle = urgent ? 'rgba(180, 18, 44, 0.92)' : 'rgba(12, 18, 34, 0.90)';
+          ctx.strokeStyle = urgent ? '#ff4b63' : '#ffd147';
+          ctx.lineWidth = 1.6 * dpr;
+          ctx.beginPath();
+          ctx.roundRect(px, py, pw, ph, 6 * dpr);
+          ctx.fill();
+          ctx.stroke();
+          ctx.font = `900 ${Math.round(10 * dpr)}px "Segoe UI", Arial, sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#ffffff';
+          ctx.fillText(`GK HOLD ${remain.toFixed(1)}s`, gp.x, py + 13 * dpr);
+          // Mini countdown bar along bottom of pill
+          ctx.fillStyle = urgent ? '#ff8fa3' : '#ffd147';
+          ctx.fillRect(px + 4 * dpr, py + ph - 3 * dpr, (pw - 8 * dpr) * F.clamp(remain / 8.0, 0, 1), 2 * dpr);
         }
       }
 
@@ -8537,13 +9314,22 @@ window.FIFA = window.FIFA || {};
           const tp = proj(gx, pen.aimY, pen.aimZ);
           if (tp && tp.visible) {
             const isUserTaking = pen.takerTeam === 0;
-            // Pulsing FIFA composure target reticle
-            const rad = (pen.stage === 'power' ? (12 + pen.power * 22) : 16) * dpr;
-            ctx.strokeStyle = isUserTaking ? '#00e676' : '#00d4ff';
+            // Pulsing FIFA composure target reticle + live power ring arc
+            const rad = (pen.stage === 'power' ? (13 + pen.power * 20) : 16) * dpr;
+            const pwrCol = pen.power > 0.88 ? '#ff3b5c' : (pen.power > 0.60 ? '#ffd147' : '#00e676');
+            ctx.strokeStyle = isUserTaking ? (pen.stage === 'power' ? pwrCol : '#00e676') : '#00d4ff';
             ctx.lineWidth = 3 * dpr;
             ctx.beginPath();
             ctx.arc(tp.x, tp.y, rad, 0, Math.PI * 2);
             ctx.stroke();
+
+            if (isUserTaking && pen.stage === 'power') {
+              ctx.strokeStyle = pwrCol;
+              ctx.lineWidth = 4.2 * dpr;
+              ctx.beginPath();
+              ctx.arc(tp.x, tp.y, rad + 6 * dpr, -Math.PI * 0.5, -Math.PI * 0.5 + Math.PI * 2 * F.clamp(pen.power, 0, 1));
+              ctx.stroke();
+            }
 
             // Inner bullseye crosshair
             ctx.strokeStyle = '#ffffff';
@@ -8553,11 +9339,14 @@ window.FIFA = window.FIFA || {};
             ctx.moveTo(tp.x, tp.y - 10 * dpr); ctx.lineTo(tp.x, tp.y + 10 * dpr);
             ctx.stroke();
 
-            // Label
+            // Label + Power feedback
             ctx.font = `900 ${Math.round(11 * dpr)}px "Segoe UI", Arial, sans-serif`;
             ctx.textAlign = 'center';
-            ctx.fillStyle = isUserTaking ? '#ffd147' : '#00d4ff';
-            ctx.fillText(isUserTaking ? 'AIM & HOLD SPACE' : 'AIM GK DIVE + SPACE', tp.x, tp.y - rad - 10 * dpr);
+            ctx.fillStyle = isUserTaking ? (pen.stage === 'power' ? pwrCol : '#ffd147') : '#00d4ff';
+            const penLbl = isUserTaking
+              ? (pen.stage === 'power' ? `POWER ${Math.round(pen.power * 100)}% — RELEASE!` : 'AIM & HOLD SPACE')
+              : (pen.userDiveLocked ? 'GK DIVE LOCKED ✓' : 'AIM GK DIVE + SPACE');
+            ctx.fillText(penLbl, tp.x, tp.y - rad - 12 * dpr);
           }
         }
       }
@@ -8645,6 +9434,19 @@ window.FIFA = window.FIFA || {};
           ctx.lineWidth = (isActive ? 1.8 : 1.0) * dpr;
           ctx.stroke();
         }
+      }
+
+      // Match Referee subtle yellow marker on Radar
+      if (state.officials && state.officials.ref) {
+        const rf = state.officials.ref;
+        const rfx = mapX(rf.x || 0), rfy = mapZ(rf.z || 0);
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath();
+        ctx.arc(rfx, rfy, 2.3 * dpr, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#080d1a';
+        ctx.lineWidth = 1 * dpr;
+        ctx.stroke();
       }
 
       // Ball dot with glow
@@ -11273,12 +12075,585 @@ window.FIFA = window.FIFA || {};
     [1.00, 0.84, 0.14], [0.96, 0.96, 0.98], [0.12, 0.14, 0.18]
   ];
 
+  // --- SHARED FATIGUE & SIGNATURE STYLE HELPERS ---
+  function normFatiguePct(p) {
+    if (!p) return { energy: 100, stamina: 100 };
+    const hasE = typeof p.energy === 'number';
+    const ePct = hasE ? (p.energy <= 1.05 ? p.energy * 100 : p.energy)
+      : (typeof p.maxStamina === 'number' ? (p.maxStamina <= 1.05 ? p.maxStamina * 100 : p.maxStamina) : 100);
+    const rawS = typeof p.stamina === 'number' ? p.stamina : 100;
+    const sPct = (rawS <= 1.05 && typeof p.maxStamina === 'number' && p.maxStamina <= 1.05) ? rawS * 100 : rawS;
+    const eClamped = F.clamp(ePct, 19, 100);
+    return { energy: eClamped, stamina: F.clamp(sPct, 0, eClamped) };
+  }
+
+  function resolvePlayerStyle(p) {
+    if (!p) return null;
+    if (p.style) return String(p.style).toLowerCase();
+    if (typeof F.getPlayerStyle === 'function') {
+      const s = F.getPlayerStyle(p);
+      if (s) return String(s).toLowerCase();
+    }
+    if ((p.role || p.prefRole) === 'GK' || p.posGroup === 'GK') return null;
+    const ovr = p.ovr || 78;
+    if (ovr < 82) return null;
+    if ((p.pac || 75) >= 89 && (p.dri || 75) >= 85) return 'flash';
+    if ((p.sho || 75) >= 88) return 'power';
+    if ((p.pas || 75) >= 86) return 'curve';
+    if ((p.dri || 75) >= 85) return 'silk';
+    return null;
+  }
+
+  function applyStyleBadgeEl(el, style) {
+    if (!el) return;
+    el.className = 'style-badge';
+    if (style && (style === 'silk' || style === 'flash' || style === 'power' || style === 'curve')) {
+      el.textContent = style.toUpperCase();
+      el.classList.add('show', `style-${style}`);
+    } else {
+      el.textContent = '';
+    }
+  }
+
+  function escapeHtml(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  // --- 2D TACTICAL SVG OFFSIDE DIAGRAM RENDERER ---
+  function renderOffsideSvg(data) {
+    if (!data) return '';
+    const atkDir = data.atkDir >= 0 ? 1 : -1;
+    const margin = Math.abs(typeof data.marginMeters === 'number'
+      ? data.marginMeters
+      : ((data.attackerX - data.defenderX) * atkDir));
+    const halfL = C.PITCH_HALF_L || 52.5;
+    const halfW = C.PITCH_HALF_W || 34;
+
+    // Normalize coordinates so attacking goal is ALWAYS on the RIGHT side of the tactical SVG!
+    const normX = (wx) => F.clamp(wx * atkDir, 0, halfL);
+    const normZ = (wz) => F.clamp(wz * atkDir, -halfW, halfW);
+
+    const W = 320, H = 166;
+    const padL = 12, padR = 14, padT = 14, padB = 14;
+    const pw = W - padL - padR, ph = H - padT - padB;
+    const mapX = (nx) => padL + (nx / halfL) * pw;
+    const mapY = (nz) => padT + ((nz + halfW) / (halfW * 2)) * ph;
+
+    const defNx = normX(data.defenderX ?? 34);
+    const attNx = Math.max(defNx + 0.08, normX(data.attackerX ?? (defNx + 0.5)));
+    const defXpx = mapX(defNx);
+    const attXpx = mapX(attNx);
+    const defYpx = mapY(normZ(data.defenderZ ?? 0));
+    const attYpx = mapY(normZ(data.attackerZ ?? 0));
+
+    const penBoxW = (C.PEN_BOX_L / halfL) * pw;
+    const penBoxH = ((C.PEN_BOX_HALF_W * 2) / (halfW * 2)) * ph;
+    const penBoxY = padT + (ph - penBoxH) * 0.5;
+    const sixW = (5.5 / halfL) * pw;
+    const sixH = (18.32 / (halfW * 2)) * ph;
+    const sixY = padT + (ph - sixH) * 0.5;
+    const goalH = ((C.GOAL_HALF_W * 2) / (halfW * 2)) * ph;
+    const goalY = padT + (ph - goalH) * 0.5;
+
+    const defLabel = escapeHtml(data.defenderName || 'DEF');
+    const attLabel = escapeHtml(data.attackerName || 'ATT');
+    const defNum = escapeHtml(data.defenderNum ?? '');
+    const attNum = escapeHtml(data.attackerNum ?? '');
+
+    // Optional extra pitch players (subtle dots)
+    let extrasSvg = '';
+    if (Array.isArray(data.extraPlayers)) {
+      extrasSvg = data.extraPlayers.map(ep => {
+        const ex = mapX(normX(ep.x));
+        const ey = mapY(normZ(ep.z));
+        const fill = ep.isAttackerTeam ? 'rgba(255,107,129,0.55)' : 'rgba(0,212,255,0.50)';
+        return `<circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="3.4" fill="${fill}" stroke="#08101c" stroke-width="0.9"/>`;
+      }).join('');
+    }
+
+    const attTagAnchor = attXpx > W - 72 ? 'end' : 'start';
+    const attTagDx = attXpx > W - 72 ? -10 : 10;
+    const defTagAnchor = defXpx < 72 ? 'start' : 'end';
+    const defTagDx = defXpx < 72 ? 10 : -10;
+
+    return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;border-radius:8px;background:#0a2719;border:1px solid rgba(255,255,255,0.16);" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <pattern id="ofStripes" width="28" height="166" patternUnits="userSpaceOnUse">
+          <rect width="14" height="166" fill="#0f3e26"/>
+          <rect x="14" width="14" height="166" fill="#134a2e"/>
+        </pattern>
+      </defs>
+      <rect x="${padL}" y="${padT}" width="${pw}" height="${ph}" fill="url(#ofStripes)" stroke="rgba(255,255,255,0.55)" stroke-width="1.4"/>
+      <rect x="${(padL + pw - penBoxW).toFixed(1)}" y="${penBoxY.toFixed(1)}" width="${penBoxW.toFixed(1)}" height="${penBoxH.toFixed(1)}" fill="none" stroke="rgba(255,255,255,0.52)" stroke-width="1.2"/>
+      <rect x="${(padL + pw - sixW).toFixed(1)}" y="${sixY.toFixed(1)}" width="${sixW.toFixed(1)}" height="${sixH.toFixed(1)}" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1"/>
+      <rect x="${(padL + pw).toFixed(1)}" y="${goalY.toFixed(1)}" width="5" height="${goalH.toFixed(1)}" fill="rgba(255,255,255,0.22)" stroke="#ffffff" stroke-width="1.2"/>
+      <circle cx="${(padL + pw - (11 / halfL) * pw).toFixed(1)}" cy="${(padT + ph * 0.5).toFixed(1)}" r="1.8" fill="rgba(255,255,255,0.7)"/>
+      <path d="M ${padL} ${(padT + ph * 0.5 - 24).toFixed(1)} A 24 24 0 0 1 ${padL} ${(padT + ph * 0.5 + 24).toFixed(1)}" fill="none" stroke="rgba(255,255,255,0.42)" stroke-width="1.1"/>
+      ${extrasSvg}
+      <!-- Offside Margin Shaded Band -->
+      <rect x="${defXpx.toFixed(1)}" y="${padT}" width="${Math.max(2, attXpx - defXpx).toFixed(1)}" height="${ph}" fill="rgba(255, 46, 76, 0.28)"/>
+      <!-- Dashed Cyan 2nd-Last Defender Line -->
+      <line x1="${defXpx.toFixed(1)}" y1="${padT - 3}" x2="${defXpx.toFixed(1)}" y2="${padT + ph + 3}" stroke="#00d4ff" stroke-width="2" stroke-dasharray="5 3"/>
+      <!-- Solid Crimson Attacker Offside Line -->
+      <line x1="${attXpx.toFixed(1)}" y1="${padT - 3}" x2="${attXpx.toFixed(1)}" y2="${padT + ph + 3}" stroke="#ff2e4c" stroke-width="2.4"/>
+      <!-- Defender Marker -->
+      <circle cx="${defXpx.toFixed(1)}" cy="${defYpx.toFixed(1)}" r="7.5" fill="#00b4d8" stroke="#ffffff" stroke-width="1.5"/>
+      <text x="${defXpx.toFixed(1)}" y="${(defYpx + 3).toFixed(1)}" fill="#04101e" font-size="7.5" font-weight="900" font-family="sans-serif" text-anchor="middle">${defNum}</text>
+      <text x="${(defXpx + defTagDx).toFixed(1)}" y="${(defYpx + 3).toFixed(1)}" fill="#7ce8ff" font-size="8.5" font-weight="800" font-family="sans-serif" text-anchor="${defTagAnchor}">${defLabel}</text>
+      <!-- Attacker Marker -->
+      <circle cx="${attXpx.toFixed(1)}" cy="${attYpx.toFixed(1)}" r="8" fill="#ff2e4c" stroke="#ffffff" stroke-width="1.6"/>
+      <text x="${attXpx.toFixed(1)}" y="${(attYpx + 3).toFixed(1)}" fill="#ffffff" font-size="7.5" font-weight="900" font-family="sans-serif" text-anchor="middle">${attNum}</text>
+      <text x="${(attXpx + attTagDx).toFixed(1)}" y="${(attYpx + 3).toFixed(1)}" fill="#ff8fa3" font-size="8.5" font-weight="900" font-family="sans-serif" text-anchor="${attTagAnchor}">${attLabel}</text>
+      <!-- Exact Readout Pill -->
+      <rect x="${(padL + 6).toFixed(1)}" y="${(padT + 5).toFixed(1)}" width="128" height="17" rx="4" fill="rgba(6,11,22,0.88)" stroke="rgba(255,46,76,0.7)" stroke-width="1"/>
+      <text x="${(padL + 70).toFixed(1)}" y="${(padT + 16.5).toFixed(1)}" fill="#ff6b81" font-size="9" font-weight="900" font-family="sans-serif" text-anchor="middle">OFFSIDE BY ${margin.toFixed(2)} m</text>
+      <text x="${(padL + pw - 6).toFixed(1)}" y="${(padT + ph - 5).toFixed(1)}" fill="rgba(255,255,255,0.55)" font-size="7.5" font-weight="800" font-family="sans-serif" text-anchor="end">ATTACK →</text>
+    </svg>`;
+  }
+
+  // --- FULL-MATCH INT16 BINARY REPLAY RECORDER (20Hz, ~288 bytes/frame!) ---
+  const REC_HZ = 20;
+  const REC_DT = 1 / REC_HZ;
+  const REC_MAX_PLAYERS = 22;
+  const REC_HEADER = 12;
+  const REC_PSTRIDE = 6;
+  const REC_FRAME_LEN = REC_HEADER + REC_MAX_PLAYERS * REC_PSTRIDE; // 144 Int16s = 288 bytes
+  const REC_CHUNK_FRAMES = 600; // 30s per Int16Array chunk (~172 KB)
+  const REC_ANIMS = [
+    'idle', 'kick', 'slide', 'dive', 'dive_low', 'gk_catch', 'celebrate', 'celeb_rush',
+    'celeb_clap', 'celeb_fist', 'dejected', 'react_miss', 'throw_hold', 'throw_release',
+    'skill_stepover', 'skill_roulette', 'skill_rainbow', 'skill_elastico', 'skill_heel',
+    'skill_cruyff', 'save_dive', 'save_reach', 'save_smother', 'fall'
+  ];
+  const REC_ANIM_MAP = {};
+  REC_ANIMS.forEach((a, i) => { REC_ANIM_MAP[a] = i; });
+
+  class FullMatchRecorder {
+    constructor() {
+      this.chunks = [];
+      this.frameCount = 0;
+      this.accum = 0;
+      this.hz = REC_HZ;
+      this.snapshot = null;
+    }
+
+    clear() {
+      this.chunks.length = 0;
+      this.frameCount = 0;
+      this.accum = 0;
+      this.snapshot = null;
+    }
+
+    getDurationSec() {
+      return this.frameCount / this.hz;
+    }
+
+    getMemoryKB() {
+      return Math.round((this.frameCount * REC_FRAME_LEN * 2) / 1024);
+    }
+
+    record(state, dt) {
+      this.accum += dt;
+      if (this.accum < REC_DT) return;
+      this.accum -= REC_DT;
+      if (this.accum > REC_DT * 2) this.accum = 0;
+      // Cap at ~15 min of real-time play (18,000 frames ~5.1 MB)
+      if (this.frameCount >= 18000) return;
+
+      const chunkIdx = Math.floor(this.frameCount / REC_CHUNK_FRAMES);
+      const localIdx = this.frameCount % REC_CHUNK_FRAMES;
+      if (!this.chunks[chunkIdx]) {
+        this.chunks[chunkIdx] = new Int16Array(REC_CHUNK_FRAMES * REC_FRAME_LEN);
+      }
+      const buf = this.chunks[chunkIdx];
+      let o = localIdx * REC_FRAME_LEN;
+      const b = state.ball;
+      buf[o++] = F.clamp(Math.round((b.x || 0) * 100), -32000, 32000);
+      buf[o++] = F.clamp(Math.round((b.y || 0) * 100), -32000, 32000);
+      buf[o++] = F.clamp(Math.round((b.z || 0) * 100), -32000, 32000);
+      buf[o++] = F.clamp(Math.round((b.vx || 0) * 100), -32000, 32000);
+      buf[o++] = F.clamp(Math.round((b.vy || 0) * 100), -32000, 32000);
+      buf[o++] = F.clamp(Math.round((b.vz || 0) * 100), -32000, 32000);
+      buf[o++] = F.clamp(Math.round(state.matchSeconds || 0), 0, 32000);
+      buf[o++] = ((state.score[0] || 0) & 0x7f) | (((state.score[1] || 0) & 0x7f) << 8);
+
+      const ref = state.officials && state.officials.ref;
+      if (ref) {
+        buf[o++] = F.clamp(Math.round((ref.x || 0) * 100), -32000, 32000);
+        buf[o++] = F.clamp(Math.round((ref.z || 0) * 100), -32000, 32000);
+        buf[o++] = F.clamp(Math.round((ref.angle || 0) * 1000), -32000, 32000);
+        let rFlags = 0;
+        if (ref.whistleTimer > 0) rFlags |= 1;
+        if (ref.advantageTimer > 0) rFlags |= 2;
+        if (ref.cardTimer > 0) rFlags |= 4;
+        if (ref.cardColor === 'red') rFlags |= 8;
+        else if (ref.cardColor === 'second_yellow') rFlags |= 16;
+        buf[o++] = rFlags;
+      } else {
+        buf[o++] = 32767; buf[o++] = 0; buf[o++] = 0; buf[o++] = 0;
+      }
+
+      const players = state.players || [];
+      for (let i = 0; i < REC_MAX_PLAYERS; i++) {
+        const p = players[i];
+        if (!p) {
+          buf[o++] = 0; buf[o++] = 0; buf[o++] = 0; buf[o++] = 0; buf[o++] = (1 << 9); buf[o++] = 0;
+          continue;
+        }
+        buf[o++] = F.clamp(Math.round((p.x || 0) * 100), -32000, 32000);
+        buf[o++] = F.clamp(Math.round((p.z || 0) * 100), -32000, 32000);
+        buf[o++] = F.clamp(Math.round((p.angle || 0) * 1000), -32000, 32000);
+        buf[o++] = F.clamp(Math.round((((p.stridePhase || 0) % 62.83185) + 62.83185) % 62.83185 * 100), 0, 32000);
+        const animCode = REC_ANIM_MAP[p.animState] ?? 0;
+        const packed = (animCode & 0x7f)
+          | ((p.team & 1) << 8)
+          | ((p.hidden ? 1 : 0) << 9)
+          | ((p.diveDir < 0 ? 1 : 0) << 10);
+        buf[o++] = packed;
+        buf[o++] = F.clamp(Math.round((p.animTimer || 0) * 100), 0, 32000);
+      }
+      this.frameCount++;
+    }
+
+    _readRaw(idx) {
+      const ci = Math.floor(idx / REC_CHUNK_FRAMES);
+      const li = idx % REC_CHUNK_FRAMES;
+      return { buf: this.chunks[ci], off: li * REC_FRAME_LEN };
+    }
+
+    applyFrame(state, floatIdx) {
+      if (this.frameCount === 0) return null;
+      const clamped = F.clamp(floatIdx, 0, this.frameCount - 1);
+      const i0 = Math.floor(clamped);
+      const i1 = Math.min(this.frameCount - 1, i0 + 1);
+      const t = clamped - i0;
+      const r0 = this._readRaw(i0);
+      const r1 = this._readRaw(i1);
+      if (!r0.buf || !r1.buf) return null;
+      const a = r0.buf, ao = r0.off;
+      const bBuf = r1.buf, bo = r1.off;
+
+      // Ball interpolation
+      const ball = state.ball;
+      ball.owner = null;
+      ball.x = F.lerp(a[ao] * 0.01, bBuf[bo] * 0.01, t);
+      ball.y = F.lerp(a[ao + 1] * 0.01, bBuf[bo + 1] * 0.01, t);
+      ball.z = F.lerp(a[ao + 2] * 0.01, bBuf[bo + 2] * 0.01, t);
+      ball.vx = F.lerp(a[ao + 3] * 0.01, bBuf[bo + 3] * 0.01, t);
+      ball.vy = F.lerp(a[ao + 4] * 0.01, bBuf[bo + 4] * 0.01, t);
+      ball.vz = F.lerp(a[ao + 5] * 0.01, bBuf[bo + 5] * 0.01, t);
+      ball.rotX = (ball.rotX || 0) + ball.vz * 0.04;
+      ball.rotZ = (ball.rotZ || 0) - ball.vx * 0.04;
+
+      const matchSeconds = a[ao + 6];
+      const packedScore = a[ao + 7];
+      const score0 = packedScore & 0x7f;
+      const score1 = (packedScore >> 8) & 0x7f;
+
+      // Referee interpolation
+      if (state.officials && state.officials.ref && a[ao + 8] !== 32767) {
+        const ref = state.officials.ref;
+        const rx0 = a[ao + 8] * 0.01, rz0 = a[ao + 9] * 0.01;
+        const rx1 = (bBuf[bo + 8] !== 32767 ? bBuf[bo + 8] * 0.01 : rx0);
+        const rz1 = (bBuf[bo + 8] !== 32767 ? bBuf[bo + 9] * 0.01 : rz0);
+        ref.x = F.lerp(rx0, rx1, t);
+        ref.z = F.lerp(rz0, rz1, t);
+        ref.vx = (rx1 - rx0) * this.hz;
+        ref.vz = (rz1 - rz0) * this.hz;
+        ref.angle = F.lerpAngle(a[ao + 10] * 0.001, bBuf[bo + 10] * 0.001, t);
+        const rf = a[ao + 11];
+        ref.whistleTimer = (rf & 1) ? 0.5 : 0;
+        ref.advantageTimer = (rf & 2) ? 0.5 : 0;
+        ref.cardTimer = (rf & 4) ? 0.8 : 0;
+        ref.cardColor = (rf & 16) ? 'second_yellow' : ((rf & 8) ? 'red' : 'yellow');
+      }
+
+      // Players interpolation + derived velocity for realistic run animation
+      const players = state.players || [];
+      for (let i = 0; i < players.length && i < REC_MAX_PLAYERS; i++) {
+        const p = players[i];
+        const po0 = ao + REC_HEADER + i * REC_PSTRIDE;
+        const po1 = bo + REC_HEADER + i * REC_PSTRIDE;
+        const x0 = a[po0] * 0.01, z0 = a[po0 + 1] * 0.01;
+        const x1 = bBuf[po1] * 0.01, z1 = bBuf[po1 + 1] * 0.01;
+        p.x = F.lerp(x0, x1, t);
+        p.z = F.lerp(z0, z1, t);
+        p.vx = (x1 - x0) * this.hz;
+        p.vz = (z1 - z0) * this.hz;
+        p.angle = F.lerpAngle(a[po0 + 2] * 0.001, bBuf[po1 + 2] * 0.001, t);
+        p.stridePhase = a[po0 + 3] * 0.01;
+        const pk = a[po0 + 4];
+        p.animState = REC_ANIMS[pk & 0x7f] || 'idle';
+        p.hidden = !!(pk & (1 << 9));
+        p.diveDir = (pk & (1 << 10)) ? -1 : 1;
+        p.animTimer = a[po0 + 5] * 0.01;
+      }
+
+      return { matchSeconds, score0, score1 };
+    }
+
+    saveLiveSnapshot(state) {
+      this.snapshot = {
+        ball: { ...state.ball },
+        players: state.players.map(p => ({
+          x: p.x, y: p.y, z: p.z, vx: p.vx, vz: p.vz,
+          angle: p.angle, stridePhase: p.stridePhase,
+          animState: p.animState, animTimer: p.animTimer,
+          diveDir: p.diveDir, hidden: p.hidden
+        })),
+        ref: (state.officials && state.officials.ref) ? { ...state.officials.ref } : null
+      };
+    }
+
+    restoreLiveSnapshot(state) {
+      if (!this.snapshot) return;
+      Object.assign(state.ball, this.snapshot.ball);
+      for (let i = 0; i < state.players.length && i < this.snapshot.players.length; i++) {
+        Object.assign(state.players[i], this.snapshot.players[i]);
+      }
+      if (this.snapshot.ref && state.officials && state.officials.ref) {
+        Object.assign(state.officials.ref, this.snapshot.ref);
+      }
+      this.snapshot = null;
+    }
+  }
+
+  // --- ZERO-BACKEND WEBM VIDEO EXPORTER (OFFSCREEN COMPOSITOR + MEDIARECORDER) ---
+  class WebMExporter {
+    constructor() {
+      this.recording = false;
+      this.recorder = null;
+      this.chunks = [];
+      this.compCanvas = document.createElement('canvas');
+      this.compCtx = this.compCanvas.getContext('2d');
+      this.videoStream = null;
+      this.mimeType = 'video/webm';
+      this.startTimeMs = 0;
+    }
+
+    static isSupported() {
+      return typeof MediaRecorder !== 'undefined' && typeof HTMLCanvasElement !== 'undefined' && typeof HTMLCanvasElement.prototype.captureStream === 'function';
+    }
+
+    getElapsedSec() {
+      return this.recording ? Math.max(0, (performance.now() - this.startTimeMs) / 1000) : 0;
+    }
+
+    start(glCanvas) {
+      if (this.recording) return { ok: false, error: 'Already recording' };
+      if (!WebMExporter.isSupported()) {
+        return { ok: false, error: 'WebM MediaRecorder is not supported in this browser' };
+      }
+
+      const srcW = glCanvas.width || 1280;
+      const srcH = glCanvas.height || 720;
+      const scale = Math.min(1, 1280 / Math.max(1, srcW));
+      const cw = Math.max(320, (Math.round(srcW * scale) & ~1));
+      const ch = Math.max(180, (Math.round(srcH * scale) & ~1));
+      this.compCanvas.width = cw;
+      this.compCanvas.height = ch;
+
+      this.chunks = [];
+      this.videoStream = this.compCanvas.captureStream(30);
+      const tracks = [...this.videoStream.getVideoTracks()];
+
+      // Mix live WebAudio stadium stream if SoundEngine exposes getRecordStream()!
+      try {
+        const audioStream = (F.audio && typeof F.audio.getRecordStream === 'function') ? F.audio.getRecordStream() : null;
+        if (audioStream && typeof audioStream.getAudioTracks === 'function') {
+          audioStream.getAudioTracks().forEach(tr => tracks.push(tr));
+        }
+      } catch (e) {}
+
+      const mixedStream = new MediaStream(tracks);
+      const candidates = [
+        'video/webm;codecs=vp9,opus',
+        'video/webm;codecs=vp8,opus',
+        'video/webm;codecs=vp9',
+        'video/webm;codecs=vp8',
+        'video/webm'
+      ];
+      this.mimeType = candidates.find(m => MediaRecorder.isTypeSupported(m)) || '';
+
+      try {
+        const opts = { videoBitsPerSecond: 4500000 };
+        if (this.mimeType) opts.mimeType = this.mimeType;
+        this.recorder = new MediaRecorder(mixedStream, opts);
+      } catch (err) {
+        this._releaseVideoTracks();
+        return { ok: false, error: err.message || 'Failed to start MediaRecorder' };
+      }
+
+      this.recorder.ondataavailable = (ev) => {
+        if (ev.data && ev.data.size > 0) this.chunks.push(ev.data);
+      };
+      this.startTimeMs = performance.now();
+      this.recording = true;
+      this.recorder.start(250);
+      return { ok: true, mimeType: this.mimeType || 'video/webm' };
+    }
+
+    compositeFrame(glCanvas, meta) {
+      if (!this.recording || !glCanvas) return;
+      const ctx = this.compCtx;
+      const cw = this.compCanvas.width;
+      const ch = this.compCanvas.height;
+
+      // 1. Copy freshly rendered 3D WebGL frame synchronously
+      ctx.drawImage(glCanvas, 0, 0, cw, ch);
+
+      // 2. Burn crisp broadcast TV scorebug into top-left of exported video
+      const sc = cw / 1280;
+      ctx.save();
+      const bx = 24 * sc, by = 22 * sc, bh = 38 * sc;
+      const hAbbr = (meta && meta.homeAbbr) || 'HOM';
+      const aAbbr = (meta && meta.awayAbbr) || 'AWY';
+      const sc0 = (meta && meta.score0 != null) ? meta.score0 : 0;
+      const sc1 = (meta && meta.score1 != null) ? meta.score1 : 0;
+      const clockStr = (meta && meta.clockStr) || '00:00';
+      const hCol = (meta && meta.homeColor) || '#ffffff';
+      const aCol = (meta && meta.awayColor) || '#00d4ff';
+
+      ctx.fillStyle = 'rgba(7, 12, 24, 0.88)';
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.24)';
+      ctx.lineWidth = 1.5 * sc;
+      ctx.beginPath();
+      ctx.roundRect(bx, by, 338 * sc, bh, 8 * sc);
+      ctx.fill();
+      ctx.stroke();
+
+      // FC26 badge
+      ctx.fillStyle = '#00e676';
+      ctx.beginPath();
+      ctx.roundRect(bx, by, 54 * sc, bh, [8 * sc, 0, 0, 8 * sc]);
+      ctx.fill();
+      ctx.fillStyle = '#05120c';
+      ctx.font = `900 ${Math.round(13 * sc)}px "Segoe UI", Arial, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('FC26', bx + 27 * sc, by + bh * 0.5);
+
+      // Team swatches & score
+      ctx.fillStyle = hCol;
+      ctx.fillRect(bx + 64 * sc, by + 8 * sc, 5 * sc, bh - 16 * sc);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `900 ${Math.round(15 * sc)}px "Segoe UI", Arial, sans-serif`;
+      ctx.textAlign = 'left';
+      ctx.fillText(hAbbr, bx + 75 * sc, by + bh * 0.5);
+
+      ctx.fillStyle = 'rgba(255,255,255,0.14)';
+      ctx.fillRect(bx + 124 * sc, by + 4 * sc, 64 * sc, bh - 8 * sc);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `900 ${Math.round(18 * sc)}px "Segoe UI", Arial, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.fillText(`${sc0} - ${sc1}`, bx + 156 * sc, by + bh * 0.5);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `900 ${Math.round(15 * sc)}px "Segoe UI", Arial, sans-serif`;
+      ctx.textAlign = 'right';
+      ctx.fillText(aAbbr, bx + 236 * sc, by + bh * 0.5);
+      ctx.fillStyle = aCol;
+      ctx.fillRect(bx + 242 * sc, by + 8 * sc, 5 * sc, bh - 16 * sc);
+
+      ctx.fillStyle = '#00d4ff';
+      ctx.font = `800 ${Math.round(15 * sc)}px monospace`;
+      ctx.textAlign = 'center';
+      ctx.fillText(clockStr, bx + 294 * sc, by + bh * 0.5);
+
+      // Top-right FIFA 26 REPLAY watermark badge
+      ctx.fillStyle = 'rgba(7, 12, 24, 0.78)';
+      ctx.beginPath();
+      ctx.roundRect(cw - 190 * sc, by, 166 * sc, 28 * sc, 99 * sc);
+      ctx.fill();
+      ctx.fillStyle = '#ff3b5c';
+      ctx.beginPath();
+      ctx.arc(cw - 172 * sc, by + 14 * sc, 4.5 * sc, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `900 ${Math.round(11 * sc)}px "Segoe UI", Arial, sans-serif`;
+      ctx.textAlign = 'left';
+      ctx.fillText('FIFA 26 • REPLAY', cw - 160 * sc, by + 14 * sc);
+
+      // Bottom event caption bar if an event is nearby!
+      if (meta && meta.caption) {
+        ctx.font = `900 ${Math.round(15 * sc)}px "Segoe UI", Arial, sans-serif`;
+        const tw = Math.min(cw * 0.75, ctx.measureText(meta.caption).width + 38 * sc);
+        const cx = (cw - tw) * 0.5;
+        const cy = ch - 56 * sc;
+        ctx.fillStyle = 'rgba(7, 12, 24, 0.86)';
+        ctx.strokeStyle = 'rgba(0, 230, 118, 0.75)';
+        ctx.lineWidth = 1.5 * sc;
+        ctx.beginPath();
+        ctx.roundRect(cx, cy, tw, 34 * sc, 8 * sc);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.fillText(meta.caption, cw * 0.5, cy + 17 * sc);
+      }
+      ctx.restore();
+    }
+
+    stop(filename = 'FIFA26_Match_Replay.webm') {
+      if (!this.recording || !this.recorder) {
+        return Promise.resolve({ ok: false, error: 'Not recording' });
+      }
+      this.recording = false;
+      const durationSec = Math.max(0.1, (performance.now() - this.startTimeMs) / 1000);
+      const rec = this.recorder;
+      const mime = this.mimeType || 'video/webm';
+
+      return new Promise((resolve) => {
+        rec.onstop = () => {
+          this._releaseVideoTracks();
+          const blob = new Blob(this.chunks, { type: mime });
+          this.chunks = [];
+          this.recorder = null;
+          if (blob.size > 0) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            setTimeout(() => {
+              a.remove();
+              URL.revokeObjectURL(url);
+            }, 1500);
+          }
+          resolve({ ok: blob.size > 0, sizeKB: Math.round(blob.size / 1024), durationSec, filename });
+        };
+        try {
+          if (rec.state !== 'inactive') rec.stop();
+          else rec.onstop();
+        } catch (e) {
+          this._releaseVideoTracks();
+          resolve({ ok: false, error: e.message });
+        }
+      });
+    }
+
+    _releaseVideoTracks() {
+      if (this.videoStream) {
+        this.videoStream.getTracks().forEach(t => { try { t.stop(); } catch (e) {} });
+        this.videoStream = null;
+      }
+    }
+  }
+
+  F.FullMatchRecorder = FullMatchRecorder;
+  F.WebMExporter = WebMExporter;
+  F.renderOffsideSvg = renderOffsideSvg;
+
   class FIFAGame {
     constructor() {
       this.renderer = new F.Renderer3D($('glCanvas'));
       this.overlay  = new F.Overlay2D($('hudCanvas'));
       this.input    = new F.InputManager();
       this.replay   = new F.ReplayBuffer();
+      this.fullRecorder = new FullMatchRecorder();
+      this.exporter = new WebMExporter();
 
       this.settings = {
         homeIdx: 0,
@@ -11308,6 +12683,16 @@ window.FIFA = window.FIFA || {};
         score: [0, 0],
         scorers: [[], []],
         mentality: 1,          // 0 Def, 1 Bal, 2 Atk
+        tactics: [{ press: 1, depth: 1, width: 1 }, { press: 1, depth: 1, width: 1 }],
+        advantage: null,
+        pendingCards: [],
+        gkHoldTimer: 0,
+        officials: null,
+        matchEvents: [],
+        offsideSvgData: null,
+        foulReplayMeta: null,
+        chantCooldown: 24,
+        lastSaveEventTime: -99,
         charge: { active: false, type: null, power: 0, finesse: false },
         pendingPass: null,
         stats: null,
@@ -11339,9 +12724,28 @@ window.FIFA = window.FIFA || {};
       };
 
       this.bannerTimeout = null;
+      this.exportToastTimeout = null;
+      this.offsideCardTimeout = null;
       this.clubSel = null;
       this.marketPosFilter = 'ALL';
       this.selectedCupId = (F.career.activeCup && F.career.activeCup.cupId) || 'champions';
+      this.previewPlayer = null;
+      this.previewTeamColors = null;
+      this.previewRotY = 0.35;
+      this.previewDragging = false;
+      this.previewLastX = 0;
+      this.theater = {
+        active: false,
+        playing: false,
+        frameIdx: 0,
+        speed: 1,
+        camMode: 'broadcast',
+        returnScreen: 'pauseScreen',
+        returnMode: 'paused',
+        scrubbing: false,
+        activeEvent: null,
+        frameMeta: null
+      };
       this.accum = 0;
       this.lastTime = performance.now();
 
@@ -11494,6 +12898,9 @@ window.FIFA = window.FIFA || {};
       // Pause & Substitution Controls
       $('autoSubBtn').onclick = () => { F.audio.uiClick(); this.autoSubTired(0); };
       $('resumeBtn').onclick = () => this.togglePause();
+      if ($('pauseTheaterBtn')) {
+        $('pauseTheaterBtn').onclick = () => { F.audio.uiClick(); this.openReplayTheater('pauseScreen', 'paused'); };
+      }
       $('restartMatchBtn').onclick = () => { F.audio.uiClick(); this.startMatch(this.state.cupContext); };
       $('quitMenuBtn').onclick = () => { F.audio.uiClick(); this.returnToMenu(); };
 
@@ -11502,6 +12909,150 @@ window.FIFA = window.FIFA || {};
       });
       document.querySelectorAll('#pauseCamCtrl .seg-btn').forEach(btn => {
         btn.onclick = () => { F.audio.uiClick(); this.setCamera(btn.dataset.cam); };
+      });
+
+      // Live Tactical Controls (Pressing / Line Depth / Width)
+      document.querySelectorAll('#pauseTacticsGrid .seg-control').forEach(group => {
+        const tacticKey = group.dataset.tactic;
+        group.querySelectorAll('.seg-btn').forEach(btn => {
+          btn.onclick = () => {
+            F.audio.uiClick();
+            this.setTactic(0, tacticKey, parseInt(btn.dataset.val, 10));
+          };
+        });
+      });
+
+      // Offside VAR Card manual dismiss on click
+      if ($('offsideCard')) {
+        $('offsideCard').onclick = () => $('offsideCard').classList.remove('show');
+      }
+
+      // 3D Player Preview Turntable Drag (My Club)
+      const pvCanvas = $('clubPreview3D');
+      if (pvCanvas) {
+        pvCanvas.addEventListener('pointerdown', (e) => {
+          this.previewDragging = true;
+          this.previewLastX = e.clientX;
+          if (pvCanvas.setPointerCapture) pvCanvas.setPointerCapture(e.pointerId);
+        });
+        pvCanvas.addEventListener('pointermove', (e) => {
+          if (!this.previewDragging) return;
+          const dx = e.clientX - this.previewLastX;
+          this.previewLastX = e.clientX;
+          this.previewRotY += dx * 0.014;
+        });
+        const endDrag = () => { this.previewDragging = false; };
+        pvCanvas.addEventListener('pointerup', endDrag);
+        pvCanvas.addEventListener('pointercancel', endDrag);
+      }
+
+      // Full-Match Replay Theater & WebM Exporter Bindings
+      if ($('rtPlayPauseBtn')) {
+        $('rtPlayPauseBtn').onclick = () => {
+          F.audio.uiClick();
+          this.theater.playing = !this.theater.playing;
+          if (this.theater.playing && this.theater.frameIdx >= Math.max(0, this.fullRecorder.frameCount - 2)) {
+            this.theater.frameIdx = 0;
+          }
+          this.syncTheaterControlsUI();
+        };
+      }
+      if ($('rtSkipBackBtn')) {
+        $('rtSkipBackBtn').onclick = () => {
+          F.audio.uiClick();
+          this.seekTheaterFrame(this.theater.frameIdx - 5 * this.fullRecorder.hz);
+        };
+      }
+      if ($('rtSkipFwdBtn')) {
+        $('rtSkipFwdBtn').onclick = () => {
+          F.audio.uiClick();
+          this.seekTheaterFrame(this.theater.frameIdx + 5 * this.fullRecorder.hz);
+        };
+      }
+      if ($('rtSpeedGroup')) {
+        $('rtSpeedGroup').querySelectorAll('.rt-btn').forEach(btn => {
+          btn.onclick = () => {
+            F.audio.uiClick();
+            this.theater.speed = parseFloat(btn.dataset.spd) || 1;
+            this.syncTheaterControlsUI();
+          };
+        });
+      }
+      if ($('rtCamBtn')) {
+        $('rtCamBtn').onclick = () => { F.audio.uiClick(); this.cycleTheaterCamera(); };
+      }
+      if ($('rtExportBtn')) {
+        $('rtExportBtn').onclick = () => { F.audio.uiClick(); this.toggleWebMExport(); };
+      }
+      if ($('rtExitBtn')) {
+        $('rtExitBtn').onclick = () => { F.audio.uiClick(); this.exitReplayTheater(); };
+      }
+      if ($('rtOffsideViewBtn')) {
+        $('rtOffsideViewBtn').onclick = () => {
+          if (this.theater.activeEvent && this.theater.activeEvent.offsideSvgData) {
+            F.audio.uiClick();
+            this.showOffsideCard(this.theater.activeEvent.offsideSvgData, 6.0);
+          }
+        };
+      }
+      const rtWrap = $('rtTimelineWrap');
+      if (rtWrap) {
+        const scrubAt = (clientX) => {
+          const rect = rtWrap.getBoundingClientRect();
+          const frac = F.clamp((clientX - rect.left) / Math.max(1, rect.width), 0, 1);
+          this.seekTheaterFrame(frac * Math.max(0, this.fullRecorder.frameCount - 1));
+        };
+        rtWrap.addEventListener('pointerdown', (e) => {
+          if (e.target && e.target.classList && e.target.classList.contains('rt-pin')) return;
+          this.theater.scrubbing = true;
+          this.theater.playing = false;
+          scrubAt(e.clientX);
+          this.syncTheaterControlsUI();
+          if (rtWrap.setPointerCapture) rtWrap.setPointerCapture(e.pointerId);
+        });
+        rtWrap.addEventListener('pointermove', (e) => {
+          if (!this.theater.scrubbing) return;
+          scrubAt(e.clientX);
+        });
+        const endScrub = () => { this.theater.scrubbing = false; };
+        rtWrap.addEventListener('pointerup', endScrub);
+        rtWrap.addEventListener('pointercancel', endScrub);
+      }
+
+      // Trap 3 Guardrail: globally blur HUD/modal buttons & selects after interaction so Space/Enter never hijacks active gameplay!
+      document.addEventListener('click', (e) => {
+        const btn = e.target && e.target.closest ? e.target.closest('button') : null;
+        if (btn && typeof btn.blur === 'function') btn.blur();
+      }, true);
+      document.addEventListener('change', (e) => {
+        if (e.target && e.target.tagName === 'SELECT' && typeof e.target.blur === 'function') e.target.blur();
+      }, true);
+    }
+
+    showExportToast(msg, durationMs = 3400) {
+      const el = $('exportToast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(this.exportToastTimeout);
+      this.exportToastTimeout = setTimeout(() => el.classList.remove('show'), durationMs);
+    }
+
+    setTactic(teamIdx, key, val) {
+      if (!this.state.tactics || !this.state.tactics[teamIdx]) {
+        this.state.tactics = [{ press: 1, depth: 1, width: 1 }, { press: 1, depth: 1, width: 1 }];
+      }
+      this.state.tactics[teamIdx][key] = F.clamp(val, 0, 2);
+      if (teamIdx === 0) this.syncTacticsUI();
+    }
+
+    syncTacticsUI() {
+      const t = (this.state.tactics && this.state.tactics[0]) || { press: 1, depth: 1, width: 1 };
+      document.querySelectorAll('#pauseTacticsGrid .seg-control').forEach(group => {
+        const k = group.dataset.tactic;
+        group.querySelectorAll('.seg-btn').forEach(btn => {
+          btn.classList.toggle('active', parseInt(btn.dataset.val, 10) === (t[k] ?? 1));
+        });
       });
     }
 
@@ -11573,7 +13124,7 @@ window.FIFA = window.FIFA || {};
     }
 
     showScreen(id) {
-      ['menuScreen', 'matchHud', 'pauseScreen', 'statsScreen', 'clubScreen', 'cupScreen'].forEach(s => {
+      ['menuScreen', 'matchHud', 'pauseScreen', 'statsScreen', 'clubScreen', 'cupScreen', 'replayTheater'].forEach(s => {
         const el = $(s);
         if (el) el.classList.toggle('active', s === id);
       });
@@ -11644,6 +13195,10 @@ window.FIFA = window.FIFA || {};
             aimAngle: tIdx === 0 ? 0 : Math.PI,
             stamina: 100,
             maxStamina: 100,
+            energy: 1.0,
+            wrongFoot: 0,
+            style: resolvePlayerStyle(r),
+            foulCount: 0,
             celebStyle: 0,
             stridePhase: Math.random() * 6,
             animState: 'idle',
@@ -11694,6 +13249,25 @@ window.FIFA = window.FIFA || {};
       this.buildTeamsAndPlayers();
       this.renderer.setWeather(this.settings.weather);
       this.replay.clear();
+      this.fullRecorder.clear();
+      s.officials = (F.AI && typeof F.AI.createOfficials === 'function') ? F.AI.createOfficials() : null;
+      s.tactics = [{ press: 1, depth: 1, width: 1 }, { press: 1, depth: 1, width: 1 }];
+      s.advantage = null;
+      s.pendingCards = [];
+      s.gkHoldTimer = 0;
+      s.matchEvents = [];
+      s.offsideSvgData = null;
+      s.foulReplayMeta = null;
+      s.chantCooldown = 20;
+      s.lastSaveEventTime = -99;
+      if (F.audio && typeof F.audio.setTeams === 'function') {
+        F.audio.setTeams(s.teams[0].id || s.teams[0].abbr, s.teams[1].id || s.teams[1].abbr);
+      }
+      if (F.audio && typeof F.audio.setTension === 'function') F.audio.setTension(0.15);
+      if ($('offsideCard')) $('offsideCard').classList.remove('show');
+      if ($('advantageBadge')) $('advantageBadge').classList.remove('show');
+      if ($('gkHoldBadge')) $('gkHoldBadge').classList.remove('show');
+      this.syncTacticsUI();
 
       // Show Cup Round Badge on Scorebug during Cup Tournament matches!
       const cupBadge = $('sbCupBadge');
@@ -11819,8 +13393,313 @@ window.FIFA = window.FIFA || {};
       this.state.phaseTimer = 1.1;
       this.state.setPiece = { type: 'kickoff', team: kickingTeam, taker: this.state.ball.owner };
       F.audio.whistle('short');
+      this.triggerRefSignal('whistle', { duration: 0.9 });
       F.audio.setCrowdExcitement(0.45);
       this.showEventBanner(this.state.teams[kickingTeam].name.toUpperCase(), 'KICK-OFF', subtitle, 1.45);
+    }
+
+    // --- IFAB OFFICIALS, MATCH TIMELINE EVENTS & SEMANTIC DRAMA ENGINE ---
+    getMinuteLabel() {
+      const s = this.state;
+      const baseLimit = s.half === 1 ? 2700 : 5400;
+      if (s.matchSeconds > baseLimit) {
+        return `${s.half === 1 ? 45 : 90}+${Math.ceil((s.matchSeconds - baseLimit) / 60)}'`;
+      }
+      return `${Math.max(1, Math.min(s.half === 1 ? 45 : 90, Math.floor(s.matchSeconds / 60) + 1))}'`;
+    }
+
+    recordMatchEvent(type, opts = {}) {
+      const s = this.state;
+      if (!Array.isArray(s.matchEvents)) s.matchEvents = [];
+      const ev = {
+        id: s.matchEvents.length + 1,
+        type, // 'goal' | 'save' | 'yellow' | 'red' | 'offside' | 'sub' | 'foul'
+        minute: Math.max(1, Math.floor((s.matchSeconds || 0) / 60) + 1),
+        minuteLabel: opts.minuteLabel || this.getMinuteLabel(),
+        matchSeconds: Math.round(s.matchSeconds || 0),
+        frameIdx: Math.max(0, this.fullRecorder ? this.fullRecorder.frameCount - 1 : 0),
+        team: opts.team ?? 0,
+        playerName: opts.playerName || '',
+        playerNum: opts.playerNum || '',
+        title: opts.title || type.toUpperCase(),
+        subtitle: opts.subtitle || '',
+        dramaTag: opts.dramaTag || null,
+        offsideSvgData: opts.offsideSvgData || null
+      };
+      s.matchEvents.push(ev);
+      return ev;
+    }
+
+    triggerRefSignal(signal, opts = {}) {
+      const off = this.state.officials;
+      if (!off) return;
+      const ref = off.ref;
+      if (ref) {
+        if (signal === 'whistle') {
+          ref.whistleTimer = Math.max(ref.whistleTimer || 0, opts.duration || 0.85);
+        } else if (signal === 'advantage') {
+          ref.advantageTimer = opts.duration || 2.45;
+        } else if (signal === 'card') {
+          ref.whistleTimer = Math.max(ref.whistleTimer || 0, 0.65);
+          ref.cardTimer = opts.duration || 2.6;
+          ref.cardColor = opts.cardColor || 'yellow';
+        } else if (signal === 'offside') {
+          ref.whistleTimer = Math.max(ref.whistleTimer || 0, 0.9);
+        }
+      }
+      if (Array.isArray(off.linesmen) && off.linesmen.length) {
+        if (signal === 'offside' || signal === 'throwin' || signal === 'corner') {
+          const zHint = opts.sideZ ?? (this.state.ball ? this.state.ball.z : 0);
+          let bestLm = off.linesmen[0];
+          let bestD = Infinity;
+          for (let i = 0; i < off.linesmen.length; i++) {
+            const lm = off.linesmen[i];
+            const lmZ = (lm.z != null) ? lm.z : ((lm.side || 1) * C.PITCH_HALF_W);
+            const d = Math.abs(lmZ - zHint);
+            if (d < bestD) { bestD = d; bestLm = lm; }
+          }
+          if (bestLm) {
+            if (signal === 'offside') {
+              bestLm.flagState = 'offside';
+              bestLm.flagTimer = opts.duration || 2.6;
+            } else {
+              const dir = opts.attackDir ?? 1;
+              bestLm.flagState = dir >= 0 ? 'right' : 'left';
+              bestLm.flagTimer = opts.duration || 2.2;
+            }
+          }
+        } else if (signal === 'clear') {
+          off.linesmen.forEach(lm => { lm.flagState = 'down'; lm.flagTimer = 0; });
+        }
+      }
+    }
+
+    evaluateDrama(eventType, ctx = {}) {
+      const s = this.state;
+      if (typeof F.classifyDrama === 'function') {
+        try {
+          const res = F.classifyDrama(s, eventType, ctx);
+          if (res && res.tag) return res;
+        } catch (e) {}
+      }
+      // Built-in semantic Drama fallback so banners/audio/camera work cleanly pre-merge!
+      const min = Math.floor((s.matchSeconds || 0) / 60);
+      const isCupFinal = !!(s.cupContext && s.cupContext.roundShort === 'FINAL');
+      if (eventType === 'goal') {
+        const sc = s.score;
+        const st = ctx.scoringTeam ?? 0;
+        const ot = 1 - st;
+        const diff = sc[st] - sc[ot];
+        if (min >= 86 && diff === 1) {
+          return { tag: 'atDeath', label: 'LAST-GASP WINNER!', subtitle: 'STOPPAGE-TIME DRAMA!', intensity: 1.0, camHold: 1.25, celebBoost: 1.35, bannerStyle: 'drama-gold' };
+        }
+        if (min >= 82 && diff === 0) {
+          return { tag: 'lateEqual', label: 'LATE EQUALIZER!', subtitle: 'STUNNING LATE LEVELER!', intensity: 0.92, camHold: 0.95, celebBoost: 1.25, bannerStyle: 'drama-electric' };
+        }
+        if (sc[0] + sc[1] === 1) {
+          return { tag: 'opener', label: 'OPENER!', subtitle: 'DEADLOCK BROKEN', intensity: 0.72, camHold: 0.35, celebBoost: 1.08, bannerStyle: '' };
+        }
+        if (diff === 0) {
+          return { tag: 'equal', label: 'EQUALIZER!', subtitle: 'ALL SQUARE AGAIN!', intensity: 0.80, camHold: 0.55, celebBoost: 1.15, bannerStyle: 'drama-electric' };
+        }
+        if (diff === 1 && sc[ot] >= 1) {
+          return { tag: 'comeback', label: 'COMEBACK!', subtitle: 'TURNED IT AROUND!', intensity: 0.88, camHold: 0.80, celebBoost: 1.22, bannerStyle: 'drama-gold' };
+        }
+        return { tag: 'normal', label: 'GOAL!', subtitle: '', intensity: 0.68, camHold: 0, celebBoost: 1.0, bannerStyle: '' };
+      }
+      if (eventType === 'save' || eventType === 'penalty_save') {
+        if (ctx.isClinch) {
+          return { tag: 'clinchSave', label: 'CLINCHING SAVE!', subtitle: 'HEROIC SHOOTOUT STOP!', intensity: 1.0, camHold: 0.9, celebBoost: 1.3, bannerStyle: 'drama-gold' };
+        }
+        return { tag: 'save', label: 'WORLD-CLASS SAVE!', subtitle: '', intensity: 0.72, camHold: 0, celebBoost: 1.0, bannerStyle: '' };
+      }
+      if (eventType === 'fulltime') {
+        const winner = ctx.winner ?? (s.score[0] > s.score[1] ? 0 : (s.score[1] > s.score[0] ? 1 : -1));
+        if (isCupFinal && winner === 0) {
+          return { tag: 'title', label: 'TITLE WINNER!', subtitle: 'CHAMPIONS CROWNED!', intensity: 1.0, camHold: 1.4, celebBoost: 1.4, bannerStyle: 'drama-title' };
+        }
+        if (winner !== -1) {
+          const wt = s.teams[winner], lt = s.teams[1 - winner];
+          const wAvg = wt ? (wt.att + wt.mid + wt.def) / 3 : 80;
+          const lAvg = lt ? (lt.att + lt.mid + lt.def) / 3 : 80;
+          if (wAvg + 3.5 < lAvg) {
+            return { tag: 'upset', label: 'GIANT KILLING!', subtitle: 'STUNNING UNDERDOG UPSET!', intensity: 0.95, camHold: 0.8, celebBoost: 1.2, bannerStyle: 'drama-gold' };
+          }
+        }
+        return { tag: 'normal', label: 'FULL-TIME', subtitle: '', intensity: 0.6, camHold: 0, celebBoost: 1.0, bannerStyle: '' };
+      }
+      return { tag: 'normal', label: '', subtitle: '', intensity: 0.5, camHold: 0, celebBoost: 1.0, bannerStyle: '' };
+    }
+
+    buildOffsideSvgData(claimer, pp) {
+      const s = this.state;
+      if (pp && pp.offsideSvgData) return pp.offsideSvgData;
+      const atkDir = (pp && pp.atkDir) || F.Actions.getAttackDir(s, claimer.team);
+      const defTeam = 1 - claimer.team;
+      const defenders = s.players
+        .filter(p => p.team === defTeam && !p.sentOff && !p.hidden)
+        .sort((a, b) => (b.x * atkDir) - (a.x * atkDir));
+      const secondLastDef = defenders[1] || defenders[0] || { name: 'DEFENDER', num: 4, x: pp?.offsideLineX ?? (claimer.x - atkDir * 0.6), z: claimer.z * 0.6 };
+      const defLineX = (pp && typeof pp.offsideLineX === 'number') ? pp.offsideLineX : secondLastDef.x;
+      const marginMeters = Math.max(0.08, Math.abs((claimer.x - defLineX) * atkDir));
+      const extraPlayers = s.players
+        .filter(p => p !== claimer && p !== secondLastDef && !p.hidden && !p.sentOff && (p.x * atkDir) > 0)
+        .slice(0, 8)
+        .map(p => ({ x: p.x, z: p.z, isAttackerTeam: p.team === claimer.team }));
+      return {
+        attackerName: claimer.name,
+        attackerNum: claimer.num,
+        attackerX: claimer.x,
+        attackerZ: claimer.z,
+        defenderName: secondLastDef.name,
+        defenderNum: secondLastDef.num,
+        defenderX: defLineX,
+        defenderZ: secondLastDef.z,
+        marginMeters: Math.round(marginMeters * 100) / 100,
+        atkDir,
+        team: claimer.team,
+        minute: Math.max(1, Math.floor((s.matchSeconds || 0) / 60) + 1),
+        extraPlayers
+      };
+    }
+
+    showOffsideCard(data, durationSec = 3.2) {
+      const card = $('offsideCard');
+      const slot = $('offsideSvgSlot');
+      const pill = $('offsideMarginPill');
+      if (!card || !slot || !data) return;
+      const margin = Math.abs(typeof data.marginMeters === 'number'
+        ? data.marginMeters
+        : ((data.attackerX - data.defenderX) * (data.atkDir >= 0 ? 1 : -1)));
+      if (pill) pill.textContent = `OFFSIDE BY ${margin.toFixed(2)} m`;
+      slot.innerHTML = renderOffsideSvg(data);
+      card.classList.add('show');
+      clearTimeout(this.offsideCardTimeout);
+      this.offsideCardTimeout = setTimeout(() => card.classList.remove('show'), durationSec * 1000);
+    }
+
+    processPendingCards() {
+      const s = this.state;
+      if (!Array.isArray(s.pendingCards) || s.pendingCards.length === 0) return;
+      const queue = s.pendingCards.splice(0, s.pendingCards.length);
+      for (let i = 0; i < queue.length; i++) {
+        const entry = queue[i];
+        const offender = entry && entry.offender;
+        if (!offender || offender.sentOff) continue;
+        const severity = entry.severity || 'yellow';
+        const reason = entry.reason || 'DELAYED BOOKING';
+        const teamName = s.teams[offender.team] ? s.teams[offender.team].name.toUpperCase() : 'TEAM';
+        let cardType = null;
+        let refCardColor = 'yellow';
+
+        if (severity === 'red') {
+          cardType = 'red';
+          refCardColor = 'red';
+          offender.redCard = true;
+          offender.sentOff = true;
+          offender.hidden = true;
+          if (s.stats) s.stats[offender.team].redCards++;
+        } else {
+          offender.yellowCards = (offender.yellowCards || 0) + 1;
+          if (s.stats) s.stats[offender.team].yellowCards++;
+          if (offender.yellowCards >= 2) {
+            cardType = 'second-yellow';
+            refCardColor = 'second_yellow';
+            offender.redCard = true;
+            offender.sentOff = true;
+            offender.hidden = true;
+            if (s.stats) s.stats[offender.team].redCards++;
+          } else {
+            cardType = 'yellow';
+            refCardColor = 'yellow';
+          }
+        }
+        const isRed = (cardType === 'red' || cardType === 'second-yellow');
+        F.audio.cardSting(isRed);
+        if (F.audio && typeof F.audio.playDramaReaction === 'function') {
+          F.audio.playDramaReaction('card', isRed ? 1.0 : 0.72);
+        }
+        this.triggerRefSignal('card', { duration: 2.8, cardColor: refCardColor });
+        const displayReason = reason.includes('DELAYED') ? reason : `${reason} • DELAYED BOOKING`;
+        this.showCardToast(cardType, teamName, `#${offender.num} ${offender.name}`, displayReason);
+        this.recordMatchEvent(isRed ? 'red' : 'yellow', {
+          team: offender.team,
+          playerName: offender.name,
+          playerNum: offender.num,
+          title: isRed ? `RED CARD (DELAYED): ${offender.name}` : `DELAYED BOOKING: ${offender.name}`,
+          subtitle: displayReason
+        });
+        if (offender.sentOff && s.activeUserPlayer === offender) {
+          s.activeUserPlayer = s.players.find(pl => pl.team === 0 && !pl.sentOff && pl.role !== 'GK') || null;
+        }
+      }
+      this.syncScorebug();
+      this.checkForfeitRule();
+    }
+
+    handleGkHoldViolation(gk) {
+      const s = this.state;
+      if (!gk || s.mode !== 'match' || s.phase !== 'play') return;
+      s.gkHoldTimer = 0;
+      if ($('gkHoldBadge')) $('gkHoldBadge').classList.remove('show');
+      F.audio.whistle('foul');
+      this.triggerRefSignal('whistle', { duration: 1.0 });
+      s.ball.owner = null;
+      const awardTeam = 1 - gk.team;
+      const gkGoalSide = Math.sign(gk.x || (-F.Actions.getAttackDir(s, gk.team)));
+      const cornerX = gkGoalSide * (C.PITCH_HALF_L - 0.6);
+      const cornerZ = (gk.z >= 0 ? 1 : -1) * (C.PITCH_HALF_W - 0.6);
+      this.showEventBanner('IFAB 8-SECOND RULE', 'GK HOLD VIOLATION!', `${gk.name} HELD BALL >8S • CORNER KICK AWARDED`, 2.2);
+      if (this.overlay) this.overlay.addPopup('8s VIOLATION!', gk.x, 2.5, gk.z, '#ff3b5c');
+      this.recordMatchEvent('foul', {
+        team: gk.team,
+        playerName: gk.name,
+        playerNum: gk.num,
+        title: `GK 8s VIOLATION: ${gk.name}`,
+        subtitle: 'IFAB 8-Second Hold Rule — Corner Kick Awarded'
+      });
+      this.processPendingCards();
+      this.setupSetPiece('corner', awardTeam, cornerX, cornerZ);
+    }
+
+    checkForfeitRule() {
+      const s = this.state;
+      if (s.mode !== 'match') return false;
+      let forfeitTeam = -1;
+      if (F.Physics && typeof F.Physics.checkForfeit === 'function') {
+        const res = F.Physics.checkForfeit(s);
+        if (typeof res === 'number' && (res === 0 || res === 1)) forfeitTeam = res;
+        else if (res && res.forfeit) forfeitTeam = (res.losingTeam ?? res.team ?? -1);
+      } else {
+        for (let t = 0; t < 2; t++) {
+          const active = s.players.filter(p => p.team === t && !p.sentOff).length;
+          if (active < 7) { forfeitTeam = t; break; }
+        }
+      }
+      if (forfeitTeam !== 0 && forfeitTeam !== 1) return false;
+
+      const winTeam = 1 - forfeitTeam;
+      if (s.score[winTeam] - s.score[forfeitTeam] < 3) {
+        s.score[winTeam] = Math.max(3, s.score[winTeam]);
+        s.score[forfeitTeam] = Math.min(s.score[forfeitTeam], s.score[winTeam] - 3);
+      }
+      this.syncScorebug();
+      F.audio.whistle('fulltime');
+      this.triggerRefSignal('whistle', { duration: 1.5 });
+      this.showEventBanner(
+        'IFAB LAW 3 • MATCH ABANDONED',
+        'FORFEIT (<7 PLAYERS)',
+        `${s.teams[forfeitTeam].name.toUpperCase()} REDUCED BELOW 7 PLAYERS — ${s.teams[winTeam].name.toUpperCase()} AWARDED WIN`,
+        3.2
+      );
+      s.mode = 'fulltime';
+      this.openStatsModal(
+        'MATCH ABANDONED • IFAB LAW 3',
+        `${s.teams[winTeam].name.toUpperCase()} WIN BY FORFEIT (<7 PLAYERS)`,
+        true,
+        winTeam
+      );
+      return true;
     }
 
     // --- NATURAL OUT-OF-BOUNDS FOLLOW-THROUGH & SET PIECES ---
@@ -11830,6 +13709,13 @@ window.FIFA = window.FIFA || {};
       const lastTeam = b.lastTouchTeam;
       const awardTeam = 1 - lastTeam;
       F.audio.whistle('short');
+      this.triggerRefSignal('whistle', { duration: 0.65 });
+      s.advantage = null;
+      s.gkHoldTimer = 0;
+      if ($('advantageBadge')) $('advantageBadge').classList.remove('show');
+      if ($('gkHoldBadge')) $('gkHoldBadge').classList.remove('show');
+      this.processPendingCards();
+      if (s.mode === 'fulltime') return;
 
       // Release ball if carried out so it rolls naturally past the line during dead-ball follow-through!
       if (b.owner) {
@@ -11844,6 +13730,7 @@ window.FIFA = window.FIFA || {};
         nextTeam = awardTeam;
         spotX = F.clamp(wx, -C.PITCH_HALF_L + 2, C.PITCH_HALF_L - 2);
         spotZ = Math.sign(wz || 1) * C.PITCH_HALF_W;
+        this.triggerRefSignal('throwin', { sideZ: spotZ, attackDir: F.Actions.getAttackDir(s, awardTeam) });
       } else {
         const endSide = Math.sign(wx || 1);
         const defendingTeam = (endSide === -s.homeAttackDir) ? 0 : 1;
@@ -11907,6 +13794,12 @@ window.FIFA = window.FIFA || {};
       s.charge = { active: false, type: null, power: 0, finesse: false };
       s.pendingPass = null;
       s.offsideVisual = null;
+      s.advantage = null;
+      s.gkHoldTimer = 0;
+      if ($('advantageBadge')) $('advantageBadge').classList.remove('show');
+      if ($('gkHoldBadge')) $('gkHoldBadge').classList.remove('show');
+      this.processPendingCards();
+      if (s.mode === 'fulltime') return;
 
       // Pick taker (never pick a sent-off player!)
       let taker;
@@ -12046,23 +13939,73 @@ window.FIFA = window.FIFA || {};
       this.cardToastTimeout = setTimeout(() => el.classList.remove('show'), 4200);
     }
 
-    handleFoul(offender, victim, severity = 'yellow', reason = 'Reckless slide tackle') {
+    handleFoul(offender, victim, severity = 'yellow', reason = 'Reckless slide tackle', foulMeta = null) {
       const s = this.state;
-      F.audio.whistle('foul');
-      s.stats[offender.team].fouls++;
-      offender.foulsCommitted = (offender.foulsCommitted || 0) + 1;
+      const meta = foulMeta || {};
       const awardTeam = victim.team;
       const teamName = s.teams[offender.team].name.toUpperCase();
 
-      // Upgrade persistent fouling to yellow card!
-      if (severity === 'minor' && offender.foulsCommitted >= 2) {
-        severity = 'yellow';
-        reason = 'Persistent infringement';
+      // Check if foul occurred inside offender's penalty box -> PENALTY KICK!
+      const offenderOwnGoalX = -F.Actions.getAttackDir(s, offender.team) * C.PITCH_HALF_L;
+      const inBox = Math.abs(victim.x - offenderOwnGoalX) < C.PEN_BOX_L && Math.abs(victim.z) < C.PEN_BOX_HALF_W;
+
+      // Upgrade reason labels for DOGSO / SPA / Persistent Foul
+      if (meta.isDOGSO) {
+        severity = 'red';
+        reason = 'DOGSO — Denying Obvious Goal-Scoring Opportunity';
+      } else if (meta.isSPA) {
+        if (severity === 'minor') severity = 'yellow';
+        reason = 'SPA — Stopping a Promising Attack';
       }
 
+      // Track unified foulCount + foulsCommitted
+      if (!meta.alreadyCounted) {
+        s.stats[offender.team].fouls++;
+        offender.foulCount = (offender.foulCount || offender.foulsCommitted || 0) + 1;
+        offender.foulsCommitted = offender.foulCount;
+      }
+
+      // Upgrade persistent fouling to yellow card!
+      if (severity === 'minor' && (meta.persistent || offender.foulCount >= 3)) {
+        severity = 'yellow';
+        reason = 'PERSISTENT FOUL';
+      }
+
+      // Evaluate IFAB Advantage Law before stopping play (skip if penalty box, straight violent red, or pulled back!)
+      if (!meta.skipAdvantage && !inBox && severity !== 'red') {
+        const foulData = { offender, victim, severity, reason, meta: { ...meta, alreadyCounted: true }, x: victim.x, z: victim.z, awardTeam };
+        let playAdvantage = false;
+        if (F.Physics && typeof F.Physics.evaluateAdvantage === 'function') {
+          try { playAdvantage = !!F.Physics.evaluateAdvantage(s, foulData); } catch (e) {}
+        }
+        if (playAdvantage || s.advantage) {
+          if (!s.advantage) {
+            s.advantage = { team: awardTeam, timer: 2.6, maxTimer: 2.6, foulData, originX: victim.x, originZ: victim.z };
+          }
+          if (severity === 'yellow') {
+            if (!Array.isArray(s.pendingCards)) s.pendingCards = [];
+            const alreadyQueued = s.pendingCards.some(c => c.offender === offender);
+            if (!alreadyQueued) {
+              s.pendingCards.push({ offender, severity, reason: `${reason} • DELAYED BOOKING` });
+            }
+          }
+          if (F.audio && typeof F.audio.playAdvantageWhistle === 'function') F.audio.playAdvantageWhistle();
+          this.triggerRefSignal('advantage', { duration: 2.5 });
+          if (this.overlay) this.overlay.addPopup('ADVANTAGE!', victim.x, 2.5, victim.z, '#00e676');
+          return;
+        }
+      }
+
+      s.advantage = null;
+      if ($('advantageBadge')) $('advantageBadge').classList.remove('show');
+      F.audio.whistle('foul');
+      this.triggerRefSignal('whistle', { duration: 0.95 });
+
       let cardType = null;
+      let refCardColor = null;
       if (severity === 'red') {
         cardType = 'red';
+        refCardColor = 'red';
         offender.redCard = true;
         offender.sentOff = true;
         s.stats[offender.team].redCards++;
@@ -12073,6 +14016,7 @@ window.FIFA = window.FIFA || {};
         s.stats[offender.team].yellowCards++;
         if (offender.yellowCards >= 2) {
           cardType = 'second-yellow';
+          refCardColor = 'second_yellow';
           offender.redCard = true;
           offender.sentOff = true;
           s.stats[offender.team].redCards++;
@@ -12080,6 +14024,7 @@ window.FIFA = window.FIFA || {};
           F.audio.crowdOoh();
         } else {
           cardType = 'yellow';
+          refCardColor = 'yellow';
           F.audio.cardSting(false);
         }
       } else {
@@ -12087,28 +14032,54 @@ window.FIFA = window.FIFA || {};
       }
 
       if (cardType) {
+        this.triggerRefSignal('card', { duration: 2.8, cardColor: refCardColor });
         this.showCardToast(cardType, teamName, `#${offender.num} ${offender.name}`, reason);
+        if (F.audio && typeof F.audio.playDramaReaction === 'function') {
+          F.audio.playDramaReaction('card', cardType === 'yellow' ? 0.72 : 1.0);
+        }
+        this.recordMatchEvent(cardType === 'yellow' ? 'yellow' : 'red', {
+          team: offender.team,
+          playerName: offender.name,
+          playerNum: offender.num,
+          title: `${cardType === 'yellow' ? 'YELLOW' : 'RED'} CARD: ${offender.name}`,
+          subtitle: reason
+        });
         this.syncScorebug();
+      } else {
+        if (F.audio && typeof F.audio.playDramaReaction === 'function') F.audio.playDramaReaction('foul', 0.45);
+        this.recordMatchEvent('foul', {
+          team: offender.team,
+          playerName: offender.name,
+          playerNum: offender.num,
+          title: `FOUL BY ${offender.name}`,
+          subtitle: reason
+        });
       }
+
+      // Check <7 Players IFAB Forfeit immediately on sending-off!
+      if (offender.sentOff && this.checkForfeitRule()) return;
+
+      // Also clear any previously deferred bookings on this dead ball
+      this.processPendingCards();
+      if (s.mode === 'fulltime') return;
 
       // Release ball & let referee decision pause briefly (~1.35s) so user clearly sees the foul & card!
       s.ball.owner = null;
       s.charge = { active: false, type: null, power: 0, finesse: false };
       s.pendingPass = null;
 
-      // Check if foul occurred inside offender's penalty box -> PENALTY KICK!
-      const offenderOwnGoalX = -F.Actions.getAttackDir(s, offender.team) * C.PITCH_HALF_L;
-      const inBox = Math.abs(victim.x - offenderOwnGoalX) < C.PEN_BOX_L && Math.abs(victim.z) < C.PEN_BOX_HALF_W;
-
       const bannerTitle = inBox ? 'PENALTY KICK!' : (cardType === 'red' || cardType === 'second-yellow' ? 'RED CARD!' : (cardType === 'yellow' ? 'YELLOW CARD!' : 'FREE KICK'));
-      this.showEventBanner('REFEREE DECISION', bannerTitle, `${offender.name} — ${reason.toUpperCase()}`, 1.85);
+      this.showEventBanner('REFEREE DECISION', bannerTitle, `${offender.name} — ${reason.toUpperCase()}`, 1.85, cardType && cardType !== 'yellow' ? 'drama-crimson' : '');
 
+      const wantsFoulReplay = !!cardType && s.replayCooldown <= 0 && this.replay.frames.length >= 42;
       s.phase = 'foul_pause';
       s.phaseTimer = 1.40;
       s.pendingFoul = {
         offender,
         awardTeam,
         inBox,
+        cardType,
+        showFoulReplay: wantsFoulReplay,
         x: F.clamp(victim.x, -C.PITCH_HALF_L + 4, C.PITCH_HALF_L - 4),
         z: F.clamp(victim.z, -C.PITCH_HALF_W + 3, C.PITCH_HALF_W - 3)
       };
@@ -12209,6 +14180,12 @@ window.FIFA = window.FIFA || {};
       };
 
       s.activeUserPlayer = takerTeam === 0 ? taker : gk;
+      // Penalty Hush & Tension Audio Atmosphere!
+      const hushIntensity = isShootout && s.shootout
+        ? F.clamp(0.55 + (s.shootout.round - 1) * 0.12, 0.55, 1.0)
+        : 0.78;
+      if (F.audio && typeof F.audio.penaltyHush === 'function') F.audio.penaltyHush(hushIntensity);
+      if (F.audio && typeof F.audio.setTension === 'function') F.audio.setTension(hushIntensity);
       this.setPrompt(takerTeam === 0
         ? 'PENALTY: MOVE RETICLE [WASD/ARROWS] — HOLD & RELEASE [SPACE] TO SHOOT!'
         : 'DEFEND PENALTY: AIM KEEPER [A/D OR ←/→] & PRESS [SPACE] TO DIVE!');
@@ -12404,18 +14381,40 @@ window.FIFA = window.FIFA || {};
     onPenaltyOutcome(scored, reason = '') {
       const s = this.state;
       const pen = s.penalty;
+      const isSaved = !scored && reason.includes('SAVED');
+      if (F.audio && typeof F.audio.liftHush === 'function') {
+        F.audio.liftHush(scored ? 'goal' : (isSaved ? 'save' : 'miss'));
+      }
       if (scored) {
         F.audio.goalRoar();
         this.renderer.spawnGoalCelebration(pen.attackDir, s.kits[pen.takerTeam].primaryRgb);
-        this.showEventBanner(s.teams[pen.takerTeam].name.toUpperCase(), 'GOAL!', `${pen.taker.name} CONVERTS!`, 1.7);
+        const drama = this.evaluateDrama('goal', { scoringTeam: pen.takerTeam, scorer: pen.taker, isPenalty: true });
+        if (F.audio && typeof F.audio.playDramaReaction === 'function') {
+          F.audio.playDramaReaction(drama.tag, drama.intensity);
+        }
+        this.showEventBanner(s.teams[pen.takerTeam].name.toUpperCase(), drama.label || 'GOAL!', `${pen.taker.name} CONVERTS!`, 1.7, drama.bannerStyle || '');
         if (!pen.isShootout) {
           s.score[pen.takerTeam]++;
-          const min = Math.min(90, Math.floor(s.matchSeconds / 60) + 1);
-          s.scorers[pen.takerTeam].push(`${pen.taker.name} ${min}' (P)`);
+          const minLabel = this.getMinuteLabel();
+          s.scorers[pen.takerTeam].push(`${pen.taker.name} ${minLabel} (P)`);
+          this.recordMatchEvent('goal', {
+            team: pen.takerTeam,
+            playerName: pen.taker.name,
+            playerNum: pen.taker.num,
+            minuteLabel: minLabel,
+            title: `PENALTY GOAL: ${pen.taker.name}`,
+            subtitle: drama.label || 'CONVERTED PENALTY',
+            dramaTag: drama.tag
+          });
           this.syncScorebug();
         }
       } else {
-        this.showEventBanner('PENALTY MISSED', 'NO GOAL!', reason, 1.6);
+        const isClinch = !!(pen.isShootout && s.shootout && s.shootout.round >= 5);
+        const drama = this.evaluateDrama('penalty_save', { gk: pen.gk, isClinch });
+        if (F.audio && typeof F.audio.playDramaReaction === 'function') {
+          F.audio.playDramaReaction(isSaved ? drama.tag : 'nearMiss', drama.intensity);
+        }
+        this.showEventBanner(isSaved ? 'GREAT SAVE!' : 'PENALTY MISSED', isClinch && isSaved ? 'CLINCHING SAVE!' : 'NO GOAL!', reason, 1.6, isClinch && isSaved ? 'drama-gold' : '');
       }
 
       if (pen.isShootout && s.shootout) {
@@ -12444,10 +14443,14 @@ window.FIFA = window.FIFA || {};
       if (winner !== -1) {
         F.audio.whistle('fulltime');
         F.audio.goalRoar();
+        const drama = this.evaluateDrama('fulltime', { winner, fromShootout: true });
+        if (F.audio && typeof F.audio.playDramaReaction === 'function') {
+          F.audio.playDramaReaction(drama.tag, drama.intensity);
+        }
         s.mode = 'fulltime';
         s.penalty = null;
         $('penHud').classList.remove('show');
-        this.openStatsModal('PENALTY SHOOTOUT COMPLETE', `${s.teams[winner].name.toUpperCase()} WIN ${so.scores[0]} - ${so.scores[1]} ON PENALTIES!`, true, winner);
+        this.openStatsModal('PENALTY SHOOTOUT COMPLETE', `${s.teams[winner].name.toUpperCase()} WIN ${so.scores[0]} - ${so.scores[1]} ON PENALTIES!`, true, winner, drama);
         return;
       }
 
@@ -12464,16 +14467,17 @@ window.FIFA = window.FIFA || {};
       $('penHomeTotal').textContent = so.scores[0];
       $('penAwayTotal').textContent = so.scores[1];
       const slots = Math.max(5, so.results[0].length, so.results[1].length);
-      const renderDots = (arr) => {
+      const renderDots = (arr, teamIdx) => {
         let html = '';
         for (let i = 0; i < slots; i++) {
-          const cls = arr[i] ? `pen-dot ${arr[i]}` : 'pen-dot';
+          const isCurrent = !arr[i] && i === arr.length && so.turnTeam === teamIdx;
+          const cls = arr[i] ? `pen-dot ${arr[i]}` : (isCurrent ? 'pen-dot current' : 'pen-dot');
           html += `<span class="${cls}"></span>`;
         }
         return html;
       };
-      $('penHomeDots').innerHTML = renderDots(so.results[0]);
-      $('penAwayDots').innerHTML = renderDots(so.results[1]);
+      $('penHomeDots').innerHTML = renderDots(so.results[0], 0);
+      $('penAwayDots').innerHTML = renderDots(so.results[1], 1);
     }
 
     // --- GOAL SCORED & INSTANT REPLAY ---
@@ -12504,34 +14508,74 @@ window.FIFA = window.FIFA || {};
       const assistStr = (b.assistPlayer && b.assistPlayer.team === scoringTeam && b.assistPlayer !== scorer)
         ? ` • ASSIST: ${b.assistPlayer.name}` : '';
 
+      // Clear advantage & process any deferred yellow/red card on goal dead-ball!
+      s.advantage = null;
+      s.gkHoldTimer = 0;
+      if ($('advantageBadge')) $('advantageBadge').classList.remove('show');
+      if ($('gkHoldBadge')) $('gkHoldBadge').classList.remove('show');
+      this.processPendingCards();
+
+      // Semantic Drama Classification (drives crowd roar, banner style, celebration hold & chant!)
+      const drama = this.evaluateDrama('goal', {
+        scoringTeam,
+        concedingTeam,
+        scorer,
+        minute: min,
+        minuteLabel: minLabel,
+        score: [s.score[0], s.score[1]]
+      });
+
       this.syncScorebug();
       F.audio.goalRoar();
+      if (F.audio && typeof F.audio.playDramaReaction === 'function') {
+        F.audio.playDramaReaction(drama.tag, drama.intensity);
+      }
+      if (F.audio && typeof F.audio.triggerChant === 'function') {
+        setTimeout(() => { if (this.state.mode === 'match') F.audio.triggerChant(scoringTeam); }, 2400);
+      }
       this.renderer.spawnGoalCelebration(goalSide, s.kits[scoringTeam].primaryRgb);
-      this.renderer.crowdEnergy = 1.0;
+      this.renderer.crowdEnergy = Math.min(1.3, 1.0 * (drama.celebBoost || 1.0));
+
+      const bannerHeadline = (drama && drama.label && drama.tag !== 'normal') ? drama.label : 'GOAL!';
+      const dramaSub = (drama && drama.subtitle) ? ` • ${drama.subtitle}` : '';
+      const camHoldExtra = F.clamp(drama.camHold || 0, 0, 1.8);
 
       this.showEventBanner(
         s.teams[scoringTeam].name.toUpperCase(),
-        'GOAL!',
-        `${scorer.name} ${minLabel} • ${kmh} KM/H • ${distM}M${assistStr}`,
-        3.2
+        bannerHeadline,
+        `${scorer.name} ${minLabel} • ${kmh} KM/H • ${distM}M${assistStr}${dramaSub}`,
+        3.2 + camHoldExtra,
+        drama.bannerStyle || ''
       );
+
+      this.recordMatchEvent('goal', {
+        team: scoringTeam,
+        playerName: scorer.name,
+        playerNum: scorer.num,
+        minuteLabel: minLabel,
+        title: `${scorer.name} (${s.teams[scoringTeam].abbr})`,
+        subtitle: `${bannerHeadline} • ${kmh} KM/H • ${distM}M${assistStr}`,
+        dramaTag: drama.tag
+      });
 
       // Start diverse, expressive celebration for scoring team AND realistic dejected walk for conceding team!
       s.phase = 'goal_celebration';
-      s.phaseTimer = 2.85;
+      s.phaseTimer = 2.85 + camHoldExtra;
       s.celebrationFocus = scorer;
       s.replayReturnTeam = concedingTeam;
 
-      // Pick iconic celebration style (0: Knee Slide, 1: SIUUU Spin, 2: Bellingham Salute, 3: Crossed Arms, 4: Fist Pumps)
+      // Pick iconic celebration style + choreography variant for Module 3B!
+      const celebVariants = ['kneeslide', 'siuu', 'salute', 'samba', 'armswide'];
       let style = Math.floor(Math.random() * 5);
       if (scorer.name.includes('MBAPPÉ') && Math.random() < 0.55) style = Math.random() < 0.5 ? 3 : 0;
       else if (scorer.name.includes('BELLINGHAM') && Math.random() < 0.6) style = 2;
-      else if (scorer.name.includes('VINÍCIUS') && Math.random() < 0.5) style = 1;
+      else if (scorer.name.includes('VINÍCIUS') && Math.random() < 0.5) style = 3;
       scorer.celebStyle = style;
+      scorer.celebVariant = celebVariants[style % celebVariants.length];
       // Direct scorer smoothly toward nearest sideline corner fans so celebration faces the camera cleanly!
       scorer.angle = Math.atan2((scorer.z >= 0 ? 1 : -1) * 14 - scorer.z, (goalSide * 38) - scorer.x);
       scorer.animState = 'celebrate';
-      scorer.animTimer = 3.2;
+      scorer.animTimer = 3.2 + camHoldExtra;
 
       // Only the 2–3 closest attacking teammates sprint in to mob scorer; rest react naturally (clap / fist-pump)!
       const mates = s.players
@@ -12561,7 +14605,7 @@ window.FIFA = window.FIFA || {};
       });
     }
 
-    startInstantReplay(label = 'GOAL REPLAY', onFinish = null, frameWindow = 175) {
+    startInstantReplay(label = 'GOAL REPLAY', onFinish = null, frameWindow = 175, opts = null) {
       const s = this.state;
       s.replayReturnAction = onFinish || (() => this.beginKickoff(s.replayReturnTeam, 'CENTER KICK-OFF'));
       if (this.replay.frames.length < 36) {
@@ -12573,6 +14617,9 @@ window.FIFA = window.FIFA || {};
       s.mode = 'replay';
       s.replayIdx = Math.max(0, this.replay.frames.length - frameWindow);
       s.replayAngleOffset = Math.random() * Math.PI * 2;
+      s.foulReplayMeta = (opts && opts.isFoulReplay)
+        ? { elapsed: 0, limit: opts.durationLimit || 2.8, swappedAngle: false }
+        : null;
       const lblEl = $('replayLabel');
       if (lblEl) lblEl.textContent = label;
       $('replayBanner').classList.add('show');
@@ -12583,6 +14630,7 @@ window.FIFA = window.FIFA || {};
       if (this.state.mode !== 'replay') return;
       $('replayBanner').classList.remove('show');
       this.state.mode = 'match';
+      this.state.foulReplayMeta = null;
       this.state.players.forEach(p => { if (p.sentOff) p.hidden = true; });
       const act = this.state.replayReturnAction;
       this.state.replayReturnAction = null;
@@ -12595,13 +14643,35 @@ window.FIFA = window.FIFA || {};
       const s = this.state;
       const b = s.ball;
 
-      // Global shortcuts during match
+      // Global shortcuts during match (Trap 3: KeyB ONLY opens Team Management on dead balls, never hijacks active open play!)
       if (inp.pauseDown) { this.togglePause(); return; }
-      if (inp.subsDown) { this.openTeamManagement(); return; }
+      if (inp.subsDown && s.phase !== 'play') { this.openTeamManagement(); return; }
       if (inp.camDown) this.cycleCamera();
       if (inp.ment1) this.setMentality(0);
       if (inp.ment2) this.setMentality(1);
       if (inp.ment3) this.setMentality(2);
+
+      // Step 3D Match Officials AI (or safely decay official signal timers pre-merge)
+      if (s.officials) {
+        if (F.AI && typeof F.AI.updateOfficials === 'function') {
+          F.AI.updateOfficials(s, dt);
+        } else {
+          const rf = s.officials.ref;
+          if (rf) {
+            if (rf.whistleTimer > 0) rf.whistleTimer = Math.max(0, rf.whistleTimer - dt);
+            if (rf.advantageTimer > 0) rf.advantageTimer = Math.max(0, rf.advantageTimer - dt);
+            if (rf.cardTimer > 0) rf.cardTimer = Math.max(0, rf.cardTimer - dt);
+          }
+          if (Array.isArray(s.officials.linesmen)) {
+            s.officials.linesmen.forEach(lm => {
+              if (lm.flagTimer > 0) {
+                lm.flagTimer = Math.max(0, lm.flagTimer - dt);
+                if (lm.flagTimer <= 0) lm.flagState = 'down';
+              }
+            });
+          }
+        }
+      }
 
       // Decay highlight/event timers
       if (s.recentShotTimer > 0) s.recentShotTimer = Math.max(0, s.recentShotTimer - dt);
@@ -12649,6 +14719,7 @@ window.FIFA = window.FIFA || {};
           s.pendingOut.recordRemain -= dt;
           this.replay.record(s);
         }
+        this.fullRecorder.record(s, dt);
 
         if (s.phaseTimer <= 0) {
           if (s.phase === 'out_transition') {
@@ -12674,10 +14745,18 @@ window.FIFA = window.FIFA || {};
                   s.activeUserPlayer = s.players.find(pl => pl.team === 0 && !pl.sentOff && pl.role !== 'GK') || null;
                 }
               }
-              if (pf.inBox) {
-                this.setupPenaltyKick(pf.awardTeam, false);
+              const resumeAfterFoul = () => {
+                if (pf.inBox) this.setupPenaltyKick(pf.awardTeam, false);
+                else this.setupSetPiece('freekick', pf.awardTeam, pf.x, pf.z);
+              };
+              if (pf.showFoulReplay) {
+                s.replayCooldown = 9.0;
+                const repTitle = (pf.cardType === 'red' || pf.cardType === 'second-yellow')
+                  ? 'VAR FOUL REPLAY • RED CARD'
+                  : 'FOUL REPLAY • YELLOW CARD';
+                this.startInstantReplay(repTitle, resumeAfterFoul, 115, { isFoulReplay: true, durationLimit: 2.8 });
               } else {
-                this.setupSetPiece('freekick', pf.awardTeam, pf.x, pf.z);
+                resumeAfterFoul();
               }
             } else {
               s.phase = 'play';
@@ -12760,6 +14839,7 @@ window.FIFA = window.FIFA || {};
           }
         });
         F.Physics.stepBall(s, dt, {});
+        this.fullRecorder.record(s, dt);
         if (s.phaseTimer <= 0) {
           this.startInstantReplay();
         }
@@ -12778,14 +14858,23 @@ window.FIFA = window.FIFA || {};
         const limitSec = (s.half === 1 ? 2700 : 5400) + s.stoppageMinutes * 60;
         const shotInFlight = b.isShot && Math.abs(b.x) > C.PITCH_HALF_L - 18;
         if (s.matchSeconds >= limitSec && !shotInFlight) {
+          this.processPendingCards();
+          if (s.mode === 'fulltime') return;
           if (s.half === 1) {
             F.audio.whistle('halftime');
+            this.triggerRefSignal('whistle', { duration: 1.2 });
             s.mode = 'halftime';
             this.openStatsModal('HALF-TIME REPORT', 'FIRST HALF COMPLETE', false);
           } else {
             F.audio.whistle('fulltime');
+            this.triggerRefSignal('whistle', { duration: 1.4 });
+            const winner = s.score[0] > s.score[1] ? 0 : (s.score[1] > s.score[0] ? 1 : -1);
+            const drama = this.evaluateDrama('fulltime', { winner });
+            if (F.audio && typeof F.audio.playDramaReaction === 'function') {
+              F.audio.playDramaReaction(drama.tag, drama.intensity);
+            }
             s.mode = 'fulltime';
-            this.openStatsModal('FULL-TIME BROADCAST', 'MATCH FINISHED', true);
+            this.openStatsModal('FULL-TIME BROADCAST', 'MATCH FINISHED', true, -1, drama);
           }
           return;
         }
@@ -12802,7 +14891,24 @@ window.FIFA = window.FIFA || {};
       s.isSetPieceUser = (s.phase !== 'play' && s.setPiece && s.setPiece.team === 0);
       if (s.phase !== 'play') {
         this.stepSetPiece(inp, dt);
+        this.fullRecorder.record(s, dt);
         return;
+      }
+
+      // IFAB Advantage Law live timer update!
+      if (s.advantage) {
+        if (F.Physics && typeof F.Physics.updateAdvantage === 'function') {
+          F.Physics.updateAdvantage(s, dt, {
+            onPullBackFoul: (fd) => {
+              if (fd && fd.offender && fd.victim) {
+                this.handleFoul(fd.offender, fd.victim, fd.severity || 'minor', fd.reason || 'Foul (Advantage failed)', { ...(fd.meta || {}), skipAdvantage: true, alreadyCounted: true });
+              }
+            }
+          });
+        } else {
+          s.advantage.timer -= dt;
+          if (s.advantage.timer <= 0) s.advantage = null;
+        }
       }
 
       this.setPrompt('');
@@ -12869,17 +14975,24 @@ window.FIFA = window.FIFA || {};
           const isUserSprinting = (p === s.activeUserPlayer && inp.sprint && sp > 2.0);
           if (isUserSprinting) {
             p.stamina = Math.max(0, p.stamina - dt * 5.8);
-            p.maxStamina = Math.max(36, p.maxStamina - dt * 0.58);
+            p.maxStamina = Math.max(19, p.maxStamina - dt * 0.58);
           } else if (sp > 6.8) {
             // High-intensity running drains stamina & erodes recoverable max ceiling for BOTH User & AI!
             p.stamina = Math.max(0, p.stamina - dt * 3.4);
-            p.maxStamina = Math.max(38, p.maxStamina - dt * 0.42);
+            p.maxStamina = Math.max(19, p.maxStamina - dt * 0.42);
           } else if (sp > 4.4) {
             p.stamina = Math.max(0, p.stamina - dt * 0.85);
-            p.maxStamina = Math.max(42, p.maxStamina - dt * 0.14);
+            p.maxStamina = Math.max(22, p.maxStamina - dt * 0.14);
           } else {
             // Catching breath recovers stamina smoothly up to cumulative match ceiling maxStamina
             p.stamina = Math.min(p.maxStamina, p.stamina + dt * (sp < 1.5 ? 4.8 : 2.2));
+          }
+          // Sync dual-layer long-term energy (0.19..1.0) bidirectionally with maxStamina!
+          if (typeof p.energy === 'number' && p.energy * 100 < p.maxStamina - 0.5) {
+            p.maxStamina = F.clamp(p.energy * 100, 19, 100);
+            p.stamina = Math.min(p.stamina, p.maxStamina);
+          } else {
+            p.energy = F.clamp(p.maxStamina / 100, 0.19, 1.0);
           }
         }
       }
@@ -12909,7 +15022,8 @@ window.FIFA = window.FIFA || {};
         onOutOfBounds: (kind, wx, wz) => this.triggerOutOfBounds(kind, wx, wz)
       });
 
-      // Player-Ball Claim, Tackling, Interceptions, FIFA Law 11 Offside & Goalkeeper Saves
+      // Player-Ball Claim, Tackling, Interceptions, FIFA Law 11 Offside, GK 8s Hold & Goalkeeper Saves
+      const prevGkHold = s.gkHoldTimer || 0;
       F.Physics.resolvePlayerBall(s, dt, {
         onClaim: (claimer) => {
           // Check pass completion & full multi-player FIFA Law 11 Offside!
@@ -12919,13 +15033,27 @@ window.FIFA = window.FIFA || {};
             if (pp.offsidePlayers && pp.offsidePlayers.has(claimer)) {
               F.audio.whistle('foul');
               F.audio.crowdOoh();
+              if (F.audio && typeof F.audio.playDramaReaction === 'function') F.audio.playDramaReaction('offside', 0.72);
+              this.triggerRefSignal('offside', { sideZ: claimer.z, duration: 2.6 });
               s.stats[claimer.team].offsides++;
               s.ball.owner = null;
-              s.offsideVisual = { defX: pp.offsideLineX, attX: claimer.x, attZ: claimer.z, timer: 1.75 };
-              this.showEventBanner('ASSISTANT REFEREE', 'OFFSIDE!', `${claimer.name} CAUGHT BEHIND LAST DEFENDER`, 1.75);
+              const svgData = this.buildOffsideSvgData(claimer, pp);
+              s.offsideSvgData = svgData;
+              s.offsideVisual = { defX: svgData.defenderX, attX: svgData.attackerX, attZ: svgData.attackerZ, timer: 2.6 };
+              this.showOffsideCard(svgData, 3.4);
+              this.showEventBanner('ASSISTANT REFEREE', 'OFFSIDE!', `${claimer.name} • OFFSIDE BY ${svgData.marginMeters.toFixed(2)}m`, 2.0);
               if (this.overlay) this.overlay.addPopup('OFFSIDE!', claimer.x, 2.5, claimer.z, '#ff3b5c');
+              this.recordMatchEvent('offside', {
+                team: claimer.team,
+                playerName: claimer.name,
+                playerNum: claimer.num,
+                title: `OFFSIDE: ${claimer.name}`,
+                subtitle: `Offside by ${svgData.marginMeters.toFixed(2)} m vs #${svgData.defenderNum} ${svgData.defenderName}`,
+                offsideSvgData: svgData
+              });
+              this.processPendingCards();
               s.phase = 'offside_pause';
-              s.phaseTimer = 1.50;
+              s.phaseTimer = 2.05;
               s.pendingOut = {
                 type: 'freekick',
                 team: 1 - claimer.team,
@@ -12942,21 +15070,62 @@ window.FIFA = window.FIFA || {};
             s.activeUserPlayer = claimer;
           }
         },
-        onFoul: (offender, victim, severity, reason) => this.handleFoul(offender, victim, severity, reason),
+        onFoul: (offender, victim, severity, reason, meta) => this.handleFoul(offender, victim, severity, reason, meta),
+        onGkHoldViolation: (gk) => this.handleGkHoldViolation(gk),
         onSave: (gk) => {
           gk.rating = Math.min(9.9, gk.rating + 0.35);
           s.recentBigSaveTimer = 3.2;
+          const nowT = performance.now() * 0.001;
+          if (nowT - (s.lastSaveEventTime || -99) > 3.5) {
+            s.lastSaveEventTime = nowT;
+            const drama = this.evaluateDrama('save', { gk });
+            if (F.audio && typeof F.audio.playDramaReaction === 'function') {
+              F.audio.playDramaReaction(drama.tag || 'save', drama.intensity || 0.72);
+            }
+            this.recordMatchEvent('save', {
+              team: gk.team,
+              playerName: gk.name,
+              playerNum: gk.num,
+              title: `SAVE: ${gk.name} (${s.teams[gk.team].abbr})`,
+              subtitle: drama.label || 'BIG GOALKEEPER SAVE',
+              dramaTag: drama.tag
+            });
+          }
         }
       });
 
-      // Dynamic Crowd Excitement tied to Final-Third Danger!
+      // IFAB 8-Second GK Hold fallback tracker (only advances if Module 5 didn't already tick state.gkHoldTimer!)
+      if (s.phase === 'play' && b.owner && b.owner.role === 'GK') {
+        if ((s.gkHoldTimer || 0) === prevGkHold) {
+          s.gkHoldTimer = prevGkHold + dt;
+          if (s.gkHoldTimer >= 8.0) this.handleGkHoldViolation(b.owner);
+        }
+      } else {
+        s.gkHoldTimer = 0;
+      }
+
+      // Dynamic Crowd Excitement, Match Tension & Periodic Team Chants!
       const danger = Math.abs(b.x) / C.PITCH_HALF_L;
       const exc = F.clamp(0.18 + Math.pow(danger, 2.2) * 0.62, 0.18, 0.85);
       F.audio.setCrowdExcitement(exc);
       this.renderer.crowdEnergy = F.lerp(this.renderer.crowdEnergy, exc, dt * 2.5);
+      if (F.audio && typeof F.audio.setTension === 'function') {
+        const closeGame = Math.abs(s.score[0] - s.score[1]) <= 1;
+        const lateBoost = matchMin > 72 && closeGame ? F.clamp((matchMin - 72) / 18, 0, 1) * 0.55 : 0;
+        F.audio.setTension(F.clamp(danger * 0.45 + lateBoost, 0.1, 0.95));
+      }
+      s.chantCooldown = (s.chantCooldown ?? 20) - dt;
+      if (s.chantCooldown <= 0) {
+        s.chantCooldown = 26 + Math.random() * 18;
+        if (F.audio && typeof F.audio.triggerChant === 'function') {
+          const chantTeam = s.score[0] >= s.score[1] ? 0 : (Math.random() < 0.65 ? 0 : 1);
+          F.audio.triggerChant(chantTeam);
+        }
+      }
 
-      // Record frame for Instant Replay!
+      // Record frame for Instant Replay (60Hz ring) AND Full-Match Int16 Binary Recorder (20Hz)!
       this.replay.record(s);
+      this.fullRecorder.record(s, dt);
     }
 
     stepSetPiece(inp, dt) {
@@ -13296,13 +15465,27 @@ window.FIFA = window.FIFA || {};
             s.pendingPass = null;
             F.audio.whistle('foul');
             F.audio.crowdOoh();
+            if (F.audio && typeof F.audio.playDramaReaction === 'function') F.audio.playDramaReaction('offside', 0.72);
+            this.triggerRefSignal('offside', { sideZ: p.z, duration: 2.6 });
             s.stats[p.team].offsides++;
             s.ball.owner = null;
-            s.offsideVisual = { defX: pp.offsideLineX, attX: p.x, attZ: p.z, timer: 1.75 };
-            this.showEventBanner('ASSISTANT REFEREE', 'OFFSIDE!', `${p.name} CAUGHT BEHIND LAST DEFENDER`, 1.75);
+            const svgData = this.buildOffsideSvgData(p, pp);
+            s.offsideSvgData = svgData;
+            s.offsideVisual = { defX: svgData.defenderX, attX: svgData.attackerX, attZ: svgData.attackerZ, timer: 2.6 };
+            this.showOffsideCard(svgData, 3.4);
+            this.showEventBanner('ASSISTANT REFEREE', 'OFFSIDE!', `${p.name} • OFFSIDE BY ${svgData.marginMeters.toFixed(2)}m`, 2.0);
             if (this.overlay) this.overlay.addPopup('OFFSIDE!', p.x, 2.5, p.z, '#ff3b5c');
+            this.recordMatchEvent('offside', {
+              team: p.team,
+              playerName: p.name,
+              playerNum: p.num,
+              title: `OFFSIDE: ${p.name}`,
+              subtitle: `Offside by ${svgData.marginMeters.toFixed(2)} m vs #${svgData.defenderNum} ${svgData.defenderName}`,
+              offsideSvgData: svgData
+            });
+            this.processPendingCards();
             s.phase = 'offside_pause';
-            s.phaseTimer = 1.50;
+            s.phaseTimer = 2.05;
             s.pendingOut = {
               type: 'freekick',
               team: 1 - p.team,
@@ -13382,15 +15565,43 @@ window.FIFA = window.FIFA || {};
             : '<span><span class="kbd">WASD</span> Move</span><span><span class="kbd">Shift</span> Sprint</span><span><span class="kbd">J</span> Switch</span><span><span class="kbd">L</span> Slide</span><span><span class="kbd">Space</span> Tackle</span><span><span class="kbd">1-3</span> Tactics</span>');
       }
 
-      // Active User Player Plate
+      // Advantage HUD Badge + GK 8s Hold Warning Pill
+      const advBadge = $('advantageBadge');
+      if (advBadge) {
+        if (s.advantage && s.advantage.timer > 0 && s.mode === 'match') {
+          advBadge.classList.add('show');
+          const advTeam = s.teams[s.advantage.team];
+          if ($('advantageTeamLbl')) $('advantageTeamLbl').textContent = advTeam ? advTeam.abbr : '';
+          const pct = F.clamp((s.advantage.timer / (s.advantage.maxTimer || 2.6)) * 100, 0, 100);
+          if ($('advantageFill')) $('advantageFill').style.width = `${pct.toFixed(1)}%`;
+        } else {
+          advBadge.classList.remove('show');
+        }
+      }
+      const gkBadge = $('gkHoldBadge');
+      if (gkBadge) {
+        if (s.mode === 'match' && s.phase === 'play' && s.ball && s.ball.owner && s.ball.owner.role === 'GK' && (s.gkHoldTimer || 0) >= 4.2) {
+          const remain = Math.max(0, 8.0 - (s.gkHoldTimer || 0));
+          gkBadge.classList.add('show');
+          gkBadge.classList.toggle('urgent', remain <= 2.2);
+          if ($('gkHoldSec')) $('gkHoldSec').textContent = `${remain.toFixed(1)}s`;
+        } else {
+          gkBadge.classList.remove('show');
+        }
+      }
+
+      // Active User Player Plate (Dual-Layer Fatigue + Star Style Badge)
       const up = s.activeUserPlayer;
       if (up) {
         $('homePlayerName').textContent = up.name;
         $('homePlayerNum').textContent = `#${up.num} ${up.role}`;
-        $('homeStaminaBar').style.width = `${Math.round(up.stamina)}%`;
-        $('homeStaminaBar').style.background = up.stamina < 25
+        applyStyleBadgeEl($('homeStyleBadge'), resolvePlayerStyle(up));
+        const uf = normFatiguePct(up);
+        $('homeStaminaBar').style.width = `${Math.round(uf.stamina)}%`;
+        $('homeStaminaBar').style.background = uf.stamina < 25
           ? 'linear-gradient(90deg, #ff3b5c, #ff9100)'
-          : 'linear-gradient(90deg, #00e676, #aeea00)';
+          : 'linear-gradient(90deg, #00d4ff, #00e676)';
+        if ($('homeEnergyShade')) $('homeEnergyShade').style.width = `${Math.max(0, Math.round(100 - uf.energy))}%`;
         if (s.mode === 'match' && s.phase !== 'penalty_kick') {
           $('homePowerBar').style.width = s.charge.active ? `${Math.round(s.charge.power * 100)}%` : '0%';
         }
@@ -13412,18 +15623,26 @@ window.FIFA = window.FIFA || {};
       if (cpuP) {
         $('awayPlayerName').textContent = cpuP.name;
         $('awayPlayerNum').textContent = `#${cpuP.num} ${cpuP.role}`;
-        $('awayStaminaBar').style.width = `${Math.round(cpuP.stamina)}%`;
+        applyStyleBadgeEl($('awayStyleBadge'), resolvePlayerStyle(cpuP));
+        const cf = normFatiguePct(cpuP);
+        $('awayStaminaBar').style.width = `${Math.round(cf.stamina)}%`;
+        if ($('awayEnergyShade')) $('awayEnergyShade').style.width = `${Math.max(0, Math.round(100 - cf.energy))}%`;
         $('awayActionTag').textContent = isPenMode
           ? (s.penalty && s.penalty.takerTeam === 0 ? 'GOALKEEPER READY' : 'CPU TAKING PENALTY')
           : (b.owner === cpuP ? 'CPU IN POSSESSION' : 'CPU PRESSING');
       }
     }
 
-    showEventBanner(kicker, title, sub, duration = 2.0) {
+    showEventBanner(kicker, title, sub, duration = 2.0, bannerStyle = '') {
       $('eventKicker').textContent = kicker;
       $('eventTitle').textContent = title;
       $('eventSub').textContent = sub;
       const el = $('eventBanner');
+      el.classList.remove('drama-gold', 'drama-crimson', 'drama-electric', 'drama-title');
+      if (bannerStyle) {
+        const cls = bannerStyle.startsWith('drama-') ? bannerStyle : `drama-${bannerStyle}`;
+        if (['drama-gold', 'drama-crimson', 'drama-electric', 'drama-title'].includes(cls)) el.classList.add(cls);
+      }
       el.classList.add('show');
       clearTimeout(this.bannerTimeout);
       this.bannerTimeout = setTimeout(() => el.classList.remove('show'), duration * 1000);
@@ -13512,18 +15731,25 @@ window.FIFA = window.FIFA || {};
 
       const starters = s.players.filter(p => p.team === 0).sort((a, b) => a.slot - b.slot);
       startersEl.innerHTML = starters.map(p => {
-        const pct = Math.round(p.stamina);
+        const fat = normFatiguePct(p);
+        const pct = Math.round(fat.stamina);
+        const eng = Math.round(fat.energy);
         const col = pct < 28 ? '#ff3b5c' : (pct < 55 ? '#ffd147' : '#00e676');
         const sel = s.selectedStarterId === p.id ? ' selected' : '';
         const isBlocked = (p.role === 'GK' || p.sentOff) ? ' used' : '';
         const cardBadge = p.sentOff ? ' 🟥 SENT OFF' : (p.yellowCards ? ' 🟨' : '');
+        const sty = resolvePlayerStyle(p);
+        const styBadge = sty ? ` <span class="style-badge show style-${sty}">${sty}</span>` : '';
         return `<div class="sub-row${sel}${isBlocked}" data-starter-id="${p.id}">
           <span class="sub-role">${p.role}</span>
-          <span class="sub-name">#${p.num} ${p.name}${cardBadge}</span>
+          <span class="sub-name">#${p.num} ${p.name}${styBadge}${cardBadge}</span>
           <span class="sub-ovr">${p.ovr}</span>
-          <div class="sub-stam-wrap">
-            <div class="sub-stam-track"><div class="sub-stam-fill" style="width:${p.sentOff ? 0 : pct}%;background:${col};"></div></div>
-            <div class="sub-stam-pct" style="color:${p.sentOff ? '#ff3b5c' : (pct < 35 ? col : 'var(--text-dim)')};">${p.sentOff ? 'OUT' : pct + '%'}</div>
+          <div class="sub-stam-wrap" title="Sprint ${pct}% | Max Energy Cap ${eng}%">
+            <div class="sub-stam-track dual-fatigue">
+              <div class="sub-stam-fill" style="width:${p.sentOff ? 0 : pct}%;background:${col};"></div>
+              <div class="sub-energy-shade" style="width:${p.sentOff ? 100 : Math.max(0, 100 - eng)}%;"></div>
+            </div>
+            <div class="sub-stam-pct" style="color:${p.sentOff ? '#ff3b5c' : (eng < 62 ? '#ffd147' : 'var(--text-dim)')};">${p.sentOff ? 'OUT' : `${pct}/${eng}%`}</div>
           </div>
         </div>`;
       }).join('');
@@ -13531,9 +15757,11 @@ window.FIFA = window.FIFA || {};
       const bench = s.benches[0] || [];
       benchEl.innerHTML = bench.map((b, idx) => {
         const usedCls = b.used || left <= 0 ? ' used' : '';
+        const sty = resolvePlayerStyle(b);
+        const styBadge = sty ? ` <span class="style-badge show style-${sty}">${sty}</span>` : '';
         return `<div class="sub-row${usedCls}" data-bench-idx="${idx}">
           <span class="sub-role">${b.prefRole}</span>
-          <span class="sub-name">#${b.num} ${b.name}</span>
+          <span class="sub-name">#${b.num} ${b.name}${styBadge}</span>
           <span class="sub-ovr">${b.ovr}</span>
           <div class="sub-stam-wrap">
             <div class="sub-stam-track"><div class="sub-stam-fill" style="width:${b.used ? 0 : 100}%;background:#00e676;"></div></div>
@@ -13593,7 +15821,12 @@ window.FIFA = window.FIFA || {};
       p.hairRgb = F.hexToRgb(sub.hair);
       p.stamina = 100;
       p.maxStamina = 100;
+      p.energy = 1.0;
+      p.wrongFoot = 0;
+      p.style = resolvePlayerStyle(sub);
       p.yellowCards = 0;
+      p.foulCount = 0;
+      p.foulsCommitted = 0;
       p.rating = 6.6;
 
       sub.used = true;
@@ -13604,6 +15837,13 @@ window.FIFA = window.FIFA || {};
       const teamPlayers = s.players.filter(pl => pl.team === teamIdx);
       this.renderer.rebuildTeamAtlasFromPlayers(teamIdx, teamPlayers, rawKit);
 
+      this.recordMatchEvent('sub', {
+        team: teamIdx,
+        playerName: sub.name,
+        playerNum: sub.num,
+        title: `SUB (${s.teams[teamIdx].abbr}): ${onLabel}`,
+        subtitle: `Replaced ${offLabel}`
+      });
       this.showSubToast(s.teams[teamIdx].name.toUpperCase(), onLabel, offLabel);
       return true;
     }
@@ -13644,6 +15884,8 @@ window.FIFA = window.FIFA || {};
         s.mode = 'paused';
         $('pauseScoreTitle').textContent = `${s.teams[0].abbr} ${s.score[0]} — ${s.score[1]} ${s.teams[1].abbr}`;
         if ($('pauseFormationSel') && s.teams[0]) $('pauseFormationSel').value = s.teams[0].formation || '4-3-3';
+        this.syncTacticsUI();
+        if ($('pauseTheaterBtn')) $('pauseTheaterBtn').disabled = !this.fullRecorder || this.fullRecorder.frameCount < 10;
         $('subPanel').style.display = this.prevMode === 'match' ? 'block' : 'none';
         if (this.prevMode === 'match') {
           s.selectedStarterId = null;
@@ -13657,20 +15899,34 @@ window.FIFA = window.FIFA || {};
     }
 
     returnToMenu() {
+      if (this.exporter && this.exporter.recording) this.exporter.stop();
+      this.theater.active = false;
       this.state.mode = 'menu';
       $('penHud').classList.remove('show');
       $('replayBanner').classList.remove('show');
+      if ($('offsideCard')) $('offsideCard').classList.remove('show');
+      if ($('advantageBadge')) $('advantageBadge').classList.remove('show');
+      if ($('gkHoldBadge')) $('gkHoldBadge').classList.remove('show');
       this.setPrompt('');
       this.showScreen('menuScreen');
       this.setupMenuShowcasePlayers();
     }
 
     // --- HALF-TIME / FULL-TIME STATS SCREEN ---
-    openStatsModal(kicker, title, isFullTime, penWinner = -1) {
+    openStatsModal(kicker, title, isFullTime, penWinner = -1, drama = null) {
       const s = this.state;
       const h = s.teams[0], a = s.teams[1];
       $('statsKicker').textContent = kicker;
       $('statsTitle').textContent = title;
+      const dramaEl = $('statsDramaPill');
+      if (dramaEl) {
+        if (drama && drama.tag && drama.tag !== 'normal' && drama.label) {
+          dramaEl.textContent = `★ ${drama.label}${drama.subtitle ? ' • ' + drama.subtitle : ''}`;
+          dramaEl.classList.add('show');
+        } else {
+          dramaEl.classList.remove('show');
+        }
+      }
       $('statsHomeBadge').textContent = h.abbr;
       $('statsHomeBadge').style.background = `linear-gradient(135deg, ${h.kit.primary}, ${h.kit.secondary})`;
       $('statsAwayBadge').textContent = a.abbr;
@@ -13714,6 +15970,54 @@ window.FIFA = window.FIFA || {};
           </div>`;
       }).join('');
 
+      // Match Events Timeline (with expandable 2D Tactical SVG Offside Diagrams + Jump-to-Replay buttons!)
+      const tlWrap = $('statsTimelineWrap');
+      const tlList = $('statsTimelineList');
+      const tlCnt = $('statsTimelineCount');
+      const evs = Array.isArray(s.matchEvents) ? s.matchEvents : [];
+      if (tlWrap && tlList) {
+        if (evs.length > 0) {
+          tlWrap.style.display = 'block';
+          if (tlCnt) tlCnt.textContent = `${evs.length} EVENT${evs.length > 1 ? 'S' : ''}`;
+          const canJump = this.fullRecorder && this.fullRecorder.frameCount > 10;
+          tlList.innerHTML = evs.map((ev, idx) => {
+            const hasSvg = ev.type === 'offside' && ev.offsideSvgData;
+            const svgBtn = hasSvg ? `<button class="tl-mini-btn tl-svg-toggle" data-ev-idx="${idx}">📐 VAR SVG</button>` : '';
+            const jumpBtn = canJump ? `<button class="tl-mini-btn tl-jump-btn" data-frame="${ev.frameIdx}">▶</button>` : '';
+            const svgBox = hasSvg ? `<div class="tl-offside-svg" id="tlOffsideSvg_${idx}">${renderOffsideSvg(ev.offsideSvgData)}</div>` : '';
+            const dramaChip = (ev.dramaTag && ev.dramaTag !== 'normal') ? ` <span style="color:var(--accent-gold);font-size:9.5px;font-weight:900;">[${escapeHtml(ev.dramaTag.toUpperCase())}]</span>` : '';
+            return `<div class="tl-item">
+              <div class="tl-row">
+                <div class="tl-left">
+                  <span class="tl-min">${escapeHtml(ev.minuteLabel || (ev.minute + "'"))}</span>
+                  <span class="tl-badge ${escapeHtml(ev.type)}">${escapeHtml(ev.type)}</span>
+                  <span style="font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(ev.title)}${dramaChip}</span>
+                </div>
+                <div class="tl-actions">${svgBtn}${jumpBtn}</div>
+              </div>
+              ${svgBox}
+            </div>`;
+          }).join('');
+          tlList.querySelectorAll('.tl-svg-toggle').forEach(btn => {
+            btn.onclick = () => {
+              F.audio.uiClick();
+              const box = $(`tlOffsideSvg_${btn.dataset.evIdx}`);
+              if (box) box.classList.toggle('open');
+            };
+          });
+          tlList.querySelectorAll('.tl-jump-btn').forEach(btn => {
+            btn.onclick = () => {
+              F.audio.uiClick();
+              const fIdx = Math.max(0, parseInt(btn.dataset.frame, 10) - 65);
+              this.openReplayTheater('statsScreen', s.mode, fIdx);
+            };
+          });
+        } else {
+          tlWrap.style.display = 'none';
+          tlList.innerHTML = '';
+        }
+      }
+
       const motm = [...s.players].sort((x, y) => y.rating - x.rating)[0];
       let footerMsg = motm ? `★ MAN OF THE MATCH: ${motm.name} (${s.teams[motm.team].abbr}) — ${motm.rating.toFixed(1)} RATING` : '';
 
@@ -13754,6 +16058,13 @@ window.FIFA = window.FIFA || {};
 
       const actions = $('statsActions');
       actions.innerHTML = '';
+      if (this.fullRecorder && this.fullRecorder.frameCount >= 10) {
+        const rtBtn = document.createElement('button');
+        rtBtn.className = 'btn-secondary';
+        rtBtn.innerHTML = '<span>🎬 REPLAY THEATER &amp; WEBM</span>';
+        rtBtn.onclick = () => { F.audio.uiClick(); this.openReplayTheater('statsScreen', s.mode); };
+        actions.appendChild(rtBtn);
+      }
       if (!isFullTime) {
         const subBtn = document.createElement('button');
         subBtn.className = 'btn-secondary';
@@ -13866,6 +16177,15 @@ window.FIFA = window.FIFA || {};
       this.renderClubHub();
       this.renderTransferMarket();
       this.syncKitInputs();
+      // Default 3D Showcase to Club's highest-OVR starter!
+      const club = F.career.myClub;
+      const topStar = [...club.roster.filter(Boolean)].sort((a, b) => b.ovr - a.ovr)[0] || club.bench.find(Boolean);
+      if (topStar) {
+        const form = F.FORMATIONS[club.formation] || F.FORMATIONS['4-3-3'];
+        const sIdx = club.roster.indexOf(topStar);
+        const role = sIdx >= 0 && form[sIdx] ? form[sIdx].role : (topStar.prefRole || 'ST');
+        this.selectPreviewPlayer({ ...topStar, role }, null, `${role} • ${club.name.toUpperCase()}`, true);
+      }
     }
 
     renderClubHub() {
@@ -13967,6 +16287,11 @@ window.FIFA = window.FIFA || {};
       const handlePick = (el) => {
         F.audio.uiClick();
         const pick = { area: el.dataset.area, idx: parseInt(el.dataset.idx, 10) };
+        const pickedPl = pick.area === 'starter' ? club.roster[pick.idx] : club.bench[pick.idx];
+        if (pickedPl) {
+          const role = pick.area === 'starter' ? (form[pick.idx]?.role || 'XI') : (pickedPl.prefRole || 'SUB');
+          this.selectPreviewPlayer({ ...pickedPl, role }, null, `${role} • ${club.name.toUpperCase()}`, true);
+        }
         if (!this.clubSel) {
           this.clubSel = pick;
         } else if (this.clubSel.area === pick.area && this.clubSel.idx === pick.idx) {
@@ -14044,11 +16369,13 @@ window.FIFA = window.FIFA || {};
         const canAfford = F.career.budget >= m.price;
         const btnCls = isOwned ? 'buy-btn owned' : 'buy-btn';
         const btnTxt = isOwned ? '✓ OWNED' : `BUY €${m.price}M`;
-        return `<div class="mkt-row">
+        const sty = resolvePlayerStyle(m);
+        const styBadge = sty ? ` <span class="style-badge show style-${sty}">${sty}</span>` : '';
+        return `<div class="mkt-row" data-mkt-preview="${m.id}" style="cursor:pointer;">
           <div class="mkt-ovr">${m.ovr}</div>
           <div>
             <div style="font-size:12.5px;font-weight:900;color:#fff;">
-              <span style="color:var(--accent-cyan);font-size:10.5px;margin-right:4px;">${m.prefRole}</span>${m.name}
+              <span style="color:var(--accent-cyan);font-size:10.5px;margin-right:4px;">${m.prefRole}</span>${m.name}${styBadge}
             </div>
             <div style="font-size:10px;color:var(--text-dim);">${m.fromClub} &bull; #${m.num}</div>
           </div>
@@ -14059,8 +16386,21 @@ window.FIFA = window.FIFA || {};
         </div>`;
       }).join('') || '<div style="padding:20px;text-align:center;color:var(--text-dim);font-size:12px;">No matching players found</div>';
 
+      listEl.querySelectorAll('.mkt-row').forEach(row => {
+        row.onclick = (e) => {
+          if (e.target && e.target.closest && e.target.closest('.buy-btn')) return;
+          const m = F.TRANSFER_MARKET.find(x => x.id === row.dataset.mktPreview);
+          if (m) {
+            F.audio.uiClick();
+            const srcTeam = F.TEAMS.find(t => t.name.toUpperCase() === m.fromClub.toUpperCase());
+            this.selectPreviewPlayer({ ...m, role: m.prefRole }, srcTeam ? srcTeam.kit : null, `${m.prefRole} • ${m.fromClub.toUpperCase()} (€${m.price}M)`, !srcTeam);
+          }
+        };
+      });
+
       listEl.querySelectorAll('.buy-btn:not(:disabled)').forEach(btn => {
-        btn.onclick = () => {
+        btn.onclick = (e) => {
+          e.stopPropagation();
           F.audio.uiClick();
           this.buyMarketPlayer(btn.dataset.mktId);
         };
@@ -14513,6 +16853,350 @@ window.FIFA = window.FIFA || {};
       }
     }
 
+    // ========================================================================
+    // INTERACTIVE 3D PLAYER PREVIEW (MY CLUB & MARKET)
+    // ========================================================================
+    selectPreviewPlayer(rawP, customKit = null, roleClubLabel = '', useMyClubKit = false) {
+      if (!rawP) return;
+      const sty = resolvePlayerStyle(rawP);
+      this.previewPlayer = {
+        ...rawP,
+        role: rawP.role || rawP.prefRole || 'ST',
+        style: sty,
+        skin: rawP.skin || '#d9a47a',
+        hair: rawP.hair || '#1a1410',
+        skinRgb: rawP.skinRgb || F.hexToRgb(rawP.skin || '#d9a47a'),
+        hairRgb: rawP.hairRgb || F.hexToRgb(rawP.hair || '#1a1410'),
+        bootRgb: rawP.bootRgb || [0.05, 0.92, 0.48]
+      };
+      this.previewUseMyClubKit = !!useMyClubKit;
+      this.previewCustomKit = customKit || null;
+
+      if ($('previewRoleClub')) $('previewRoleClub').textContent = roleClubLabel || `${this.previewPlayer.role} • MY CLUB`;
+      if ($('previewPlayerName')) $('previewPlayerName').textContent = `#${rawP.num || 10} ${rawP.name}`;
+      if ($('previewPlayerOvr')) $('previewPlayerOvr').textContent = `${rawP.ovr || 80} OVR`;
+      applyStyleBadgeEl($('previewStyleBadge'), sty);
+      const styleDesc = {
+        silk: 'SILK • Tight nutmeg & velvet close control',
+        flash: 'FLASH • Rapid stepovers & quick release',
+        power: 'POWER • Thunderous driven strikes',
+        curve: 'CURVE • Whipped Magnus finesse bend'
+      };
+      if ($('previewPlayerMeta')) {
+        $('previewPlayerMeta').textContent = sty ? styleDesc[sty] : 'All-round squad specialist • Drag 3D model to inspect';
+      }
+      if ($('pvPac')) $('pvPac').textContent = rawP.pac ?? '--';
+      if ($('pvSho')) $('pvSho').textContent = rawP.sho ?? '--';
+      if ($('pvPas')) $('pvPas').textContent = rawP.pas ?? '--';
+      if ($('pvDri')) $('pvDri').textContent = rawP.dri ?? '--';
+      if ($('pvDef')) $('pvDef').textContent = rawP.def ?? '--';
+    }
+
+    _buildPreviewTeamColors() {
+      const kit = (this.previewUseMyClubKit || !this.previewCustomKit) ? F.career.myClub.kit : this.previewCustomKit;
+      return {
+        primary: kit.primary || '#00c853',
+        secondary: kit.secondary || '#ffffff',
+        shorts: kit.shorts || '#13192c',
+        socks: kit.socks || kit.primary || '#00c853',
+        gk: kit.gk || '#ffd147',
+        pattern: kit.pattern || 'trim',
+        primaryRgb: F.hexToRgb(kit.primary || '#00c853'),
+        secondaryRgb: F.hexToRgb(kit.secondary || '#ffffff'),
+        shortsRgb: F.hexToRgb(kit.shorts || '#13192c'),
+        socksRgb: F.hexToRgb(kit.socks || kit.primary || '#00c853'),
+        gkRgb: F.hexToRgb(kit.gk || '#ffd147')
+      };
+    }
+
+    renderFallbackPlayerPreview(canvas, p, tc, rotY, timeSec) {
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width, h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      // Stadium spotlight floor disc
+      const cx = w * 0.5, cy = h * 0.84;
+      const g = ctx.createRadialGradient(cx, cy, 4, cx, cy, 48);
+      g.addColorStop(0, 'rgba(0, 230, 118, 0.35)');
+      g.addColorStop(1, 'rgba(0, 230, 118, 0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, 48, 12, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      const cosY = Math.cos(rotY);
+      const bob = Math.sin(timeSec * 3.0) * 2.2;
+      const torsoW = 24 + Math.abs(cosY) * 14;
+      const isBack = cosY < 0;
+      const kitMain = p.role === 'GK' ? tc.gk : tc.primary;
+
+      ctx.save();
+      ctx.translate(cx, h * 0.50 + bob);
+      // Legs & socks
+      ctx.fillStyle = p.skin;
+      ctx.fillRect(-11, 24, 7, 16); ctx.fillRect(4, 24, 7, 16);
+      ctx.fillStyle = tc.socks;
+      ctx.fillRect(-11, 36, 7, 14); ctx.fillRect(4, 36, 7, 14);
+      // Shorts
+      ctx.fillStyle = tc.shorts;
+      ctx.fillRect(-torsoW * 0.42, 12, torsoW * 0.84, 16);
+      // Jersey torso
+      ctx.fillStyle = kitMain;
+      ctx.beginPath();
+      ctx.roundRect(-torsoW * 0.5, -24, torsoW, 38, 6);
+      ctx.fill();
+      ctx.strokeStyle = tc.secondary;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      // Number on back or crest on front
+      ctx.fillStyle = tc.secondary;
+      ctx.font = '900 13px sans-serif';
+      ctx.textAlign = 'center';
+      if (isBack) {
+        ctx.fillText(String(p.num || 10), 0, 0);
+      } else {
+        ctx.fillRect(-torsoW * 0.3, -15, 6, 7);
+      }
+      // Head & hair
+      ctx.fillStyle = p.skin;
+      ctx.beginPath();
+      ctx.arc(0, -37, 11, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = p.hair;
+      ctx.beginPath();
+      ctx.arc(0, -40, 11, Math.PI * 1.05, Math.PI * 1.95);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    updateClubPreview(rawDt, timeSec) {
+      const clubEl = $('clubScreen');
+      const canvas = $('clubPreview3D');
+      if (!clubEl || !clubEl.classList.contains('active') || !canvas || !this.previewPlayer) return;
+      if (!this.previewDragging) this.previewRotY += rawDt * 0.85;
+      const tc = this._buildPreviewTeamColors();
+      if (this.renderer && typeof this.renderer.renderPlayerPreview === 'function') {
+        try {
+          this.renderer.renderPlayerPreview(canvas, this.previewPlayer, tc, this.previewRotY, timeSec);
+          return;
+        } catch (e) {}
+      }
+      this.renderFallbackPlayerPreview(canvas, this.previewPlayer, tc, this.previewRotY, timeSec);
+    }
+
+    // ========================================================================
+    // FULL-MATCH REPLAY THEATER & ZERO-BACKEND WEBM VIDEO EXPORTER
+    // ========================================================================
+    openReplayTheater(returnScreen = 'pauseScreen', returnMode = 'paused', startFrame = null) {
+      if (!this.fullRecorder || this.fullRecorder.frameCount < 2) {
+        this.showExportToast('Play a few seconds of a match first to record frames!', 2600);
+        return;
+      }
+      const s = this.state;
+      this.fullRecorder.saveLiveSnapshot(s);
+      this.theater.active = true;
+      this.theater.returnScreen = returnScreen;
+      this.theater.returnMode = returnMode;
+      this.theater.speed = 1;
+      this.theater.playing = true;
+      this.theater.camMode = this.settings.camera || 'broadcast';
+      const defaultStart = Math.max(0, this.fullRecorder.frameCount - 160);
+      this.theater.frameIdx = startFrame != null ? F.clamp(startFrame, 0, this.fullRecorder.frameCount - 1) : defaultStart;
+
+      s.mode = 'theater';
+      this.showScreen('replayTheater');
+      this.renderTheaterTimeline();
+      this.seekTheaterFrame(this.theater.frameIdx);
+      this.syncTheaterControlsUI();
+    }
+
+    async exitReplayTheater() {
+      if (this.exporter && this.exporter.recording) {
+        await this.toggleWebMExport();
+      }
+      this.theater.active = false;
+      this.theater.playing = false;
+      if ($('offsideCard')) $('offsideCard').classList.remove('show');
+      this.fullRecorder.restoreLiveSnapshot(this.state);
+      this.state.mode = this.theater.returnMode || 'paused';
+      this.showScreen(this.theater.returnScreen || 'pauseScreen');
+    }
+
+    cycleTheaterCamera() {
+      const modes = ['broadcast', 'tele', 'endtoend', 'orbit'];
+      const labels = { broadcast: 'TV WIDE', tele: 'TELE', endtoend: 'PRO END', orbit: '3D ORBIT' };
+      const idx = (modes.indexOf(this.theater.camMode) + 1) % modes.length;
+      this.theater.camMode = modes[idx];
+      if (this.theater.camMode !== 'orbit') this.settings.camera = this.theater.camMode;
+      if ($('rtCamBtn')) $('rtCamBtn').textContent = `🎥 CAM: ${labels[this.theater.camMode]}`;
+    }
+
+    syncTheaterControlsUI() {
+      const th = this.theater;
+      if ($('rtPlayPauseBtn')) $('rtPlayPauseBtn').textContent = th.playing ? '⏸ PAUSE' : '▶ PLAY';
+      if ($('rtSpeedGroup')) {
+        $('rtSpeedGroup').querySelectorAll('.rt-btn').forEach(btn => {
+          btn.classList.toggle('active', parseFloat(btn.dataset.spd) === th.speed);
+        });
+      }
+      const labels = { broadcast: 'TV WIDE', tele: 'TELE', endtoend: 'PRO END', orbit: '3D ORBIT' };
+      if ($('rtCamBtn')) $('rtCamBtn').textContent = `🎥 CAM: ${labels[th.camMode] || 'TV WIDE'}`;
+      if ($('rtMetaInfo')) {
+        $('rtMetaInfo').textContent = `${this.fullRecorder.frameCount.toLocaleString()} FRAMES • ${this.fullRecorder.getMemoryKB()} KB INT16`;
+      }
+    }
+
+    renderTheaterTimeline() {
+      const pinsLayer = $('rtPinsLayer');
+      const strip = $('rtEventsStrip');
+      const total = Math.max(1, this.fullRecorder.frameCount - 1);
+      const evs = Array.isArray(this.state.matchEvents) ? this.state.matchEvents : [];
+
+      if (pinsLayer) {
+        pinsLayer.innerHTML = evs.map((ev, idx) => {
+          const pct = F.clamp((ev.frameIdx / total) * 100, 1, 99);
+          return `<div class="rt-pin ${escapeHtml(ev.type)}" data-ev-idx="${idx}" style="left:${pct.toFixed(2)}%;" title="${escapeHtml(ev.minuteLabel)} ${escapeHtml(ev.title)}"></div>`;
+        }).join('');
+        pinsLayer.querySelectorAll('.rt-pin').forEach(pin => {
+          pin.onclick = (e) => {
+            e.stopPropagation();
+            const ev = evs[parseInt(pin.dataset.evIdx, 10)];
+            if (ev) this.jumpToTheaterEvent(ev);
+          };
+        });
+      }
+
+      if (strip) {
+        const iconMap = { goal: '⚽', save: '🧤', yellow: '🟨', red: '🟥', offside: '🚩', sub: '🔄', foul: '⚠️' };
+        strip.innerHTML = evs.length
+          ? evs.map((ev, idx) => `<button class="rt-event-chip" data-ev-idx="${idx}">${iconMap[ev.type] || '•'} ${escapeHtml(ev.minuteLabel)} ${escapeHtml(ev.title)}</button>`).join('')
+          : '<span style="font-size:11px;color:var(--text-dim);">Scrub timeline or play full match recording — match highlights will pin here automatically</span>';
+        strip.querySelectorAll('.rt-event-chip').forEach(btn => {
+          btn.onclick = () => {
+            const ev = evs[parseInt(btn.dataset.evIdx, 10)];
+            if (ev) this.jumpToTheaterEvent(ev);
+          };
+        });
+      }
+    }
+
+    jumpToTheaterEvent(ev) {
+      F.audio.uiClick();
+      const leadFrames = Math.round(3.2 * this.fullRecorder.hz);
+      this.seekTheaterFrame(Math.max(0, (ev.frameIdx || 0) - leadFrames));
+      this.theater.playing = true;
+      this.syncTheaterControlsUI();
+      if (ev.type === 'offside' && ev.offsideSvgData) {
+        this.showOffsideCard(ev.offsideSvgData, 4.5);
+      }
+    }
+
+    seekTheaterFrame(idx) {
+      const maxF = Math.max(0, this.fullRecorder.frameCount - 1);
+      this.theater.frameIdx = F.clamp(idx, 0, maxF);
+      const meta = this.fullRecorder.applyFrame(this.state, this.theater.frameIdx);
+      this.theater.frameMeta = meta;
+      this.updateTheaterReadout(meta);
+    }
+
+    updateTheaterReadout(meta) {
+      const s = this.state;
+      const maxF = Math.max(1, this.fullRecorder.frameCount - 1);
+      const pct = (this.theater.frameIdx / maxF) * 100;
+      if ($('rtProgress')) $('rtProgress').style.width = `${pct.toFixed(2)}%`;
+      if ($('rtPlayhead')) $('rtPlayhead').style.left = `${pct.toFixed(2)}%`;
+
+      const curSec = this.theater.frameIdx / this.fullRecorder.hz;
+      const totSec = this.fullRecorder.getDurationSec();
+      const fmt = (sec) => `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(Math.floor(sec % 60)).padStart(2, '0')}`;
+      if ($('rtTimecode')) $('rtTimecode').textContent = `${fmt(curSec)} / ${fmt(totSec)}`;
+
+      if (meta) {
+        const hAbbr = s.teams[0] ? s.teams[0].abbr : 'HOM';
+        const aAbbr = s.teams[1] ? s.teams[1].abbr : 'AWY';
+        if ($('rtScoreText')) $('rtScoreText').textContent = `${hAbbr} ${meta.score0} - ${meta.score1} ${aAbbr}`;
+        const mm = Math.floor(meta.matchSeconds / 60);
+        const ss = Math.floor(meta.matchSeconds % 60);
+        if ($('rtMatchClock')) $('rtMatchClock').textContent = `${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`;
+      }
+
+      // Highlight nearest event within ±3.5 seconds of current playhead!
+      const evs = Array.isArray(s.matchEvents) ? s.matchEvents : [];
+      let nearEv = null;
+      let bestDist = 3.5 * this.fullRecorder.hz;
+      for (let i = 0; i < evs.length; i++) {
+        const d = Math.abs(evs[i].frameIdx - this.theater.frameIdx);
+        if (d < bestDist) { bestDist = d; nearEv = evs[i]; }
+      }
+      this.theater.activeEvent = nearEv;
+      const capPill = $('rtCaptionPill');
+      if (capPill) {
+        if (nearEv) {
+          capPill.classList.add('show');
+          if ($('rtCaptionText')) $('rtCaptionText').textContent = `${nearEv.minuteLabel} ${nearEv.title}${nearEv.subtitle ? ' — ' + nearEv.subtitle : ''}`;
+          if ($('rtOffsideViewBtn')) $('rtOffsideViewBtn').style.display = (nearEv.type === 'offside' && nearEv.offsideSvgData) ? 'inline-block' : 'none';
+        } else {
+          capPill.classList.remove('show');
+        }
+      }
+
+      // Live WebM export recording indicator!
+      if (this.exporter && this.exporter.recording) {
+        const recEl = $('rtRecTimer');
+        if (recEl) recEl.textContent = `REC ${fmt(this.exporter.getElapsedSec())}`;
+      }
+    }
+
+    async toggleWebMExport() {
+      const btn = $('rtExportBtn');
+      const recPill = $('rtRecPill');
+      if (!this.exporter.recording) {
+        const res = this.exporter.start($('glCanvas'));
+        if (!res.ok) {
+          this.showExportToast(`⚠️ Export unavailable: ${res.error}`, 3800);
+          return;
+        }
+        if (btn) btn.textContent = '⏹ STOP & SAVE WEBM';
+        if (recPill) recPill.classList.add('show');
+        // Auto-start playback when user clicks Export if currently paused!
+        if (!this.theater.playing) {
+          if (this.theater.frameIdx >= this.fullRecorder.frameCount - 2) this.theater.frameIdx = 0;
+          this.theater.playing = true;
+          this.syncTheaterControlsUI();
+        }
+        this.showExportToast('🔴 Recording WebM clip (3D Video + Scorebug + Stadium Audio)...', 2600);
+      } else {
+        const hAbbr = this.state.teams[0] ? this.state.teams[0].abbr : 'HOME';
+        const aAbbr = this.state.teams[1] ? this.state.teams[1].abbr : 'AWAY';
+        const fname = `FIFA26_${hAbbr}_vs_${aAbbr}_Replay.webm`;
+        const out = await this.exporter.stop(fname);
+        if (btn) btn.textContent = '⏺ EXPORT WEBM';
+        if (recPill) recPill.classList.remove('show');
+        if (out.ok) {
+          this.showExportToast(`✅ Saved ${out.filename} (${out.sizeKB} KB • ${out.durationSec.toFixed(1)}s)`, 4200);
+        } else {
+          this.showExportToast('⚠️ Export cancelled or empty recording.', 3000);
+        }
+      }
+    }
+
+    stepReplayTheater(rawDt) {
+      if (!this.theater.active) return;
+      if (this.theater.playing && !this.theater.scrubbing) {
+        const nextF = this.theater.frameIdx + rawDt * this.fullRecorder.hz * this.theater.speed;
+        if (nextF >= this.fullRecorder.frameCount - 1) {
+          this.seekTheaterFrame(this.fullRecorder.frameCount - 1);
+          this.theater.playing = false;
+          this.syncTheaterControlsUI();
+          if (this.exporter && this.exporter.recording) this.toggleWebMExport();
+        } else {
+          this.seekTheaterFrame(nextF);
+        }
+      } else {
+        this.updateTheaterReadout(this.theater.frameMeta);
+      }
+    }
+
     // --- FIXED-TIMESTEP 60HZ GAME LOOP ---
     loop(now) {
       const rawDt = Math.min(0.05, (now - this.lastTime) / 1000);
@@ -14525,14 +17209,29 @@ window.FIFA = window.FIFA || {};
         if (inp.shootDown || inp.passDown || inp.pauseDown) {
           this.finishReplay();
         } else {
-          // 0.42x Slow-Motion Broadcast Instant Replay!
-          s.replayIdx += rawDt * 60 * 0.42;
-          if (s.replayIdx >= this.replay.frames.length - 1) {
-            this.finishReplay();
-          } else {
-            this.replay.applyFrame(s, s.replayIdx);
+          // 0.42x Slow-Motion Broadcast Instant Replay (+ 2nd Camera Angle cut halfway through Major Foul Replay!)
+          if (s.foulReplayMeta) {
+            s.foulReplayMeta.elapsed += rawDt;
+            if (!s.foulReplayMeta.swappedAngle && s.foulReplayMeta.elapsed >= s.foulReplayMeta.limit * 0.5) {
+              s.foulReplayMeta.swappedAngle = true;
+              s.replayAngleOffset += Math.PI * 0.78;
+            }
+            if (s.foulReplayMeta.elapsed >= s.foulReplayMeta.limit) {
+              this.finishReplay();
+            }
+          }
+          if (s.mode === 'replay') {
+            s.replayIdx += rawDt * 60 * 0.42;
+            if (s.replayIdx >= this.replay.frames.length - 1) {
+              this.finishReplay();
+            } else {
+              this.replay.applyFrame(s, s.replayIdx);
+            }
           }
         }
+      } else if (s.mode === 'theater') {
+        if (inp.pauseDown) this.exitReplayTheater();
+        else this.stepReplayTheater(rawDt);
       } else if (s.mode === 'match') {
         this.accum += rawDt;
         let steps = 0;
@@ -14559,8 +17258,37 @@ window.FIFA = window.FIFA || {};
       }
 
       F.audio.update(rawDt);
-      this.renderer.render(s, rawDt);
+
+      // In Replay Theater with Orbit camera, temporarily render with mode='replay' camera without mutating UI flow!
+      if (s.mode === 'theater' && this.theater.camMode === 'orbit') {
+        s.mode = 'replay';
+        this.renderer.render(s, rawDt);
+        s.mode = 'theater';
+      } else {
+        this.renderer.render(s, rawDt);
+      }
       this.overlay.render(s, this.renderer, rawDt);
+
+      // Synchronous Zero-Backend WebM Compositing right after WebGL2 render!
+      if (this.exporter && this.exporter.recording) {
+        const meta = this.theater.frameMeta || { matchSeconds: s.matchSeconds || 0, score0: s.score[0] || 0, score1: s.score[1] || 0 };
+        const mm = Math.floor((meta.matchSeconds || 0) / 60);
+        const ss = Math.floor((meta.matchSeconds || 0) % 60);
+        const ev = this.theater.activeEvent;
+        this.exporter.compositeFrame($('glCanvas'), {
+          homeAbbr: s.teams[0] ? s.teams[0].abbr : 'HOM',
+          awayAbbr: s.teams[1] ? s.teams[1].abbr : 'AWY',
+          homeColor: s.teams[0] ? s.teams[0].kit.primary : '#ffffff',
+          awayColor: s.teams[1] ? (s.awayUseAlt ? s.teams[1].altKit.primary : s.teams[1].kit.primary) : '#00d4ff',
+          score0: meta.score0,
+          score1: meta.score1,
+          clockStr: `${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`,
+          caption: ev ? `${ev.minuteLabel} ${ev.title}${ev.subtitle ? ' • ' + ev.subtitle : ''}` : ''
+        });
+      }
+
+      // Live 3D Player Preview Turntable when My Club screen is active!
+      this.updateClubPreview(rawDt, now * 0.001);
 
       requestAnimationFrame((t) => this.loop(t));
     }
