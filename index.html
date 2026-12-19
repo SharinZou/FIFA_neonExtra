@@ -2510,24 +2510,117 @@ window.FIFA = window.FIFA || {};
   };
   F.FORMATION_LIST = Object.keys(F.FORMATIONS);
 
+  // 4 Signature Star Styles ('silk' | 'flash' | 'power' | 'curve')
+  F.STAR_STYLES = {
+    silk:  { id: 'silk',  label: 'SILK',  color: '#00e5ff', desc: 'Velvet close control & nutmeg glide',    skillSpeed: 1.04, wrongFootBonus: 0.14, shotPower: 0.98, shotCurve: 1.16, readDelay: 0.055, preferredMoves: ['roulette', 'cruyff', 'elastico'] },
+    flash: { id: 'flash', label: 'FLASH', color: '#ffd147', desc: 'Rapid step-over burst & quick release', skillSpeed: 1.11, wrongFootBonus: 0.10, shotPower: 1.02, shotCurve: 1.05, readDelay: 0.065, preferredMoves: ['heel', 'stepover', 'rainbow'] },
+    power: { id: 'power', label: 'POWER', color: '#ff5252', desc: 'Explosive shoulder drop & thunderbolts', skillSpeed: 1.01, wrongFootBonus: 0.07, shotPower: 1.11, shotCurve: 0.85, readDelay: 0.080, preferredMoves: ['heel', 'stepover', 'roulette'] },
+    curve: { id: 'curve', label: 'CURVE', color: '#c084fc', desc: 'Whipped Magnus curlers & dead-ball art', skillSpeed: 1.02, wrongFootBonus: 0.09, shotPower: 1.01, shotCurve: 1.38, readDelay: 0.075, preferredMoves: ['elastico', 'cruyff', 'stepover'] }
+  };
+
+  const STAR_STYLE_MAP = {
+    // Flash — explosive pace, rapid step-overs & quick release
+    'MBAPPÉ': 'flash', 'VINÍCIUS JR': 'flash', 'DOKU': 'flash', 'RAPHINHA': 'flash',
+    'DAVIES': 'flash', 'SANÉ': 'flash', 'MARTINELLI': 'flash', 'LUIS DÍAZ': 'flash',
+    'BARCOLA': 'flash', 'DEMBÉLÉ': 'flash', 'HAKIMI': 'flash', 'NUNO MENDES': 'flash',
+    'BALDE': 'flash', 'MENDY': 'flash', 'WALKER': 'flash', 'COMAN': 'flash',
+    'SAVINHO': 'flash', 'ENDRICK': 'flash', 'RAFAEL LEÃO': 'flash', 'THEO HERNÁNDEZ': 'flash',
+    'SON HEUNG-MIN': 'flash', 'TEL': 'flash', 'DOUÉ': 'flash', 'FERRAN': 'flash',
+    'BRADLEY': 'flash', 'C. AUGUSTO': 'flash', 'S. DIALLO': 'flash', 'C. MENSAH': 'flash',
+    // Silk — velvet close control, tight nutmeg glide & playmaking finesse
+    'BELLINGHAM': 'silk', 'PEDRI': 'silk', 'DE JONG': 'silk', 'MUSIALA': 'silk',
+    'FODEN': 'silk', 'MODRIĆ': 'silk', 'BERNARDO': 'silk', 'KOVAČIĆ': 'silk',
+    'VITINHA': 'silk', 'JOÃO NEVES': 'silk', 'KVARATSKHELIA': 'silk', 'MESSI': 'silk',
+    'NEYMAR JR': 'silk', 'WIRTZ': 'silk', 'ISAK': 'silk', 'KUBO': 'silk',
+    'GAVI': 'silk', 'BRAHIM DÍAZ': 'silk', 'GREALISH': 'silk', 'CAMAVINGA': 'silk',
+    'RODRYGO': 'silk', 'OLMO': 'silk', 'GRAVENBERCH': 'silk', 'BARELLA': 'silk',
+    'JOTA': 'silk', 'TROSSARD': 'silk', 'G. JESUS': 'silk', 'MKHITARYAN': 'silk',
+    'NWANERI': 'silk', 'C. JONES': 'silk', 'NUNES': 'silk', 'ZAÏRE-EMERY': 'silk',
+    'N. ALVAREZ': 'silk', 'H. PARK': 'silk',
+    // Curve — whipped Magnus curlers, cut-inside curlers & dead-ball precision
+    'DE BRUYNE': 'curve', 'LAMINE YAMAL': 'curve', 'SALAH': 'curve', 'SAKA': 'curve',
+    'ØDEGAARD': 'curve', 'OLISE': 'curve', 'ALEXANDER-A': 'curve', 'SZOBOSZLAI': 'curve',
+    'MAC ALLISTER': 'curve', 'ÇALHANOĞLU': 'curve', 'DIMARCO': 'curve', 'KIMMICH': 'curve',
+    'ARDA GÜLER': 'curve', 'PALMER': 'curve', 'BRUNO F.': 'curve', 'GRIEZMANN': 'curve',
+    'KANG-IN LEE': 'curve', 'FABIÁN RUIZ': 'curve', 'ZIELIŃSKI': 'curve', 'ROBERTSON': 'curve',
+    'PAVLOVIĆ': 'curve', 'JORGINHO': 'curve', 'BASTONI': 'curve', 'CARVAJAL': 'curve',
+    'CUBARSÍ': 'curve', 'EDERSON': 'curve', 'TER STEGEN': 'curve', 'NEUER': 'curve',
+    'E. LINDQVIST': 'curve', 'A. PETROV': 'curve', 'K. NAKAMURA': 'curve',
+    // Power — thunderbolt strikers, box-to-box dynamos & dominant stoppers
+    'HAALAND': 'power', 'KANE': 'power', 'LEWANDOWSKI': 'power', 'VALVERDE': 'power',
+    'RODRI': 'power', 'RÜDIGER': 'power', 'MILITÃO': 'power', 'TCHOUAMÉNI': 'power',
+    'VAN DIJK': 'power', 'RICE': 'power', 'SALIBA': 'power', 'GABRIEL': 'power',
+    'OSIMHEN': 'power', 'GYÖKERES': 'power', 'C. RONALDO': 'power', 'NÚÑEZ': 'power',
+    'THURAM': 'power', 'LAUTARO': 'power', 'GORETZKA': 'power', 'ARAÚJO': 'power',
+    'UPAMECANO': 'power', 'KIM MIN-JAE': 'power', 'RÚBEN DIAS': 'power', 'DUMFRIES': 'power',
+    'KONATÉ': 'power', 'GAKPO': 'power', 'G. RAMOS': 'power', 'GNABRY': 'power',
+    'HAVERTZ': 'power', 'MERINO': 'power', 'FERMÍN': 'power', 'FRATTESI': 'power',
+    'TAREMI': 'power', 'MÜLLER': 'power', 'J. MORALES': 'power', 'V. NOVAK': 'power'
+  };
+
+  F.getPlayerStyle = (p) => {
+    if (!p) return 'silk';
+    if (p.style && F.STAR_STYLES[p.style]) return p.style;
+    const key = (p.name || '').toUpperCase().trim();
+    if (STAR_STYLE_MAP[key]) return STAR_STYLE_MAP[key];
+    const pac = p.pac || 75, sho = p.sho || 70, pas = p.pas || 75, dri = p.dri || 75, def = p.def || 65;
+    if (pac >= 88 && dri >= 80) return 'flash';
+    if (dri >= 85 && pas >= 80 && sho < 86) return 'silk';
+    if (pas >= 83 && sho >= 74) return 'curve';
+    if (sho >= 82 || def >= 82) return 'power';
+    const scores = [
+      ['flash', pac * 1.02 + dri * 0.2],
+      ['silk',  dri * 1.05 + pas * 0.15],
+      ['curve', pas * 1.04 + sho * 0.15],
+      ['power', Math.max(sho, def) * 1.06]
+    ];
+    scores.sort((a, b) => b[1] - a[1]);
+    return scores[0][0];
+  };
+
+  F.getStarStyleConfig = (p) => F.STAR_STYLES[F.getPlayerStyle(p)] || F.STAR_STYLES.silk;
+
+  // Dual-Layer Fatigue Normalization Helpers (compatible with both 0..100 & 0..1 stamina scales!)
+  F.getPlayerEnergy = (p) => {
+    if (!p) return 1.0;
+    if (typeof p.energy === 'number' && !isNaN(p.energy)) {
+      return F.clamp(p.energy > 1.5 ? p.energy / 100 : p.energy, 0.19, 1.0);
+    }
+    if (typeof p.maxStamina === 'number' && !isNaN(p.maxStamina)) {
+      return F.clamp(p.maxStamina > 1.5 ? p.maxStamina / 100 : p.maxStamina, 0.19, 1.0);
+    }
+    return 1.0;
+  };
+
+  F.getPlayerStamina01 = (p) => {
+    if (!p) return 1.0;
+    const s = (typeof p.stamina === 'number' && !isNaN(p.stamina)) ? p.stamina : 100;
+    const isPct = (p.maxStamina == null || p.maxStamina > 1.5 || s > 1.5);
+    return F.clamp(isPct ? s / 100 : s, 0, 1);
+  };
+
   // Skin and hair palettes for authentic player variety
   const SKINS = ['#f5d0b5', '#e4b28f', '#c98e64', '#9b6340', '#6d4128', '#f0c4a0'];
   const HAIRS = ['#141210', '#2b1e16', '#5a3d28', '#c89e52', '#1b1b20', '#7e4825'];
 
   function makeRoster(list) {
-    return list.map((p, idx) => ({
-      name: p[0],
-      num: p[1],
-      ovr: p[2],
-      pac: p[3],
-      sho: p[4],
-      pas: p[5],
-      dri: p[6],
-      def: p[7],
-      skin: SKINS[p[8] % SKINS.length],
-      hair: HAIRS[p[9] % HAIRS.length],
-      slot: idx
-    }));
+    return list.map((p, idx) => {
+      const obj = {
+        name: p[0],
+        num: p[1],
+        ovr: p[2],
+        pac: p[3],
+        sho: p[4],
+        pas: p[5],
+        dri: p[6],
+        def: p[7],
+        skin: SKINS[p[8] % SKINS.length],
+        hair: HAIRS[p[9] % HAIRS.length],
+        slot: idx
+      };
+      obj.style = p[10] && F.STAR_STYLES[p[10]] ? p[10] : F.getPlayerStyle(obj);
+      return obj;
+    });
   }
 
   // 8 Iconic Elite Teams
@@ -2755,10 +2848,14 @@ window.FIFA = window.FIFA || {};
   };
   F.TEAMS.forEach(t => {
     const raw = BENCH_DATA[t.id] || [];
-    t.bench = raw.map((p, idx) => ({
-      name: p[0], num: p[1], ovr: p[2], pac: p[3], sho: p[4], pas: p[5], dri: p[6], def: p[7],
-      skin: SKINS[p[8] % SKINS.length], hair: HAIRS[p[9] % HAIRS.length], prefRole: p[10], benchIdx: idx
-    }));
+    t.bench = raw.map((p, idx) => {
+      const obj = {
+        name: p[0], num: p[1], ovr: p[2], pac: p[3], sho: p[4], pas: p[5], dri: p[6], def: p[7],
+        skin: SKINS[p[8] % SKINS.length], hair: HAIRS[p[9] % HAIRS.length], prefRole: p[10], benchIdx: idx
+      };
+      obj.style = F.getPlayerStyle(obj);
+      return obj;
+    });
   });
 
   // Difficulty profiles (Goldilocks AAA GK balance: realistic 2-1 to 4-2 scorelines!)
@@ -2855,11 +2952,15 @@ window.FIFA = window.FIFA || {};
       ['H. PARK',    16, 77, 81, 70, 77, 79, 68, 5, 0, 'CM'],
       ['C. MENSAH',  18, 77, 86, 73, 71, 80, 42, 4, 0, 'RW'],
       ['V. NOVAK',   19, 77, 80, 79, 70, 75, 40, 0, 3, 'ST']
-    ].map((p, idx) => ({
-      name: p[0], num: p[1], ovr: p[2], pac: p[3], sho: p[4], pas: p[5], dri: p[6], def: p[7],
-      skin: SKINS[p[8] % SKINS.length], hair: HAIRS[p[9] % HAIRS.length],
-      prefRole: p[10], posGroup: F.roleToPosGroup(p[10]), benchIdx: idx
-    }));
+    ].map((p, idx) => {
+      const obj = {
+        name: p[0], num: p[1], ovr: p[2], pac: p[3], sho: p[4], pas: p[5], dri: p[6], def: p[7],
+        skin: SKINS[p[8] % SKINS.length], hair: HAIRS[p[9] % HAIRS.length],
+        prefRole: p[10], posGroup: F.roleToPosGroup(p[10]), benchIdx: idx
+      };
+      obj.style = F.getPlayerStyle(obj);
+      return obj;
+    });
 
     const club = {
       id: 'myclub', abbr: 'MFC', name: 'My Dream FC', stadium: 'Champions Park',
@@ -2887,6 +2988,7 @@ window.FIFA = window.FIFA || {};
         name: p.name, num: p.num, ovr: p.ovr,
         pac: p.pac, sho: p.sho, pas: p.pas, dri: p.dri, def: p.def,
         skin: p.skin, hair: p.hair,
+        style: F.getPlayerStyle(p),
         prefRole, posGroup,
         fromClub: clubName,
         price: F.calcPlayerPrice(p.ovr)
@@ -2979,12 +3081,124 @@ window.FIFA = window.FIFA || {};
           }
           F.career.myClub.isCustom = true;
           F.career.myClub.id = 'myclub';
+          F.career.myClub.roster.forEach(p => { if (p && !p.style) p.style = F.getPlayerStyle(p); });
+          F.career.myClub.bench.forEach(p => { if (p && !p.style) p.style = F.getPlayerStyle(p); });
           F.recomputeTeamRatings(F.career.myClub);
         }
         if (d.activeCup && d.activeCup.rounds) F.career.activeCup = d.activeCup;
         if (migrated) F.saveCareer();
       }
     } catch (e) {}
+  };
+
+  // Semantic Drama Classifier (drives crowd reaction, banner style, camera hold & celebration boost!)
+  F.classifyDrama = (state, eventType = 'goal', ctx = {}) => {
+    const s = state || {};
+    const c = ctx || {};
+    const score = Array.isArray(c.score) ? c.score : (Array.isArray(s.score) ? s.score : [0, 0]);
+    const team = (typeof c.scoringTeam === 'number') ? c.scoringTeam
+      : ((typeof c.winnerTeam === 'number') ? c.winnerTeam
+      : ((typeof c.team === 'number') ? c.team : 0));
+    const opp = 1 - team;
+
+    const afterMy = score[team] || 0;
+    const afterOpp = score[opp] || 0;
+    const beforeMy = Array.isArray(c.prevScore)
+      ? (c.prevScore[team] || 0)
+      : (eventType === 'goal' ? Math.max(0, afterMy - 1) : afterMy);
+    const beforeOpp = Array.isArray(c.prevScore) ? (c.prevScore[opp] || 0) : afterOpp;
+
+    const matchSec = typeof s.matchSeconds === 'number' ? s.matchSeconds : 0;
+    const minute = (typeof c.minute === 'number') ? c.minute : (Math.floor(matchSec / 60) + 1);
+    const half = s.half || (minute > 45 ? 2 : 1);
+
+    // Detect Cup Final / Championship match context
+    const cup = s.cupContext || null;
+    const roundStr = cup ? `${cup.roundName || ''} ${cup.roundShort || ''}` : '';
+    const isCupFinal = !!(c.isTitle || c.isCupFinal || (cup && (cup.isFinal || (/final/i.test(roundStr) && !/semi|quarter/i.test(roundStr)))));
+
+    // Detect Giant-Killing Upset (>= 4.0 average team rating underdog)
+    let isUpset = !!c.isUpset;
+    if (!isUpset && s.teams && s.teams[team] && s.teams[opp]) {
+      const tMy = s.teams[team], tOpp = s.teams[opp];
+      const ovrMy = ((tMy.att || 80) + (tMy.mid || 80) + (tMy.def || 80)) / 3;
+      const ovrOpp = ((tOpp.att || 80) + (tOpp.mid || 80) + (tOpp.def || 80)) / 3;
+      if (ovrOpp - ovrMy >= 4.0) isUpset = true;
+    }
+
+    const pack = (tag, label, subtitle, intensity, camHold, celebBoost, bannerStyle) => ({
+      tag, label, subtitle, intensity, camHold, celebBoost, bannerStyle
+    });
+
+    // 1. Title / Trophy clinching moment
+    if (c.isTitle || ((eventType === 'fulltime' || eventType === 'shootout_win') && isCupFinal && (c.winnerTeam != null ? c.winnerTeam >= 0 : afterMy !== afterOpp))) {
+      return pack('title', 'CHAMPIONS!', 'TROPHY LIFTED IN GLORY', 1.0, 5.2, 1.65, 'gold');
+    }
+
+    // 2. Golden Goal / Sudden-Death Shootout Clincher
+    if (c.isGolden || (eventType === 'shootout_win' && s.shootout && s.shootout.round > 5) || (eventType === 'penalty' && c.isClinch && s.shootout && s.shootout.round > 5)) {
+      return pack('golden', 'GOLDEN DECIDER!', 'SUDDEN-DEATH WINNER!', 1.0, 4.8, 1.55, 'gold');
+    }
+
+    // 3. Clinching Save (Penalty Shootout winner save OR stoppage-time match-saving stop)
+    if (eventType === 'save') {
+      if (c.isClinch) {
+        return pack('clinchSave', 'MATCH-WINNING SAVE!', 'HEROIC KEEPER CLINCHES IT!', 0.98, 4.2, 1.45, 'electric');
+      }
+      if (half >= 2 && minute >= 84 && Math.abs(afterMy - afterOpp) <= 1) {
+        return pack('clinchSave', 'CRUCIAL LATE SAVE!', 'KEEPS THE RESULT ALIVE!', 0.86, 3.2, 1.20, 'electric');
+      }
+      return pack('normal', 'GREAT SAVE!', 'SHOT DENIED', 0.62, 2.2, 1.0, 'normal');
+    }
+
+    // 4. Full-time / Shootout outcome classification
+    if (eventType === 'fulltime' || eventType === 'shootout_win') {
+      if (isUpset && (afterMy > afterOpp || eventType === 'shootout_win')) {
+        return pack('upset', 'GIANT KILLING!', 'STUNNING UNDERDOG TRIUMPH!', 0.96, 4.4, 1.50, 'epic');
+      }
+      if (c.wasComeback || (afterMy > afterOpp && afterOpp >= 2)) {
+        return pack('comeback', 'COMEBACK VICTORY!', 'SENSATIONAL TURNAROUND!', 0.88, 3.8, 1.35, 'electric');
+      }
+      return pack('normal', 'FULL-TIME', 'MATCH COMPLETE', 0.68, 2.8, 1.0, 'normal');
+    }
+
+    // 5. Goal / Penalty Conversion Drama Classification
+    if (eventType === 'goal' || eventType === 'penalty') {
+      const takesLead = afterMy > afterOpp && beforeMy <= beforeOpp;
+      const equalizes = afterMy === afterOpp && beforeMy < beforeOpp;
+      const isAtDeath = (half >= 2 && (minute >= 89 || matchSec >= 5310));
+      const isLate = (half >= 2 && minute >= 80);
+
+      if (c.isClinch && c.isShootout) {
+        return isCupFinal
+          ? pack('title', 'TITLE-WINNING PENALTY!', 'CHAMPIONS FROM THE SPOT!', 1.0, 5.0, 1.60, 'gold')
+          : pack('golden', 'CLINCHING PENALTY!', 'ICE-COLD SHOOTOUT WINNER!', 0.96, 4.4, 1.50, 'gold');
+      }
+      if (isAtDeath && takesLead) {
+        return pack('atDeath', 'AT THE DEATH!', 'STOPPAGE-TIME WINNER!', 1.0, 4.8, 1.60, 'epic');
+      }
+      if (isLate && takesLead) {
+        return pack('lateWinner', 'LAST-GASP WINNER!', 'DRAMATIC LATE STRIKE!', 0.96, 4.3, 1.48, 'epic');
+      }
+      if (isLate && equalizes) {
+        return pack('lateEqual', 'LATE EQUALIZER!', 'DRAMATIC LEVELER!', 0.92, 4.0, 1.40, 'crimson');
+      }
+      if (isUpset && half >= 2 && takesLead && minute >= 60) {
+        return pack('upset', 'GIANT KILLING!', 'UNDERDOG TAKES THE LEAD!', 0.92, 4.0, 1.42, 'gold');
+      }
+      if (takesLead && (c.wasTrailing || afterOpp >= 1)) {
+        return pack('comeback', 'COMEBACK!', 'THEY TURN IT AROUND!', 0.88, 3.7, 1.35, 'electric');
+      }
+      if (equalizes) {
+        return pack('equal', 'EQUALIZER!', 'BACK ON LEVEL TERMS!', 0.82, 3.4, 1.25, 'electric');
+      }
+      if (beforeMy === 0 && beforeOpp === 0 && afterMy === 1) {
+        return pack('opener', 'DEADLOCK BROKEN!', 'OPENING GOAL!', 0.78, 3.2, 1.18, 'gold');
+      }
+      return pack('normal', 'GOAL!', 'CLINICAL FINISH!', 0.72, 2.85, 1.05, 'normal');
+    }
+
+    return pack('normal', 'KEY MOMENT', '', 0.55, 2.4, 1.0, 'normal');
   };
 
   F.loadCareer();
@@ -8521,9 +8735,391 @@ window.FIFA = window.FIFA || {};
         shotOrigin: null,
         shotSpeedKmh: 0,
         shotId: 0,
+        shotStyle: null,
+        gkReadDelayBonus: 0,
         isShot: false,
-        inNet: false
+        inNet: false,
+        isBackpass: false,
+        backpassTeam: -1
       };
+    },
+
+    // Dual-Layer Fatigue Updater: short-term sprint tank (`stamina`) + 90-min long-term `energy` (0.19..1.0)
+    updatePlayerFatigue(p, dt, isSprinting = false, speed = null, state = null) {
+      if (!p || p.hidden || p.sentOff) return;
+      if (!p.style) p.style = F.getPlayerStyle(p);
+      const isPct = (p.maxStamina == null || p.maxStamina > 1.5);
+
+      if (typeof p.energy !== 'number' || isNaN(p.energy)) {
+        p.energy = F.getPlayerEnergy(p);
+      }
+      // Detect fresh substitution reset (maxStamina restored back to 100 / 1.0)
+      const curMax = isPct ? (p.maxStamina ?? 100) : ((p.maxStamina ?? 1) * 100);
+      if (curMax >= 99.5 && (p._prevMaxStamPct != null && p._prevMaxStamPct < 94)) {
+        p.energy = 1.0;
+      }
+
+      if (p.role !== 'GK') {
+        const sp = (speed != null) ? speed : Math.hypot(p.vx || 0, p.vz || 0);
+        const sprinting = !!(isSprinting || sp > 7.4);
+
+        // 1. Long-term match energy (0.19..1.0): decays over 90 min with distance & sprinting
+        const energyDrain = sprinting ? 0.0045 : (sp > 4.6 ? 0.0018 : (sp > 1.2 ? 0.00055 : 0.00016));
+        p.energy = F.clamp(p.energy - dt * energyDrain, 0.19, 1.0);
+        p.maxStamina = isPct ? (p.energy * 100) : p.energy;
+
+        // 2. Short-term sprint stamina tank: drains during sprint, recovers briskly when off-sprint up to energy cap
+        const scale = isPct ? 100 : 1;
+        if (sprinting) {
+          p.stamina = Math.max(0, (p.stamina ?? scale) - dt * 0.115 * scale);
+        } else if (sp > 5.4) {
+          p.stamina = Math.max(0, (p.stamina ?? scale) - dt * 0.030 * scale);
+        } else {
+          const recRate = sp < 1.5 ? 0.115 : 0.065;
+          p.stamina = Math.min(p.maxStamina, (p.stamina ?? scale) + dt * recRate * scale);
+        }
+        p.stamina = F.clamp(p.stamina, 0, p.maxStamina);
+      } else {
+        p.energy = F.clamp(p.energy, 0.72, 1.0);
+      }
+
+      p.stamina01 = F.getPlayerStamina01(p);
+      p._prevMaxStamPct = isPct ? (p.maxStamina ?? 100) : ((p.maxStamina ?? 1) * 100);
+      p._fatigueTickStamp = state ? (state._physTickId || 0) : -1;
+    },
+
+    // Per-tick automatic sync of dual fatigue, wrongFoot timers, and foul counters
+    syncMatchPlayers(state, dt) {
+      if (!state || !state.players) return;
+      state._physTickId = (state._physTickId || 0) + 1;
+      const tickId = state._physTickId;
+
+      for (let i = 0; i < state.players.length; i++) {
+        const p = state.players[i];
+        if (!p) continue;
+        if (!p.style) p.style = F.getPlayerStyle(p);
+        const fc = Math.max(p.foulCount || 0, p.foulsCommitted || 0);
+        p.foulCount = fc;
+        p.foulsCommitted = fc;
+
+        if ((p.wrongFoot || 0) > 0) {
+          p.wrongFoot = Math.max(0, p.wrongFoot - dt);
+          if (p.wrongFoot <= 0) p.wrongFootDir = 0;
+        }
+
+        if (p.hidden || p.sentOff) continue;
+
+        // If external game loop did not explicitly call updatePlayerFatigue this tick, sync energy & cap seamlessly
+        if (p._fatigueTickStamp !== tickId) {
+          const isPct = (p.maxStamina == null || p.maxStamina > 1.5);
+          const curMaxPct = isPct ? (p.maxStamina ?? 100) : ((p.maxStamina ?? 1) * 100);
+          if (typeof p.energy !== 'number' || isNaN(p.energy)) {
+            p.energy = F.clamp(curMaxPct / 100, 0.19, 1.0);
+          } else if (curMaxPct >= 99.5 && p._prevMaxStamPct != null && p._prevMaxStamPct < 94) {
+            p.energy = 1.0;
+          }
+          if (p.role !== 'GK') {
+            const sp = Math.hypot(p.vx || 0, p.vz || 0);
+            const energyDrain = sp > 7.4 ? 0.0044 : (sp > 4.6 ? 0.0018 : (sp > 1.2 ? 0.00055 : 0.00016));
+            p.energy = F.clamp(p.energy - dt * energyDrain, 0.19, 1.0);
+            p.maxStamina = isPct ? (p.energy * 100) : p.energy;
+            if (typeof p.stamina === 'number') {
+              p.stamina = F.clamp(p.stamina, 0, p.maxStamina);
+            }
+          }
+          p.stamina01 = F.getPlayerStamina01(p);
+          p._prevMaxStamPct = isPct ? (p.maxStamina ?? 100) : ((p.maxStamina ?? 1) * 100);
+          p._fatigueTickStamp = tickId;
+        }
+      }
+    },
+
+    // IFAB Law 3: Check < 7 active players forfeit condition
+    checkForfeit(state) {
+      if (!state || !state.players) return null;
+      const counts = [0, 0];
+      for (let i = 0; i < state.players.length; i++) {
+        const p = state.players[i];
+        if (p && !p.sentOff) counts[p.team] = (counts[p.team] || 0) + 1;
+      }
+      if (counts[0] < 7) {
+        return { forfeitTeam: 0, winnerTeam: 1, activeCounts: counts, reason: 'Fewer than 7 players remaining (IFAB Law 3)' };
+      }
+      if (counts[1] < 7) {
+        return { forfeitTeam: 1, winnerTeam: 0, activeCounts: counts, reason: 'Fewer than 7 players remaining (IFAB Law 3)' };
+      }
+      return null;
+    },
+
+    // IFAB Law 12: Deliberate backpass check for GK handling
+    checkBackpass(state, gk) {
+      const b = state && state.ball;
+      return !!(b && gk && b.isBackpass && b.backpassTeam === gk.team);
+    },
+
+    // Fine-Grained IFAB Foul Grading (ballFirst, fromBehind, relSpeed, DOGSO, SPA, persistentFoul)
+    evaluateFoulGrading(state, offender, victim, opts = {}) {
+      const ballFirst = !!opts.ballFirst;
+      const fromBehind = !!opts.fromBehind;
+      const isSlide = !!opts.isSlide;
+      const offBall = !!opts.offBall;
+      const distBall = typeof opts.distBall === 'number' ? opts.distBall : F.dist2D(offender.x, offender.z, state.ball.x, state.ball.z);
+      const relSpeed = typeof opts.relSpeed === 'number'
+        ? opts.relSpeed
+        : Math.hypot((offender.vx || 0) - (victim.vx || 0), (offender.vz || 0) - (victim.vz || 0));
+
+      const victimAtk = F.Actions.getAttackDir(state, victim.team);
+      const offenderOwnGoalX = -F.Actions.getAttackDir(state, offender.team) * C.PITCH_HALF_L;
+      const inBox = Math.abs(victim.x - offenderOwnGoalX) < C.PEN_BOX_L && Math.abs(victim.z) < C.PEN_BOX_HALF_W;
+
+      // Count covering outfield defenders ahead of victim toward opponent goal
+      let coverDefs = 0;
+      const distToGoal = Math.abs(victimAtk * C.PITCH_HALF_L - victim.x);
+      for (let k = 0; k < state.players.length; k++) {
+        const o = state.players[k];
+        if (o.team !== offender.team || o === offender || o.role === 'GK' || o.hidden || o.sentOff) continue;
+        if ((o.x * victimAtk) > (victim.x * victimAtk) + 0.8) coverDefs++;
+      }
+
+      const isDogso = !offBall && distToGoal <= 34 && Math.abs(victim.z) <= 22 && coverDefs === 0;
+      const victimFwdSp = (victim.vx || 0) * victimAtk;
+      const isSpa = !isDogso && !offBall && (((victim.x * victimAtk) > -8 && victimFwdSp > 2.5 && coverDefs <= 2) || (victim.x * victimAtk) > 14);
+      const nextFoulCount = Math.max(offender.foulCount || 0, offender.foulsCommitted || 0) + 1;
+      const isPersistent = nextFoulCount >= 3;
+
+      let severity = 'minor';
+      let reason = 'Mistimed challenge';
+      let tag = 'FOUL';
+
+      if (offBall && (distBall > 4.8 || (fromBehind && relSpeed > 9.6))) {
+        severity = 'red';
+        reason = distBall > 4.8 ? 'Violent off-the-ball slide tackle' : 'Serious late foul from behind';
+        tag = 'VIOLENT';
+      } else if (isDogso) {
+        // IFAB Double-Jeopardy: genuine ball-playing attempt inside box => Yellow; otherwise Direct Red!
+        if (inBox && ballFirst && !fromBehind) {
+          severity = 'yellow';
+          reason = 'DOGSO inside box (genuine play on ball)';
+          tag = 'DOGSO';
+        } else {
+          severity = 'red';
+          reason = 'Denial of obvious goalscoring opportunity (DOGSO)';
+          tag = 'DOGSO';
+        }
+      } else if (isSlide && fromBehind && !ballFirst && relSpeed > 10.2) {
+        severity = 'red';
+        reason = 'Serious foul play — reckless tackle from behind';
+        tag = 'VIOLENT';
+      } else if (isSpa && (!ballFirst || fromBehind || isSlide)) {
+        severity = 'yellow';
+        reason = 'Stopping a promising attack (SPA)';
+        tag = 'SPA';
+      } else if (isSlide && (fromBehind || (!ballFirst && relSpeed > 7.6))) {
+        severity = 'yellow';
+        reason = fromBehind ? 'Reckless slide tackle from behind' : 'Reckless slide tackle';
+        tag = 'RECKLESS';
+      } else if (offBall) {
+        severity = 'yellow';
+        reason = 'Late reckless slide tackle';
+        tag = 'RECKLESS';
+      } else if (isPersistent) {
+        severity = 'yellow';
+        reason = `Persistent fouling (${nextFoulCount} fouls)`;
+        tag = 'PERSISTENT FOUL';
+      } else if (fromBehind && relSpeed > 8.6 && !ballFirst) {
+        severity = 'yellow';
+        reason = 'Reckless trip from behind';
+        tag = 'RECKLESS';
+      } else {
+        severity = 'minor';
+        reason = fromBehind ? 'Tripping foul from behind' : (isSlide ? 'Mistimed slide challenge' : 'Careless challenge');
+        tag = 'FOUL';
+      }
+
+      const card = severity === 'red'
+        ? 'red'
+        : (severity === 'yellow' ? ((offender.yellowCards || 0) >= 1 ? 'second_yellow' : 'yellow') : null);
+
+      return {
+        offender,
+        victim,
+        offenderTeam: offender.team,
+        awardTeam: victim.team,
+        severity,
+        card,
+        reason,
+        tag,
+        ballFirst,
+        fromBehind,
+        relSpeed,
+        isDogso,
+        isSpa,
+        isPersistent,
+        inBox,
+        isSlide,
+        offBall,
+        foulCount: nextFoulCount,
+        x: F.clamp(victim.x, -C.PITCH_HALF_L + 4, C.PITCH_HALF_L - 4),
+        z: F.clamp(victim.z, -C.PITCH_HALF_W + 3, C.PITCH_HALF_W - 3),
+        minute: Math.floor((state.matchSeconds || 0) / 60) + 1
+      };
+    },
+
+    // IFAB Advantage Rule: Play on when fouled team retains/controls ball in promising zone; defer card!
+    evaluateAdvantage(state, foulData) {
+      if (!state || !foulData || state.phase !== 'play') return false;
+      if (state.advantage) return false;
+      // Never play advantage on straight violent/DOGSO red cards or penalty kicks
+      if (foulData.severity === 'red' || foulData.inBox) return false;
+
+      const b = state.ball;
+      const team = foulData.awardTeam;
+      const atkDir = F.Actions.getAttackDir(state, team);
+
+      const teamHasBall = !!(b.owner && b.owner.team === team);
+      let teammateNearBall = false;
+      let nearestMate = null;
+      let nearestMateDist = 99;
+      let nearestOppDist = 99;
+
+      for (let i = 0; i < state.players.length; i++) {
+        const pl = state.players[i];
+        if (!pl || pl.hidden || pl.sentOff || pl.stunTimer > 0) continue;
+        const distB = F.dist2D(pl.x, pl.z, b.x, b.z);
+        if (pl.team === team && pl !== foulData.victim) {
+          if (distB < nearestMateDist) { nearestMateDist = distB; nearestMate = pl; }
+        } else if (pl.team !== team && pl !== foulData.offender) {
+          if (distB < nearestOppDist) nearestOppDist = distB;
+        }
+      }
+      teammateNearBall = !!nearestMate && nearestMateDist < 8.5 && nearestMateDist < nearestOppDist + 1.2;
+
+      const passInFlightToTeam = !!(state.pendingPass && state.pendingPass.team === team && !b.owner);
+      const inPromisingZone = (b.x * atkDir) > -14 || (foulData.x * atkDir) > -10;
+
+      if (!inPromisingZone) return false;
+      // On-ball slide knockdown only plays advantage if a teammate is right there to pick up the loose ball!
+      if (foulData.isSlide && !foulData.offBall) {
+        if (!teammateNearBall) return false;
+      } else {
+        if (!teamHasBall && !teammateNearBall && !passInFlightToTeam) return false;
+      }
+
+      // If slide knocked down the ball carrier, pop ball loosely toward the nearby teammate for smooth advantage flow!
+      if (foulData.isSlide && !foulData.offBall && foulData.victim && b.owner === foulData.victim && nearestMate) {
+        const dx = nearestMate.x - b.x, dz = nearestMate.z - b.z;
+        const dn = Math.hypot(dx, dz) || 1;
+        b.owner = null;
+        b.pickupCooldown = 0.14;
+        b.vx = (dx / dn) * 6.5;
+        b.vz = (dz / dn) * 6.5;
+        b.vy = 0.6;
+        foulData.victim.animState = 'fallen';
+        foulData.victim.animDur = 0.90;
+        foulData.victim.animTimer = 0.90;
+        foulData.victim.stunTimer = 0.90;
+      } else if (!foulData.isSlide && !foulData.offBall && foulData.victim && b.owner === foulData.victim) {
+        // Carrier rides the standing clip and keeps going!
+        foulData.victim.vx *= 0.84;
+        foulData.victim.vz *= 0.84;
+      }
+
+      // Activate Advantage window!
+      state.advantage = {
+        team,
+        timer: 2.6,
+        maxTimer: 2.6,
+        foulData,
+        originX: foulData.x,
+        originZ: foulData.z,
+        hadPossession: !!(b.owner && b.owner.team === team),
+        _lastTickId: state._physTickId || 0
+      };
+
+      // Defer any yellow card into state.pendingCards for the next dead-ball ceremony!
+      if (!Array.isArray(state.pendingCards)) state.pendingCards = [];
+      if (foulData.severity === 'yellow') {
+        state.pendingCards.push({
+          player: foulData.offender,
+          team: foulData.offenderTeam,
+          severity: foulData.severity,
+          card: foulData.card,
+          reason: foulData.reason,
+          tag: foulData.tag,
+          minute: foulData.minute,
+          fromAdvantage: true
+        });
+      }
+
+      // Referee advantage arm gesture & audio cue
+      if (state.officials && state.officials.ref) {
+        state.officials.ref.advantageTimer = 2.4;
+      }
+      if (F.audio && typeof F.audio.playAdvantageWhistle === 'function') {
+        F.audio.playAdvantageWhistle();
+      }
+      if (state.overlay) {
+        state.overlay.addPopup('ADVANTAGE!', foulData.x, 2.55, foulData.z, '#00e676');
+      }
+      return true;
+    },
+
+    // Step active Advantage window: pull back foul if possession is lost, or complete advantage leaving pendingCards queued!
+    updateAdvantage(state, dt, callbacks = {}) {
+      if (!state || !state.advantage) return;
+      const adv = state.advantage;
+      if (state.phase !== 'play') {
+        state.advantage = null;
+        return;
+      }
+      const tickId = state._physTickId || 0;
+      if (adv._lastTickId === tickId && tickId > 0) return;
+      adv._lastTickId = tickId;
+
+      const b = state.ball;
+      const atkDir = F.Actions.getAttackDir(state, adv.team);
+      adv.timer = Math.max(0, adv.timer - dt);
+
+      if (b.owner && b.owner.team === adv.team) {
+        adv.hadPossession = true;
+      }
+
+      // 1. Advantage FAILED: opposing team wins clean possession -> pull play back for original free kick!
+      const oppWonBall = !!(b.owner && b.owner.team !== adv.team);
+      const expiredWithoutControl = adv.timer <= 0 && !adv.hadPossession && (!b.owner || b.owner.team !== adv.team);
+      if (oppWonBall || expiredWithoutControl) {
+        const fd = adv.foulData;
+        state.advantage = null;
+        if (state.officials && state.officials.ref) {
+          state.officials.ref.advantageTimer = 0;
+          state.officials.ref.whistleTimer = 0.75;
+        }
+        // Remove the deferred card for this foul so pull-back foul handling won't double-book
+        if (Array.isArray(state.pendingCards) && fd && fd.offender) {
+          const idx = state.pendingCards.findIndex(c => c.player === fd.offender && c.fromAdvantage);
+          if (idx !== -1) state.pendingCards.splice(idx, 1);
+        }
+        if (state.overlay) {
+          state.overlay.addPopup('FOUL PULLED BACK!', fd.x, 2.55, fd.z, '#ffd147');
+        }
+        if (callbacks && typeof callbacks.onPullBackFoul === 'function') {
+          callbacks.onPullBackFoul(fd);
+        } else if (callbacks && typeof callbacks.onFoul === 'function' && fd) {
+          callbacks.onFoul(fd.offender, fd.victim, fd.severity, fd.reason, fd);
+        }
+        return;
+      }
+
+      // 2. Advantage SUCCEEDED: attacking team takes a shot, advances >12m forward, or holds possession through timer!
+      const gainedAttack = adv.hadPossession && ((b.x - adv.originX) * atkDir > 12.0);
+      const tookShot = !!(b.isShot && b.lastTouchTeam === adv.team);
+      if (tookShot || gainedAttack || (adv.timer <= 0 && adv.hadPossession)) {
+        const fd = adv.foulData;
+        state.advantage = null;
+        if (callbacks && typeof callbacks.onAdvantageComplete === 'function') {
+          callbacks.onAdvantageComplete(fd);
+        }
+      }
     },
 
     kickBall(state, player, vx, vy, vz, spinY = 0, isShot = false) {
@@ -8536,6 +9132,8 @@ window.FIFA = window.FIFA || {};
       b.spinY = spinY;
       b.isShot = isShot;
       b.inNet = false;
+      b.isBackpass = false;
+      b.backpassTeam = -1;
 
       if (b.lastTouchPlayer && b.lastTouchPlayer !== player && b.lastTouchTeam === player.team) {
         b.assistPlayer = b.lastTouchPlayer;
@@ -8545,16 +9143,30 @@ window.FIFA = window.FIFA || {};
       b.lastTouchPlayer = player;
       b.lastTouchTeam = player.team;
 
+      // Track IFAB double-touch kicker on set pieces (free kick, penalty, corner, kickoff, goal kick)
+      if (state.phase && state.phase !== 'play') {
+        const spType = (state.setPiece && state.setPiece.type) || state.phase;
+        state.lastSetPieceKicker = { player, type: spType, team: player.team, time: state.matchSeconds || 0 };
+      } else if (state.lastSetPieceKicker && state.lastSetPieceKicker.player !== player) {
+        state.lastSetPieceKicker = null;
+      }
+
       const speedMs = Math.hypot(vx, vy, vz);
+      const style = F.getPlayerStyle(player);
       if (isShot) {
         b.shotId = (b.shotId || 0) + 1;
         b.shotOrigin = { x: b.x, z: b.z };
         b.shotSpeedKmh = Math.round(speedMs * 3.6);
+        b.shotStyle = style;
+      } else {
+        b.shotStyle = null;
+        b.gkReadDelayBonus = 0;
       }
 
       player.animState = 'kick';
-      player.animTimer = 0.28;
-      player.kickCooldown = 0.24;
+      // 'flash' signature style gets rapid shot/pass release!
+      player.animTimer = style === 'flash' ? 0.21 : 0.28;
+      player.kickCooldown = style === 'flash' ? 0.18 : 0.24;
 
       // Audio & Turf Spray FX
       F.audio.kick(F.clamp(speedMs / 28, 0.22, 1.15));
@@ -8572,6 +9184,41 @@ window.FIFA = window.FIFA || {};
       // Attached to dribbling player's feet — OR held overhead between both hands during a Throw-In!
       if (b.owner) {
         const p = b.owner;
+
+        // 2026 IFAB Goalkeeper 6s/8s Hold Rule Tracking!
+        if (state.phase === 'play' && p.role === 'GK') {
+          state.gkHoldTimer = (state.gkHoldTimer || 0) + dt;
+          state.gkHoldWarning = state.gkHoldTimer >= 5.0;
+          if (state.gkHoldTimer >= 5.0 && !p._gkHoldWarned) {
+            p._gkHoldWarned = true;
+            if (state.overlay) state.overlay.addPopup('GK 8s WARNING!', p.x, 2.55, p.z, '#ffab00');
+          }
+          if (state.gkHoldTimer >= 8.0) {
+            state.gkHoldTimer = 0;
+            state.gkHoldWarning = false;
+            p._gkHoldWarned = false;
+            if (state.officials && state.officials.ref) state.officials.ref.whistleTimer = 0.85;
+            if (callbacks && typeof callbacks.onGkHoldViolation === 'function') {
+              callbacks.onGkHoldViolation(p);
+              return;
+            } else {
+              // IFAB 2026 default fallback: Corner kick awarded to attacking team!
+              if (state.overlay) state.overlay.addPopup('8s HOLD — CORNER!', p.x, 2.55, p.z, '#ff3b5c');
+              b.lastTouchTeam = p.team;
+              b.owner = null;
+              if (callbacks && callbacks.onOutOfBounds) {
+                const endX = Math.sign(p.x || (p.team === 0 ? -1 : 1)) * C.PITCH_HALF_L;
+                callbacks.onOutOfBounds('endline', endX, p.z >= 0 ? C.PITCH_HALF_W - 1 : -C.PITCH_HALF_W + 1);
+              }
+              return;
+            }
+          }
+        } else {
+          if (state.gkHoldTimer) state.gkHoldTimer = 0;
+          state.gkHoldWarning = false;
+          if (p._gkHoldWarned) p._gkHoldWarned = false;
+        }
+
         if (p.animState === 'throw_hold' || (p.animState === 'throw_in' && p.animTimer > 0.24)) {
           const sScale = 0.96 + ((p.id * 17) % 10) * 0.011;
           let fwdOff = 0.14 * sScale;
@@ -8589,8 +9236,9 @@ window.FIFA = window.FIFA || {};
         }
 
         const speed = Math.hypot(p.vx, p.vz);
-        let dribbleAhead = 0.68 + F.clamp(speed * 0.045, 0, 0.35);
-        let sideOsc = Math.sin(p.stridePhase) * (speed > 1.0 ? 0.16 : 0.04);
+        const pStyle = F.getPlayerStyle(p);
+        let dribbleAhead = (0.68 + F.clamp(speed * 0.045, 0, 0.35)) * (pStyle === 'silk' ? 0.90 : 1.0);
+        let sideOsc = Math.sin(p.stridePhase) * (speed > 1.0 ? (pStyle === 'silk' ? 0.13 : 0.16) : 0.04);
         let ballLift = 0;
 
         // 5-Star Skill Move Choreographed Ball Positioning!
@@ -8626,7 +9274,7 @@ window.FIFA = window.FIFA || {};
 
         const tx = p.x + Math.cos(p.angle) * dribbleAhead - Math.sin(p.angle) * sideOsc;
         const tz = p.z + Math.sin(p.angle) * dribbleAhead + Math.cos(p.angle) * sideOsc;
-        const k = Math.min(1, dt * 24);
+        const k = Math.min(1, dt * (pStyle === 'silk' ? 30 : 24));
         b.x = F.lerp(b.x, tx, k);
         b.z = F.lerp(b.z, tz, k);
         b.y = C.BALL_R + ballLift;
@@ -8650,6 +9298,10 @@ window.FIFA = window.FIFA || {};
         }
         return;
       }
+
+      // Reset GK hold timer whenever ball is free
+      if (state.gkHoldTimer) state.gkHoldTimer = 0;
+      state.gkHoldWarning = false;
 
       // Free-flight 3D Ball Physics with Magnus Curve!
       const speedH = Math.hypot(b.vx, b.vz);
@@ -8811,14 +9463,36 @@ window.FIFA = window.FIFA || {};
       }
     },
 
-    // Player-Ball interception, trapping, and goalkeeper saves
+    // Player-Ball interception, trapping, goalkeeper saves, wrongFoot guard & full IFAB foul/advantage rules
     resolvePlayerBall(state, dt, callbacks) {
       const b = state.ball;
       if (b.inNet) return;
 
+      // Keep dual-layer fatigue, wrongFoot timers & active Advantage window ticking cleanly
+      this.syncMatchPlayers(state, dt);
+      this.updateAdvantage(state, dt, callbacks);
+
+      const attachOffsideData = (claimer) => {
+        if (state.pendingPass && state.pendingPass.offsidePlayers && state.pendingPass.offsidePlayers.has(claimer)) {
+          const snap = (state.pendingPass.offsideSnapshots && state.pendingPass.offsideSnapshots.get(claimer))
+            || state.pendingPass.offsideSvgData || null;
+          if (snap) {
+            state.offsideSvgData = snap;
+            state.pendingPass.offsideSvgData = snap;
+          }
+          if (state.officials && Array.isArray(state.officials.linesmen)) {
+            const lm = state.officials.linesmen[claimer.x < 0 ? 0 : 1] || state.officials.linesmen[0];
+            if (lm) { lm.flagState = 'offside'; lm.flagTimer = 2.6; }
+          }
+          if (state.officials && state.officials.ref) {
+            state.officials.ref.whistleTimer = 0.75;
+          }
+        }
+      };
+
       for (let i = 0; i < state.players.length; i++) {
         const p = state.players[i];
-        if (p.hidden || p.stunTimer > 0) continue;
+        if (p.hidden || p.sentOff || p.stunTimer > 0) continue;
 
         const d = F.dist2D(p.x, p.z, b.x, b.z);
         const isGK = p.role === 'GK';
@@ -8834,10 +9508,64 @@ window.FIFA = window.FIFA || {};
         if (!b.owner) {
           if (b.pickupCooldown > 0 && b.lastTouchPlayer === p) continue;
 
+          // IFAB Illegal Double-Touch on Set Piece (free kick / penalty / corner / kickoff)
+          if (state.lastSetPieceKicker && state.phase === 'play') {
+            if (p === state.lastSetPieceKicker.player) {
+              const dtType = state.lastSetPieceKicker.type || 'set piece';
+              state.lastSetPieceKicker = null;
+              if (state.officials && state.officials.ref) state.officials.ref.whistleTimer = 0.75;
+              if (state.overlay) state.overlay.addPopup('DOUBLE TOUCH!', p.x, 2.5, p.z, '#ffab00');
+              if (callbacks && typeof callbacks.onDoubleTouch === 'function') {
+                callbacks.onDoubleTouch(p, dtType);
+                return;
+              } else if (callbacks && typeof callbacks.onFoul === 'function') {
+                const oppVic = state.players.find(o => o.team !== p.team && !o.hidden && !o.sentOff) || p;
+                const fd = {
+                  offender: p, victim: oppVic, offenderTeam: p.team, awardTeam: 1 - p.team,
+                  severity: 'minor', card: null, reason: `Illegal double-touch on ${dtType}`,
+                  tag: 'DOUBLE TOUCH', inBox: false, isDoubleTouch: true,
+                  x: F.clamp(p.x, -C.PITCH_HALF_L + 4, C.PITCH_HALF_L - 4),
+                  z: F.clamp(p.z, -C.PITCH_HALF_W + 3, C.PITCH_HALF_W - 3),
+                  minute: Math.floor((state.matchSeconds || 0) / 60) + 1
+                };
+                callbacks.onFoul(p, oppVic, 'minor', fd.reason, fd);
+                return;
+              }
+            } else {
+              state.lastSetPieceKicker = null;
+            }
+          }
+
           const ballSp = Math.hypot(b.vx, b.vy, b.vz);
+
+          // IFAB Law 12 Backpass rule: GK traps deliberate backpass with feet instead of illegal hand catch!
+          if (isGK && this.checkBackpass(state, p)) {
+            b.isBackpass = false;
+            b.backpassTeam = -1;
+            if ((isGKDiving || p.animState === 'gk_catch') && callbacks && typeof callbacks.onBackpassViolation === 'function') {
+              if (state.officials && state.officials.ref) state.officials.ref.whistleTimer = 0.80;
+              callbacks.onBackpassViolation(p);
+              return;
+            }
+            b.owner = p;
+            b.isShot = false;
+            b.lastTouchPlayer = p;
+            b.lastTouchTeam = p.team;
+            p.gkHoldTimer = 0.55;
+            p.animState = 'idle';
+            if (callbacks.onClaim) callbacks.onClaim(p);
+            return;
+          }
 
           // Goalkeeper Diving Save / Catch on fast shots!
           if (isGK && ballSp > 12 && b.lastTouchTeam !== p.team) {
+            // Populate exact GK IK Hand-to-Ball save target coordinates for 3D Renderer!
+            const faceSign = Math.cos(p.angle) >= 0 ? 1 : -1;
+            p.saveTargetX = b.x;
+            p.saveTargetY = F.clamp(b.y, 0.20, C.GOAL_H);
+            p.saveTargetZ = b.z;
+            p.saveTargetSide = (b.z >= p.z ? 1 : -1) * faceSign;
+
             // Only true rockets (>111 km/h) at extreme fingertip stretch or upper-90 slip past!
             const diff = F.DIFFICULTY[state.settings.difficulty] || F.DIFFICULTY.pro;
             const edgeStretch = d / reach;
@@ -8886,6 +9614,7 @@ window.FIFA = window.FIFA || {};
           if (b.y > 1.25 && ballSp > 10) {
             // If an offside player touches an aerial ball (header/chest), immediately flag FIFA Law 11 offside!
             if (state.pendingPass && state.pendingPass.offsidePlayers && state.pendingPass.offsidePlayers.has(p) && callbacks.onClaim) {
+              attachOffsideData(p);
               callbacks.onClaim(p);
               return;
             }
@@ -8897,6 +9626,7 @@ window.FIFA = window.FIFA || {};
             return;
           }
 
+          attachOffsideData(p);
           b.owner = p;
           b.isShot = false;
           if (b.lastTouchTeam !== p.team) {
@@ -8911,6 +9641,9 @@ window.FIFA = window.FIFA || {};
 
         // Dispossession / Tackle / Authentic FIFA Foul Detection against current ball owner!
         if (b.owner && b.owner !== p && b.owner.team !== p.team) {
+          // Wrong-footed defender CANNOT instantly reverse-tackle or magnet-steal!
+          if ((p.wrongFoot || 0) > 0) continue;
+
           const victim = b.owner;
           const isSlide = p.animState === 'slide';
           const isActiveTackle = isSlide || p.tackleActiveTimer > 0;
@@ -8921,7 +9654,7 @@ window.FIFA = window.FIFA || {};
 
           const distToVictim = F.dist2D(p.x, p.z, victim.x, victim.z);
           const victimSpeed = Math.hypot(victim.vx, victim.vz);
-          const tackleSpeed = Math.hypot(p.vx, p.vz);
+          const relSpeed = Math.hypot((p.vx || 0) - (victim.vx || 0), (p.vz || 0) - (victim.vz || 0));
           const isIdleVictim = victimSpeed < 1.35 && victim.skillTimer <= 0;
           const tackleRadius = isSlide ? 1.50 : (isActiveTackle ? 1.36 : (isIdleVictim ? 1.28 : 0.92));
 
@@ -8929,69 +9662,69 @@ window.FIFA = window.FIFA || {};
             const toVictimAngle = Math.atan2(victim.z - p.z, victim.x - p.x);
             const fromBehind = Math.abs(F.angleDiff(victim.angle, toVictimAngle)) < 1.10;
             const hitManBeforeBall = distToVictim + 0.16 < d;
-
-            // Helper: check DOGSO (Last defender denying clear goalscoring chance!)
-            const checkDOGSO = () => {
-              const victimAtk = F.Actions.getAttackDir(state, victim.team);
-              const distToGoal = Math.abs(victimAtk * C.PITCH_HALF_L - victim.x);
-              if (distToGoal > 34 || Math.abs(victim.z) > 22) return false;
-              let coverDefs = 0;
-              for (let k = 0; k < state.players.length; k++) {
-                const o = state.players[k];
-                if (o.team !== p.team || o === p || o.role === 'GK' || o.hidden || o.sentOff) continue;
-                if ((o.x * victimAtk) > (victim.x * victimAtk) + 0.8) coverDefs++;
-              }
-              return coverDefs === 0;
-            };
+            const ballFirst = d + 0.20 < distToVictim && !fromBehind;
 
             // 1. Reckless / Malicious Slide Tackle Foul Check!
             if (isSlide) {
-              const cleanBallFirst = d + 0.22 < distToVictim && !fromBehind;
-              const foulChance = fromBehind ? 0.86 : (hitManBeforeBall ? 0.68 : (cleanBallFirst ? 0.08 : 0.34));
+              const foulChance = fromBehind ? 0.86 : (hitManBeforeBall ? 0.68 : (ballFirst ? 0.08 : 0.34));
               if (Math.random() < foulChance) {
-                const isDogso = checkDOGSO();
-                let severity = 'yellow';
-                let reason = 'Reckless slide tackle';
-                if (isDogso) {
-                  severity = 'red';
-                  reason = 'Denial of obvious goalscoring opportunity (DOGSO)';
-                } else if (fromBehind && tackleSpeed > 7.6 && Math.random() < 0.45) {
-                  severity = 'red';
-                  reason = 'Malicious slide tackle from behind';
-                } else if (fromBehind) {
-                  severity = 'yellow';
-                  reason = 'Reckless slide tackle from behind';
-                } else if (!hitManBeforeBall && Math.random() < 0.42) {
-                  severity = 'minor';
-                  reason = 'Mistimed slide challenge';
+                const foulData = this.evaluateFoulGrading(state, p, victim, {
+                  ballFirst, fromBehind, relSpeed, isSlide: true, offBall: false, distBall: d
+                });
+                p.foulCount = foulData.foulCount;
+                p.foulsCommitted = foulData.foulCount;
+                p.tackleHitLock = 0.80;
+                p.tackleCooldown = 1.25;
+
+                // Evaluate IFAB Advantage before blowing whistle!
+                if (this.evaluateAdvantage(state, foulData)) {
+                  if (state.stats) state.stats[p.team].fouls++;
+                  return;
                 }
+
                 victim.animState = 'fallen';
                 victim.animDur = 1.1;
                 victim.animTimer = 1.1;
                 victim.stunTimer = 1.1;
-                p.tackleHitLock = 0.80;
-                p.tackleCooldown = 1.25;
-                if (callbacks.onFoul) callbacks.onFoul(p, victim, severity, reason);
+                if (state.officials && state.officials.ref) state.officials.ref.whistleTimer = 0.80;
+                if (callbacks.onFoul) callbacks.onFoul(p, victim, foulData.severity, foulData.reason, foulData);
                 return;
               }
             } else if (p.tackleActiveTimer > 0 && fromBehind && hitManBeforeBall && Math.random() < 0.34) {
               // 2. Mistimed Standing Lunge / Tactical Trip from Behind!
-              const isDogso = checkDOGSO();
-              const severity = isDogso ? 'red' : (victimSpeed > 5.8 ? 'yellow' : 'minor');
-              const reason = isDogso ? 'Denial of goalscoring opportunity' : (severity === 'yellow' ? 'Tactical trip stopping counter-attack' : 'Tripping foul from behind');
+              const foulData = this.evaluateFoulGrading(state, p, victim, {
+                ballFirst: false, fromBehind: true, relSpeed, isSlide: false, offBall: false, distBall: d
+              });
+              p.foulCount = foulData.foulCount;
+              p.foulsCommitted = foulData.foulCount;
+              p.tackleHitLock = 0.65;
+              p.tackleCooldown = 0.85;
+
+              if (this.evaluateAdvantage(state, foulData)) {
+                if (state.stats) state.stats[p.team].fouls++;
+                return;
+              }
+
               victim.animState = 'fallen';
               victim.animDur = 0.95;
               victim.animTimer = 0.95;
               victim.stunTimer = 0.95;
-              p.tackleHitLock = 0.65;
-              p.tackleCooldown = 0.85;
-              if (callbacks.onFoul) callbacks.onFoul(p, victim, severity, reason);
+              if (state.officials && state.officials.ref) state.officials.ref.whistleTimer = 0.75;
+              if (callbacks.onFoul) callbacks.onFoul(p, victim, foulData.severity, foulData.reason, foulData);
               return;
             }
 
+            // Dual-Layer Energy impacts tackle duel win-rate (fresh 60'+ subs decisively overpower fatigued legs!)
+            const defEnergy = F.getPlayerEnergy(p);
+            const vicEnergy = F.getPlayerEnergy(victim);
+            const defEnergyMul = F.lerp(0.76, 1.03, (defEnergy - 0.19) / 0.81);
+            const vicEnergyMul = F.lerp(0.78, 1.03, (vicEnergy - 0.19) / 0.81);
+            const vicStyle = F.getPlayerStyle(victim);
+            const styleShield = vicStyle === 'power' ? 0.06 : (vicStyle === 'silk' ? 0.04 : 0);
+
             const idlePenalty = isIdleVictim ? 0.58 : 0.0;
-            const defScore = (p.def / 100) + (isSlide ? 0.44 : (isActiveTackle ? 0.36 : 0.10)) + idlePenalty + Math.random() * 0.26;
-            const driScore = (victim.dri / 100) + (victim.skillTimer > 0 ? 0.45 : 0) + Math.random() * 0.22;
+            const defScore = ((p.def / 100) * defEnergyMul) + (isSlide ? 0.44 : (isActiveTackle ? 0.36 : 0.10)) + idlePenalty + Math.random() * 0.26;
+            const driScore = ((victim.dri / 100) * vicEnergyMul) + styleShield + (victim.skillTimer > 0 ? 0.45 : 0) + Math.random() * 0.22;
 
             if (defScore > driScore) {
               // Clean tackle won — immediately secure ball cleanly!
@@ -8999,6 +9732,7 @@ window.FIFA = window.FIFA || {};
               b.lastTouchPlayer = p;
               b.lastTouchTeam = p.team;
               b.assistPlayer = null;
+              state.lastSetPieceKicker = null;
               victim.stunTimer = isSlide ? 0.65 : 0.48;
               p.tackleHitLock = 0.65;
               p.tackleCooldown = 0.60;
@@ -9032,19 +9766,26 @@ window.FIFA = window.FIFA || {};
             if (dv < 1.18) {
               const toV = Math.atan2(v.z - p.z, v.x - p.x);
               const fromBehind = Math.abs(F.angleDiff(v.angle, toV)) < 1.18;
-              const sp = Math.hypot(p.vx, p.vz);
-              const offBallViolent = distBall > 4.8 || (fromBehind && sp > 7.2);
-              const severity = offBallViolent ? 'red' : 'yellow';
-              const reason = distBall > 4.8
-                ? 'Violent off-the-ball slide tackle'
-                : (fromBehind ? 'Serious late foul from behind' : 'Late reckless slide tackle');
+              const relSpeed = Math.hypot((p.vx || 0) - (v.vx || 0), (p.vz || 0) - (v.vz || 0));
+              const foulData = this.evaluateFoulGrading(state, p, v, {
+                ballFirst: false, fromBehind, relSpeed, isSlide: true, offBall: true, distBall
+              });
+              p.foulCount = foulData.foulCount;
+              p.foulsCommitted = foulData.foulCount;
               v.animState = 'fallen';
               v.animDur = 1.15;
               v.animTimer = 1.15;
               v.stunTimer = 1.15;
               p.tackleHitLock = 0.90;
               p.tackleCooldown = 1.30;
-              callbacks.onFoul(p, v, severity, reason);
+
+              // Classic late foul after pass released: play Advantage if passer's team kept attacking!
+              if (this.evaluateAdvantage(state, foulData)) {
+                if (state.stats) state.stats[p.team].fouls++;
+                return;
+              }
+              if (state.officials && state.officials.ref) state.officials.ref.whistleTimer = 0.85;
+              callbacks.onFoul(p, v, foulData.severity, foulData.reason, foulData);
               return;
             }
           }
@@ -9094,7 +9835,7 @@ window.FIFA = window.FIFA || {};
 
   const C = F.CFG;
 
-  // --- UNIFIED KEYBOARD + GAMEPAD INPUT MANAGER ---
+  // --- UNIFIED KEYBOARD + GAMEPAD INPUT MANAGER (WITH TRAP 3 GUARDRAILS) ---
   class InputManager {
     constructor() {
       this.keys = new Set();
@@ -9102,12 +9843,42 @@ window.FIFA = window.FIFA || {};
       this.justReleased = new Set();
       this.prevPadBtns = [];
       this.padConnected = false;
+      this.lastPlayInputAt = 0;
+
+      const isTextInput = (el) => {
+        if (!el) return false;
+        const tag = (el.tagName || '').toUpperCase();
+        return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || !!el.isContentEditable;
+      };
+
+      this._isTextInput = isTextInput;
 
       window.addEventListener('keydown', (e) => {
+        // Trap 3 Guardrail: Never intercept keys while typing in inputs, textareas, selects, or editable fields!
+        if (isTextInput(e.target) || isTextInput(document.activeElement)) return;
+
         const code = e.code;
-        if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(code)) {
+        const nonGameModal = this.isNonGameplayModalOpen();
+        const pauseOpen = this.isPauseOpen();
+
+        if (!nonGameModal && ['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(code)) {
           e.preventDefault();
         }
+
+        // Prevent Space/Enter from re-clicking a previously focused HUD button during live match play!
+        if (!nonGameModal && !pauseOpen && (code === 'Space' || code === 'Enter')) {
+          const active = document.activeElement;
+          if (active && active.tagName === 'BUTTON') active.blur();
+        }
+
+        // Ignore gameplay & management shortcuts while non-gameplay modals (Menu, My Club, Cup, Full-Time Stats, Replay Theater) are active
+        if (nonGameModal && code !== 'Escape') return;
+
+        // Track recent open-play keystrokes to block accidental fat-finger KeyB triggers next to Space/V!
+        if (['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','ShiftLeft','ShiftRight','KeyJ','KeyK','KeyL','KeyI','KeyE','KeyV'].includes(code)) {
+          this.lastPlayInputAt = performance.now();
+        }
+
         if (!this.keys.has(code)) this.justPressed.add(code);
         this.keys.add(code);
         F.audio.init();
@@ -9121,6 +9892,8 @@ window.FIFA = window.FIFA || {};
 
       window.addEventListener('blur', () => {
         this.keys.clear();
+        this.justPressed.clear();
+        this.justReleased.clear();
       });
 
       window.addEventListener('gamepadconnected', () => {
@@ -9135,45 +9908,81 @@ window.FIFA = window.FIFA || {};
       });
     }
 
-    poll() {
-      let mx = 0, mz = 0;
-      if (this.keys.has('KeyA') || this.keys.has('ArrowLeft'))  mx -= 1;
-      if (this.keys.has('KeyD') || this.keys.has('ArrowRight')) mx += 1;
-      if (this.keys.has('KeyW') || this.keys.has('ArrowUp'))    mz -= 1;
-      if (this.keys.has('KeyS') || this.keys.has('ArrowDown'))  mz += 1;
+    isNonGameplayModalOpen() {
+      const blockingIds = ['menuScreen', 'clubScreen', 'cupScreen', 'statsScreen', 'replayTheater', 'replayModal'];
+      for (let i = 0; i < blockingIds.length; i++) {
+        const el = document.getElementById(blockingIds[i]);
+        if (el && el.classList.contains('active')) return true;
+      }
+      return false;
+    }
 
+    isPauseOpen() {
+      const el = document.getElementById('pauseScreen');
+      return !!(el && el.classList.contains('active'));
+    }
+
+    poll(state = null) {
+      const typing = this._isTextInput(document.activeElement);
+      const nonGameModal = this.isNonGameplayModalOpen();
+      const pauseOpen = this.isPauseOpen();
+
+      let mx = 0, mz = 0;
+      if (!typing && !nonGameModal) {
+        if (this.keys.has('KeyA') || this.keys.has('ArrowLeft'))  mx -= 1;
+        if (this.keys.has('KeyD') || this.keys.has('ArrowRight')) mx += 1;
+        if (this.keys.has('KeyW') || this.keys.has('ArrowUp'))    mz -= 1;
+        if (this.keys.has('KeyS') || this.keys.has('ArrowDown'))  mz += 1;
+      }
+
+      const activeControlsHeld =
+        mx !== 0 || mz !== 0 ||
+        this.keys.has('ShiftLeft') || this.keys.has('ShiftRight') ||
+        this.keys.has('Space') || this.keys.has('KeyK') ||
+        this.keys.has('KeyJ') || this.keys.has('KeyZ') ||
+        this.keys.has('KeyI') || this.keys.has('KeyC') ||
+        this.keys.has('KeyL') || this.keys.has('KeyX') ||
+        this.keys.has('KeyE') || this.keys.has('KeyQ');
+
+      // Trap 3: Guard management shortcut KeyB against accidental triggers during active play / typing / modals!
+      const rawSubsDown = !typing && !nonGameModal && this.justPressed.has('KeyB');
+      const liveOpenPlay = state ? (state.mode === 'match' && state.phase === 'play') : false;
+      const recentlyActivePlay = (performance.now() - this.lastPlayInputAt) < 420;
+      const safeSubsDown = rawSubsDown && (pauseOpen || (!liveOpenPlay && !activeControlsHeld && !recentlyActivePlay));
+
+      const blocked = typing || nonGameModal;
       const out = {
         mx, mz,
-        sprint:  this.keys.has('ShiftLeft') || this.keys.has('ShiftRight'),
-        finesse: this.keys.has('KeyE') || this.keys.has('KeyQ'),
-        passHold:    this.keys.has('KeyJ') || this.keys.has('KeyZ'),
-        throughHold: this.keys.has('KeyI') || this.keys.has('KeyC'),
-        crossHold:   this.keys.has('KeyL') || this.keys.has('KeyX'),
-        shootHold:   this.keys.has('Space') || this.keys.has('KeyK'),
+        sprint:  !blocked && (this.keys.has('ShiftLeft') || this.keys.has('ShiftRight')),
+        finesse: !blocked && (this.keys.has('KeyE') || this.keys.has('KeyQ')),
+        passHold:    !blocked && (this.keys.has('KeyJ') || this.keys.has('KeyZ')),
+        throughHold: !blocked && (this.keys.has('KeyI') || this.keys.has('KeyC')),
+        crossHold:   !blocked && (this.keys.has('KeyL') || this.keys.has('KeyX')),
+        shootHold:   !blocked && (this.keys.has('Space') || this.keys.has('KeyK')),
 
-        passDown:    this.justPressed.has('KeyJ') || this.justPressed.has('KeyZ'),
-        throughDown: this.justPressed.has('KeyI') || this.justPressed.has('KeyC'),
-        crossDown:   this.justPressed.has('KeyL') || this.justPressed.has('KeyX'),
-        shootDown:   this.justPressed.has('Space') || this.justPressed.has('KeyK'),
-        skillDown:     this.justPressed.has('KeyE') || this.justPressed.has('KeyQ'),
-        skillRoulette: this.justPressed.has('KeyR'),
-        skillRainbow:  this.justPressed.has('KeyF'),
-        skillElastico: this.justPressed.has('KeyT'),
-        skillHeel:     this.justPressed.has('KeyG'),
-        skillCruyff:   this.justPressed.has('KeyU'),
-        switchDown:    this.justPressed.has('Tab') || this.justPressed.has('KeyQ'),
+        passDown:    !blocked && (this.justPressed.has('KeyJ') || this.justPressed.has('KeyZ')),
+        throughDown: !blocked && (this.justPressed.has('KeyI') || this.justPressed.has('KeyC')),
+        crossDown:   !blocked && (this.justPressed.has('KeyL') || this.justPressed.has('KeyX')),
+        shootDown:   !blocked && (this.justPressed.has('Space') || this.justPressed.has('KeyK')),
+        skillDown:     !blocked && (this.justPressed.has('KeyE') || this.justPressed.has('KeyQ')),
+        skillRoulette: !blocked && this.justPressed.has('KeyR'),
+        skillRainbow:  !blocked && this.justPressed.has('KeyF'),
+        skillElastico: !blocked && this.justPressed.has('KeyT'),
+        skillHeel:     !blocked && this.justPressed.has('KeyG'),
+        skillCruyff:   !blocked && this.justPressed.has('KeyU'),
+        switchDown:    !blocked && (this.justPressed.has('Tab') || this.justPressed.has('KeyQ')),
 
-        passUp:      this.justReleased.has('KeyJ') || this.justReleased.has('KeyZ'),
-        throughUp:   this.justReleased.has('KeyI') || this.justReleased.has('KeyC'),
-        crossUp:     this.justReleased.has('KeyL') || this.justReleased.has('KeyX'),
-        shootUp:     this.justReleased.has('Space') || this.justReleased.has('KeyK'),
+        passUp:      !blocked && (this.justReleased.has('KeyJ') || this.justReleased.has('KeyZ')),
+        throughUp:   !blocked && (this.justReleased.has('KeyI') || this.justReleased.has('KeyC')),
+        crossUp:     !blocked && (this.justReleased.has('KeyL') || this.justReleased.has('KeyX')),
+        shootUp:     !blocked && (this.justReleased.has('Space') || this.justReleased.has('KeyK')),
 
-        pauseDown:   this.justPressed.has('Escape') || this.justPressed.has('KeyP'),
-        subsDown:    this.justPressed.has('KeyB'),
-        camDown:     this.justPressed.has('KeyV'),
-        ment1:       this.justPressed.has('Digit1'),
-        ment2:       this.justPressed.has('Digit2'),
-        ment3:       this.justPressed.has('Digit3')
+        pauseDown:   !typing && (this.justPressed.has('Escape') || (!nonGameModal && this.justPressed.has('KeyP'))),
+        subsDown:    safeSubsDown,
+        camDown:     !blocked && !pauseOpen && this.justPressed.has('KeyV'),
+        ment1:       !blocked && !pauseOpen && this.justPressed.has('Digit1'),
+        ment2:       !blocked && !pauseOpen && this.justPressed.has('Digit2'),
+        ment3:       !blocked && !pauseOpen && this.justPressed.has('Digit3')
       };
 
       // Poll Standard Gamepad API (Xbox / PlayStation / Generic)
@@ -9222,6 +10031,57 @@ window.FIFA = window.FIFA || {};
   }
 
   F.InputManager = InputManager;
+
+  // Helper: Build Rich 2D Tactical SVG Offside Snapshot for Law 11 Offside Checks!
+  function buildOffsideSnapshot(state, passer, atkDir, primaryTarget = null) {
+    const opps = state.players
+      .filter(o => o.team !== passer.team && !o.hidden && !o.sentOff)
+      .sort((a, b) => (b.x * atkDir) - (a.x * atkDir));
+    const secondLastDef = opps[1] || opps[0] || null;
+    const secondLastX = secondLastDef ? (secondLastDef.x * atkDir) : C.PITCH_HALF_L;
+    const offsideLine = Math.max(0, state.ball.x * atkDir, secondLastX);
+    const offsideLineWorldX = offsideLine * atkDir;
+
+    const flagged = new Set();
+    const offsideSnapshots = new Map();
+    const minute = Math.floor((state.matchSeconds || 0) / 60) + 1;
+    let defaultSvgData = null;
+
+    for (let i = 0; i < state.players.length; i++) {
+      const mate = state.players[i];
+      if (mate.team !== passer.team || mate === passer || mate.role === 'GK' || mate.hidden || mate.sentOff) continue;
+      if ((mate.x * atkDir) > offsideLine + 0.25) {
+        flagged.add(mate);
+        const marginMeters = Math.max(0.05, Number(((mate.x * atkDir) - offsideLine).toFixed(2)));
+        const snap = {
+          attackerName: mate.name,
+          attackerNum: mate.num,
+          attackerX: mate.x,
+          attackerZ: mate.z,
+          defenderName: secondLastDef ? secondLastDef.name : 'LAST DEF',
+          defenderNum: secondLastDef ? secondLastDef.num : 4,
+          defenderX: secondLastDef ? secondLastDef.x : offsideLineWorldX,
+          defenderZ: secondLastDef ? secondLastDef.z : 0,
+          offsideLineX: offsideLineWorldX,
+          ballX: state.ball.x,
+          ballZ: state.ball.z,
+          marginMeters,
+          atkDir,
+          team: passer.team,
+          minute
+        };
+        offsideSnapshots.set(mate, snap);
+        if (!defaultSvgData || mate === primaryTarget) defaultSvgData = snap;
+      }
+    }
+
+    return {
+      offsidePlayers: flagged.size > 0 ? flagged : null,
+      offsideLineX: offsideLineWorldX,
+      offsideSnapshots: flagged.size > 0 ? offsideSnapshots : null,
+      offsideSvgData: defaultSvgData
+    };
+  }
 
   // --- PLAYER & ACTION MECHANICS ---
   F.Actions = {
@@ -9276,6 +10136,8 @@ window.FIFA = window.FIFA || {};
       const pwr = F.clamp(power, 0.12, 1.0);
       const target = F.Actions.findBestPassTarget(state, p, dirX, dirZ, isThrough, pwr);
       const atkDir = F.Actions.getAttackDir(state, p.team);
+      const pStyle = F.getPlayerStyle(p);
+      const pEnergy = F.getPlayerEnergy(p);
 
       let tx, tz;
       if (target) {
@@ -9296,9 +10158,10 @@ window.FIFA = window.FIFA || {};
       const nx = dx / dist, nz = dz / dist;
       p.angle = Math.atan2(nz, nx);
 
-      // Passing accuracy based on PAS rating
+      // Passing accuracy based on PAS rating & dual-layer fatigue energy
       const diff = F.DIFFICULTY[state.settings.difficulty] || F.DIFFICULTY.pro;
-      const errScale = p.team === 0 ? (1 - p.pas / 118) * 0.04 : diff.passErr * (1.2 - p.pas / 120);
+      const energyErrMul = pEnergy < 0.80 ? F.lerp(1.30, 1.0, (pEnergy - 0.19) / 0.61) : 1.0;
+      const errScale = (p.team === 0 ? (1 - p.pas / 118) * 0.04 : diff.passErr * (1.2 - p.pas / 120)) * energyErrMul;
       const angErr = (Math.random() - 0.5) * errScale;
       const ca = Math.cos(angErr), sa = Math.sin(angErr);
       const rx = nx * ca - nz * sa;
@@ -9311,7 +10174,7 @@ window.FIFA = window.FIFA || {};
         // Lofted long ball / diagonal switch / whipped cross (reaches 55-68m on full charge!)
         speed = F.clamp((15.5 + pwr * 19.5 + dist * 0.16) * pasBoost, 17, 38);
         vy = F.clamp(6.4 + pwr * 8.2 + dist * 0.085, 6.8, 15.8);
-        spinY = (p.z > 0 ? -1 : 1) * (4.5 + pwr * 3.5);
+        spinY = (p.z > 0 ? -1 : 1) * (4.5 + pwr * 3.5) * (pStyle === 'curve' ? 1.25 : 1.0);
       } else if (isThrough) {
         // Incisive ground or lofted splitting through-ball
         speed = F.clamp((18.0 + pwr * 21.5 + dist * 0.18) * pasBoost, 18.5, 41);
@@ -9325,32 +10188,30 @@ window.FIFA = window.FIFA || {};
         }
       }
 
-      // Full FIFA Law 11 Offside Snapshot on ALL open-play passes (checks EVERY teammate, not just primary target!)
-      let offsidePlayers = null;
-      let offsideLineWorldX = 0;
+      // Full FIFA Law 11 Offside Snapshot + Rich 2D SVG Diagram Data!
+      let offData = { offsidePlayers: null, offsideLineX: 0, offsideSnapshots: null, offsideSvgData: null };
       if (state.phase === 'play') {
-        const oppXs = state.players
-          .filter(o => o.team !== p.team && !o.hidden && !o.sentOff)
-          .map(o => o.x * atkDir)
-          .sort((a, b) => b - a);
-        const secondLast = oppXs.length >= 2 ? oppXs[1] : C.PITCH_HALF_L;
-        const offsideLine = Math.max(0, state.ball.x * atkDir, secondLast);
-        offsideLineWorldX = offsideLine * atkDir;
-        const flagged = new Set();
-        for (let i = 0; i < state.players.length; i++) {
-          const mate = state.players[i];
-          if (mate.team !== p.team || mate === p || mate.role === 'GK' || mate.hidden || mate.sentOff) continue;
-          if ((mate.x * atkDir) > offsideLine + 0.25) {
-            flagged.add(mate);
-          }
-        }
-        if (flagged.size > 0) offsidePlayers = flagged;
+        offData = buildOffsideSnapshot(state, p, atkDir, target);
       }
 
+      const isBackpass = !!(p.role !== 'GK' && target && target.role === 'GK' && target.team === p.team && !isCross);
       if (state.stats) state.stats[p.team].passesAttempted++;
-      state.pendingPass = { team: p.team, target, offsidePlayers, offsideLineX: offsideLineWorldX, atkDir };
+      state.pendingPass = {
+        team: p.team,
+        target,
+        offsidePlayers: offData.offsidePlayers,
+        offsideLineX: offData.offsideLineX,
+        offsideSnapshots: offData.offsideSnapshots,
+        offsideSvgData: offData.offsideSvgData,
+        isBackpass,
+        atkDir
+      };
 
       F.Physics.kickBall(state, p, rx * speed, vy, rz * speed, spinY, false);
+      if (isBackpass) {
+        state.ball.isBackpass = true;
+        state.ball.backpassTeam = p.team;
+      }
 
       // Immediately switch user to the target receiver for responsive tiki-taka!
       if (p.team === 0 && target && target.role !== 'GK' && !target.sentOff) {
@@ -9400,9 +10261,13 @@ window.FIFA = window.FIFA || {};
       b.spinY = 0;
       b.isShot = false;
       b.inNet = false;
+      b.isBackpass = false;
+      b.backpassTeam = -1;
       b.assistPlayer = null;
       b.lastTouchPlayer = p;
       b.lastTouchTeam = p.team;
+
+      state.lastSetPieceKicker = { player: p, type: 'throwin', team: p.team, time: state.matchSeconds || 0 };
 
       p.animState = 'throw_in';
       p.animTimer = 0.48;
@@ -9424,6 +10289,9 @@ window.FIFA = window.FIFA || {};
       const atkDir = F.Actions.getAttackDir(state, p.team);
       const goalX = atkDir * C.PITCH_HALF_L;
       const dist = Math.hypot(goalX - p.x, p.z);
+      const style = F.getPlayerStyle(p);
+      const styleCfg = F.getStarStyleConfig(p);
+      const pEnergy = F.getPlayerEnergy(p);
 
       // Aim corner selection blended with stick input!
       let aimZ = 0;
@@ -9448,9 +10316,14 @@ window.FIFA = window.FIFA || {};
 
       const diff = F.DIFFICULTY[state.settings.difficulty] || F.DIFFICULTY.pro;
       const statFactor = (100 - p.sho) * 0.008;
-      let spreadZ = p.team === 0
+      // Dual-Layer Fatigue: low long-term energy noticeably degrades shot precision!
+      const fatigueSpreadMul = pEnergy < 0.82 ? F.lerp(1.48, 1.0, (pEnergy - 0.19) / 0.63) : 1.0;
+      const fatiguePowerMul = F.lerp(0.90, 1.0, (pEnergy - 0.19) / 0.81);
+
+      let spreadZ = (p.team === 0
         ? (isGreenTimed ? 0.14 : (0.58 + statFactor * 4))
-        : (diff.shotErr * 10 + statFactor * 4);
+        : (diff.shotErr * 10 + statFactor * 4)) * fatigueSpreadMul;
+      if (style === 'silk') spreadZ *= 0.86; // Velvet close-control surgical placement!
       if (isOvercharged) spreadZ *= 2.0;
       if (dist > 32) spreadZ *= 1.85; // Realistic accuracy drop on 35m+ hail-Mary long shots!
 
@@ -9460,20 +10333,34 @@ window.FIFA = window.FIFA || {};
       const nx = dx / d, nz = dz / d;
       p.angle = Math.atan2(nz, nx);
 
-      // Realistic pro shot velocity (~85–134 km/h) & trajectory elevation
+      // Realistic pro shot velocity (~85–138 km/h) & Star Style trajectory profiles!
       const baseSpeed = finesse ? (21.5 + power * 10.0) : (23.0 + power * 12.2);
-      const speed = baseSpeed * (0.92 + (p.sho / 100) * 0.14) * (isGreenTimed ? 1.06 : 1.0);
+      const speed = baseSpeed * (0.92 + (p.sho / 100) * 0.14) * styleCfg.shotPower * fatiguePowerMul * (isGreenTimed ? 1.06 : 1.0);
       let vy = finesse
         ? F.clamp(3.6 + power * 5.0 + dist * 0.055, 3.2, 9.8)
         : F.clamp(1.8 + power * 6.5 + dist * 0.05, 1.6, 11.8);
+      if (style === 'power' && !finesse) vy *= 0.91; // Heavy dipping thunderbolt!
       if (isOvercharged) vy += 3.8; // Skied over the bar!
 
-      // Finesse Magnus Curve bends into far corner!
+      // Finesse & Star-Style Magnus Curve bends dramatically into far corner!
       let spinY = 0;
+      const curveSign = (targetZ > p.z ? 1 : -1) * -atkDir;
       if (finesse) {
-        const curveSign = (targetZ > p.z ? 1 : -1) * -atkDir;
-        spinY = curveSign * (8.5 + power * 5.0);
+        spinY = curveSign * (8.5 + power * 5.0) * styleCfg.shotCurve;
+      } else if (style === 'curve') {
+        // Signature 'curve' stars whip natural Magnus bend even on driven strikes!
+        spinY = curveSign * (3.6 + power * 2.6);
       }
+
+      // Compute Signature Star GK Reaction Delay (`readDelay`: 0.04..0.09s for top stars!)
+      const ovrScale = F.clamp(((p.ovr || 80) - 76) / 16, 0.35, 1.0);
+      const rawDelay = styleCfg.readDelay * ovrScale
+        + (finesse && style === 'curve' ? 0.015 : 0)
+        + (style === 'power' && power > 0.70 ? 0.012 : 0)
+        + (style === 'flash' ? 0.010 : 0);
+      const gkReadDelayBonus = ((p.ovr || 80) >= 82 || isGreenTimed)
+        ? F.clamp(rawDelay, 0.04, 0.09)
+        : F.clamp(rawDelay * 0.65, 0.015, 0.045);
 
       // Record stats & xG
       let shotXg = 0.1;
@@ -9489,44 +10376,52 @@ window.FIFA = window.FIFA || {};
       state.lastShotPlayer = p;
       state.lastShotXG = shotXg;
 
-      // FIFA Law 11: Snapshot offside teammates on shot too (catches offside tap-ins from GK/post rebounds!)
+      // FIFA Law 11: Snapshot offside teammates + SVG data on shot (catches offside tap-ins from GK/post rebounds!)
       if (state.phase === 'play') {
-        const oppXs = state.players
-          .filter(o => o.team !== p.team && !o.hidden && !o.sentOff)
-          .map(o => o.x * atkDir)
-          .sort((a, b) => b - a);
-        const secondLast = oppXs.length >= 2 ? oppXs[1] : C.PITCH_HALF_L;
-        const offsideLine = Math.max(0, state.ball.x * atkDir, secondLast);
-        const flagged = new Set();
-        for (let i = 0; i < state.players.length; i++) {
-          const mate = state.players[i];
-          if (mate.team !== p.team || mate === p || mate.role === 'GK' || mate.hidden || mate.sentOff) continue;
-          if ((mate.x * atkDir) > offsideLine + 0.25) flagged.add(mate);
-        }
-        state.pendingPass = flagged.size > 0
-          ? { team: p.team, target: null, offsidePlayers: flagged, offsideLineX: offsideLine * atkDir, atkDir }
+        const offData = buildOffsideSnapshot(state, p, atkDir, null);
+        state.pendingPass = offData.offsidePlayers
+          ? {
+              team: p.team,
+              target: null,
+              offsidePlayers: offData.offsidePlayers,
+              offsideLineX: offData.offsideLineX,
+              offsideSnapshots: offData.offsideSnapshots,
+              offsideSvgData: offData.offsideSvgData,
+              atkDir
+            }
           : null;
       }
 
       // Visual feedback popups
       if (state.overlay && p.team === 0) {
         if (isGreenTimed) state.overlay.addPopup('GREEN TIMED!', p.x, 2.4, p.z, '#00e676');
+        else if (finesse && style === 'curve') state.overlay.addPopup('WHIPPED CURVE!', p.x, 2.4, p.z, '#c084fc');
         else if (finesse) state.overlay.addPopup('FINESSE!', p.x, 2.4, p.z, '#00d4ff');
+        else if (style === 'power' && power > 0.72) state.overlay.addPopup('THUNDERBOLT!', p.x, 2.4, p.z, '#ff5252');
       }
 
-      // If Finesse, offset initial horizontal angle slightly wide so Magnus curve bends back in!
-      const curveOffset = finesse ? -Math.sign(spinY) * 0.11 : 0;
+      // If Finesse or natural curve, offset initial horizontal angle slightly wide so Magnus curve bends back in!
+      const curveOffset = Math.abs(spinY) > 1.5 ? -Math.sign(spinY) * F.clamp(Math.abs(spinY) * 0.010, 0.03, 0.15) : 0;
       const ca = Math.cos(curveOffset), sa = Math.sin(curveOffset);
       const vx = (nx * ca - nz * sa) * speed;
       const vz = (nx * sa + nz * ca) * speed;
 
       F.Physics.kickBall(state, p, vx, vy, vz, spinY, true);
+      state.ball.gkReadDelayBonus = gkReadDelayBonus;
+      state.ball.shotStyle = style;
       F.audio.setCrowdExcitement(0.82);
     },
 
-    // 6 SIGNATURE 5-STAR FIFA SKILL MOVES (Step-Over, 360° Roulette, Rainbow Flick, Elastico, Heel-to-Heel, Cruyff Turn!)
+    // 6 SIGNATURE 5-STAR FIFA SKILL MOVES + WRONG-FOOT DEFENDER STUN + 4 SIGNATURE STAR STYLES!
     executeSkillMove(state, p, requested = 'auto', dirX = 0, dirZ = 0) {
-      if (p.skillCooldown > 0 || p.stamina < 8 || p.stunTimer > 0) return;
+      const isPct = (p.maxStamina == null || p.maxStamina > 1.5);
+      const minStam = isPct ? 8 : 0.08;
+      if (p.skillCooldown > 0 || (p.stamina ?? 0) < minStam || p.stunTimer > 0) return;
+
+      const style = F.getPlayerStyle(p);
+      const styleCfg = F.getStarStyleConfig(p);
+      const pEnergy = F.getPlayerEnergy(p);
+      const preMoveAngle = p.angle;
 
       // Determine smart contextual skill if 'auto' (KeyE) was tapped!
       let move = requested;
@@ -9534,7 +10429,7 @@ window.FIFA = window.FIFA || {};
       const inputAng = hasDir ? Math.atan2(dirZ, dirX) : p.angle;
       const angDelta = hasDir ? F.angleDiff(p.angle, inputAng) : 0;
 
-      // Find nearest closing opponent to inform smart skill choice & Ankle-Breaker stuns!
+      // Find nearest closing opponent to inform smart skill choice & Wrong-Foot Stuns!
       let nearestOpp = null, nearestDist = 99;
       for (let i = 0; i < state.players.length; i++) {
         const o = state.players[i];
@@ -9549,11 +10444,11 @@ window.FIFA = window.FIFA || {};
         } else if (hasDir && Math.abs(angDelta) > 0.72) {
           move = 'elastico'; // Sharp lateral stick -> Ronaldinho Elastico!
         } else if (nearestOpp && nearestDist < 3.4) {
-          const cycle = ['roulette', 'stepover', 'elastico', 'rainbow'];
+          const cycle = styleCfg.preferredMoves || ['roulette', 'stepover', 'elastico', 'rainbow'];
           move = cycle[(p.skillCycle || 0) % cycle.length];
           p.skillCycle = (p.skillCycle || 0) + 1;
         } else {
-          move = (Math.hypot(p.vx, p.vz) > 7.5 && Math.random() < 0.45) ? 'heel' : 'stepover';
+          move = (style === 'flash' || (Math.hypot(p.vx, p.vz) > 7.5 && Math.random() < 0.45)) ? 'heel' : (style === 'silk' ? 'roulette' : 'stepover');
         }
       }
 
@@ -9566,13 +10461,14 @@ window.FIFA = window.FIFA || {};
       if (sideDir === 0) sideDir = Math.random() < 0.5 ? 1 : -1;
       p.skillDir = sideDir;
 
-      const driScale = 0.88 + (p.dri / 100) * 0.22;
-      let label = 'STEP-OVER!', color = '#ffd147', dur = 0.46, cd = 0.90, stamCost = 7, stunRange = 2.4, stunDur = 0.45;
+      const energySkillMul = F.lerp(0.84, 1.0, (pEnergy - 0.19) / 0.81);
+      const driScale = (0.88 + (p.dri / 100) * 0.22) * styleCfg.skillSpeed * energySkillMul;
+      let label = 'STEP-OVER!', color = '#ffd147', dur = 0.46, cd = 0.90, stamCost = 7;
       let sparkCol = [1.0, 0.84, 0.22];
 
       if (move === 'roulette') {
-        // 360° Marseille Roulette Spin!
-        label = '360° ROULETTE!'; color = '#00e5ff'; dur = 0.54; cd = 1.05; stamCost = 9; stunRange = 2.7; stunDur = 0.62;
+        label = style === 'silk' ? 'SILK ROULETTE!' : '360° ROULETTE!';
+        color = '#00e5ff'; dur = 0.54; cd = 1.05; stamCost = 9;
         sparkCol = [0.0, 0.90, 1.0];
         const exitAng = p.angle + sideDir * 0.24;
         p.vx = Math.cos(exitAng) * 10.4 * driScale;
@@ -9581,8 +10477,7 @@ window.FIFA = window.FIFA || {};
         p.animState = 'skill_roulette';
         F.audio.skillWhoosh(1.15);
       } else if (move === 'rainbow') {
-        // Neymar / Vinícius Overhead Rainbow Flick — high ~3.3m parabolic arc soaring cleanly over defenders!
-        label = 'RAINBOW FLICK!'; color = '#ff6eff'; dur = 0.56; cd = 1.25; stamCost = 11; stunRange = 3.0; stunDur = 0.70;
+        label = 'RAINBOW FLICK!'; color = '#ff6eff'; dur = 0.56; cd = 1.25; stamCost = 11;
         sparkCol = [1.0, 0.42, 0.95];
         const b = state.ball;
         const ang = hasDir && Math.abs(angDelta) < 1.3 ? inputAng : p.angle;
@@ -9590,7 +10485,6 @@ window.FIFA = window.FIFA || {};
         p.vx = Math.cos(ang) * 9.0 * driScale;
         p.vz = Math.sin(ang) * 9.0 * driScale;
         p.animState = 'skill_rainbow';
-        // Launch football high into a dramatic 3D overhead rainbow arc (~3.3m apex, ~0.96s flight, ~6m ahead!)
         if (b && b.owner === p) {
           b.owner = null;
           b.pickupCooldown = 0.58;
@@ -9600,7 +10494,7 @@ window.FIFA = window.FIFA || {};
           b.y = 0.72;
           b.vx = Math.cos(ang) * (11.6 * driScale);
           b.vz = Math.sin(ang) * (11.6 * driScale);
-          b.vy = 10.6; // Clears 3.3m high over oncoming defenders & triggers Aerial Landing Ring + sky trail!
+          b.vy = 10.6;
           b.spinY = 0;
           b.isShot = false;
           b.lastTouchPlayer = p;
@@ -9610,18 +10504,18 @@ window.FIFA = window.FIFA || {};
         F.audio.skillWhoosh(1.45);
         F.audio.crowdOoh();
       } else if (move === 'elastico') {
-        // Ronaldinho Outside-In Elastico / Flip-Flap!
-        label = 'ELASTICO!'; color = '#00e676'; dur = 0.48; cd = 1.00; stamCost = 9; stunRange = 2.8; stunDur = 0.68;
+        label = style === 'curve' ? 'WHIP ELASTICO!' : 'ELASTICO!';
+        color = '#00e676'; dur = 0.48; cd = 1.00; stamCost = 9;
         sparkCol = [0.0, 0.96, 0.54];
-        const cutAng = p.angle - sideDir * 0.58; // Fake outside (+sideDir), explode inside (-sideDir)!
+        const cutAng = p.angle - sideDir * 0.58;
         p.vx = Math.cos(cutAng) * 11.4 * driScale;
         p.vz = Math.sin(cutAng) * 11.4 * driScale;
         p.angle = cutAng;
         p.animState = 'skill_elastico';
         F.audio.skillWhoosh(1.28);
       } else if (move === 'heel') {
-        // CR7 Explosive Heel-to-Heel Wing Burst!
-        label = 'HEEL-TO-HEEL!'; color = '#ffab00'; dur = 0.42; cd = 0.95; stamCost = 10; stunRange = 2.3; stunDur = 0.42;
+        label = style === 'flash' ? 'FLASH BURST!' : 'HEEL-TO-HEEL!';
+        color = '#ffab00'; dur = 0.42; cd = 0.95; stamCost = 10;
         sparkCol = [1.0, 0.72, 0.08];
         const ang = hasDir && Math.abs(angDelta) < 1.1 ? inputAng : p.angle;
         p.angle = ang;
@@ -9630,8 +10524,7 @@ window.FIFA = window.FIFA || {};
         p.animState = 'skill_heel';
         F.audio.skillWhoosh(1.35);
       } else if (move === 'cruyff') {
-        // Johan Cruyff 180° Behind-the-Leg Cutback!
-        label = 'CRUYFF TURN!'; color = '#ff5252'; dur = 0.56; cd = 1.05; stamCost = 8; stunRange = 2.9; stunDur = 0.65;
+        label = 'CRUYFF TURN!'; color = '#ff5252'; dur = 0.56; cd = 1.05; stamCost = 8;
         sparkCol = [1.0, 0.36, 0.44];
         const revAng = p.angle + sideDir * Math.PI * 0.92;
         p.angle = revAng;
@@ -9640,8 +10533,8 @@ window.FIFA = window.FIFA || {};
         p.animState = 'skill_cruyff';
         F.audio.skillWhoosh(0.92);
       } else {
-        // Classic Rapid Double Step-Over!
-        label = 'STEP-OVER!'; color = '#ffd147'; dur = 0.46; cd = 0.85; stamCost = 7; stunRange = 2.4; stunDur = 0.45;
+        label = style === 'power' ? 'POWER FEINT!' : 'STEP-OVER!';
+        color = '#ffd147'; dur = 0.46; cd = 0.85; stamCost = 7;
         const cutAng = p.angle + sideDir * 0.36;
         p.vx = Math.cos(cutAng) * 11.6 * driScale;
         p.vz = Math.sin(cutAng) * 11.6 * driScale;
@@ -9650,29 +10543,52 @@ window.FIFA = window.FIFA || {};
         F.audio.skillWhoosh(1.05);
       }
 
+      if (style === 'flash') cd *= 0.88;
       p.animDur = dur;
       p.animTimer = dur;
       p.skillTimer = dur + 0.08;
       p.skillCooldown = cd;
-      p.stamina = Math.max(0, p.stamina - stamCost);
+      p.stamina = Math.max(0, (p.stamina ?? 0) - (isPct ? stamCost : stamCost / 100));
+      if (typeof p.energy === 'number') {
+        p.energy = F.clamp(p.energy - 0.007, 0.19, 1.0);
+        p.maxStamina = isPct ? (p.energy * 100) : p.energy;
+      }
 
-      // Defender Ankle-Breaker Feint Reaction!
+      // WRONG-FOOT DEFENDER STUN: opponents within < 2.86m in front cone suffer wrongFoot (0.50..0.82s) & momentum overshoot!
       let brokeAnkles = false;
-      if (nearestOpp && nearestDist < stunRange && nearestOpp.stunTimer <= 0) {
-        const beatChance = F.clamp(0.45 + (p.dri - nearestOpp.def) * 0.015 + (move === 'elastico' || move === 'roulette' || move === 'cruyff' ? 0.22 : 0.08), 0.35, 0.92);
+      let fooledDef = null;
+      const moveBonus = (move === 'elastico' || move === 'roulette' || move === 'cruyff') ? 0.10 : (move === 'rainbow' ? 0.12 : 0.04);
+
+      for (let i = 0; i < state.players.length; i++) {
+        const def = state.players[i];
+        if (def.team === p.team || def.hidden || def.sentOff || def.role === 'GK' || def.stunTimer > 0) continue;
+        const distDef = F.dist2D(p.x, p.z, def.x, def.z);
+        if (distDef >= 2.86) continue;
+
+        const toDefAng = Math.atan2(def.z - p.z, def.x - p.x);
+        const inFrontCone = Math.abs(F.angleDiff(preMoveAngle, toDefAng)) < 1.38;
+        if (!inFrontCone) continue;
+
+        const driDiff = (p.dri || 80) - (def.def || 78);
+        const beatChance = F.clamp(0.56 + driDiff * 0.016 + styleCfg.wrongFootBonus + moveBonus, 0.42, 0.96);
         if (Math.random() < beatChance) {
-          nearestOpp.stunTimer = stunDur;
-          // Send fooled defender lunging slightly the wrong way!
-          nearestOpp.vx *= 0.35;
-          nearestOpp.vz *= 0.35;
+          const wfDur = F.clamp(0.54 + F.clamp(driDiff / 36, -0.25, 0.45) * 0.24 + styleCfg.wrongFootBonus + moveBonus, 0.50, 0.82);
+          def.wrongFoot = Math.max(def.wrongFoot || 0, wfDur);
+          def.wrongFootDir = sideDir;
+          // Momentum overshoot: fooled defender lunges & skids in the fake direction!
+          const fakeAng = preMoveAngle + sideDir * 0.82;
+          def.vx = def.vx * 0.62 + Math.cos(fakeAng) * 3.9;
+          def.vz = def.vz * 0.62 + Math.sin(fakeAng) * 3.9;
+          def.tackleCooldown = Math.max(def.tackleCooldown || 0, wfDur + 0.12);
           brokeAnkles = true;
+          if (!fooledDef || distDef < F.dist2D(p.x, p.z, fooledDef.x, fooledDef.z)) fooledDef = def;
         }
       }
 
       if (state.overlay) {
         state.overlay.addPopup(label, p.x, 2.38, p.z, color);
-        if (brokeAnkles && nearestOpp) {
-          state.overlay.addPopup('ANKLE BREAKER!', nearestOpp.x, 2.55, nearestOpp.z, '#00e676');
+        if (brokeAnkles && fooledDef) {
+          state.overlay.addPopup('WRONG-FOOTED!', fooledDef.x, 2.55, fooledDef.z, '#00e676');
           F.audio.crowdOoh();
         }
       }
@@ -9682,7 +10598,7 @@ window.FIFA = window.FIFA || {};
     },
 
     executeTackle(state, p, isSlide = false) {
-      if (p.tackleCooldown > 0 || p.stunTimer > 0) return;
+      if (p.tackleCooldown > 0 || p.stunTimer > 0 || (p.wrongFoot || 0) > 0) return;
       p.tackleHitLock = 0;
       if (isSlide) {
         p.animState = 'slide';
@@ -9706,18 +10622,218 @@ window.FIFA = window.FIFA || {};
     }
   };
 
-  // --- 11v11 TACTICAL AI & GOALKEEPER AI ---
+  // --- 11v11 LIVE TACTICAL AI, GOALKEEPER AI & 3D OFFICIALS KINEMATICS ---
   F.AI = {
+    getTeamTactics(state, team) {
+      const t = state && state.tactics && state.tactics[team];
+      if (!t) return { press: 1, depth: 1, width: 1 };
+      return {
+        press: t.press != null ? F.clamp(t.press, 0, 2) : 1,
+        depth: t.depth != null ? F.clamp(t.depth, 0, 2) : 1,
+        width: t.width != null ? F.clamp(t.width, 0, 2) : 1
+      };
+    },
+
+    // Create 3D Officials State: Main Referee + 2 Touchline Flag-Bearing Assistant Referees
+    createOfficials() {
+      return {
+        ref: {
+          x: 0, y: 0, z: -12.0,
+          vx: 0, vz: 0,
+          angle: Math.PI * 0.5,
+          animPhase: 0,
+          stridePhase: 0,
+          whistleTimer: 0,
+          advantageTimer: 0,
+          cardTimer: 0,
+          cardDur: 1.8,
+          cardColor: null
+        },
+        linesmen: [
+          {
+            side: -1, x: -16.0, y: 0, z: -34.9,
+            vx: 0, vz: 0,
+            angle: Math.PI * 0.5,
+            animPhase: 0,
+            stridePhase: 0,
+            flagState: 'down',
+            flagTimer: 0,
+            flagWavePhase: 0
+          },
+          {
+            side: 1, x: 16.0, y: 0, z: 34.9,
+            vx: 0, vz: 0,
+            angle: -Math.PI * 0.5,
+            animPhase: 0,
+            stridePhase: 0,
+            flagState: 'down',
+            flagTimer: 0,
+            flagWavePhase: 1.6
+          }
+        ]
+      };
+    },
+
+    // Step Main Ref (Diagonal System of Control) & 2 Touchline Linesmen (2nd-last defender / ball tracking + flags!)
+    updateOfficials(state, dt) {
+      if (!state) return;
+      if (!state.officials) state.officials = F.AI.createOfficials();
+      const off = state.officials;
+      const b = state.ball || { x: 0, y: 0, z: 0 };
+
+      // 1. Main Referee: FIFA Classic Diagonal System of Control, keeping clear of ball & active lanes!
+      const ref = off.ref;
+      if (ref) {
+        if (ref.whistleTimer > 0) ref.whistleTimer = Math.max(0, ref.whistleTimer - dt);
+        if (ref.advantageTimer > 0) ref.advantageTimer = Math.max(0, ref.advantageTimer - dt);
+        if (ref.cardTimer > 0) {
+          ref.cardTimer = Math.max(0, ref.cardTimer - dt);
+          if (ref.cardTimer <= 0) ref.cardColor = null;
+        }
+
+        let targetX, targetZ, faceX = b.x, faceZ = b.z, maxSp = 7.2;
+        if ((state.phase === 'foul_pause' || ref.cardTimer > 0) && state.pendingFoul) {
+          // Jog smoothly toward foul spot / offender during card ceremony
+          const pf = state.pendingFoul;
+          const ox = pf.offender ? pf.offender.x : pf.x;
+          const oz = pf.offender ? pf.offender.z : pf.z;
+          const toR = Math.atan2(ref.z - oz, ref.x - ox);
+          targetX = F.clamp(ox + Math.cos(toR) * 3.8, -C.PITCH_HALF_L + 4, C.PITCH_HALF_L - 4);
+          targetZ = F.clamp(oz + Math.sin(toR) * 3.8, -C.PITCH_HALF_W + 3, C.PITCH_HALF_W - 3);
+          faceX = ox; faceZ = oz;
+          maxSp = 6.2;
+        } else {
+          // Diagonal corridor running SW (-X,-Z) <-> NE (+X,+Z) with dynamic ball-offset clearance
+          const diagBiasZ = (b.x / C.PITCH_HALF_L) * 11.5;
+          targetX = F.clamp(b.x * 0.78 - Math.sign(b.x || 1) * 5.8, -C.PITCH_HALF_L + 8.5, C.PITCH_HALF_L - 8.5);
+          targetZ = F.clamp(b.z * 0.46 + diagBiasZ, -C.PITCH_HALF_W + 4.5, C.PITCH_HALF_W - 4.5);
+
+          // Ensure referee stays at least 6.2m clear of the football!
+          const dbx = targetX - b.x, dbz = targetZ - b.z;
+          const db = Math.hypot(dbx, dbz);
+          if (db < 6.2) {
+            const pushAng = db > 0.1 ? Math.atan2(dbz, dbx) : (b.z >= 0 ? -Math.PI * 0.5 : Math.PI * 0.5);
+            targetX = F.clamp(b.x + Math.cos(pushAng) * 6.8, -C.PITCH_HALF_L + 7.5, C.PITCH_HALF_L - 7.5);
+            targetZ = F.clamp(b.z + Math.sin(pushAng) * 6.8, -C.PITCH_HALF_W + 4.0, C.PITCH_HALF_W - 4.0);
+          }
+        }
+
+        const dx = targetX - ref.x, dz = targetZ - ref.z;
+        const dist = Math.hypot(dx, dz);
+        let tvx = 0, tvz = 0;
+        if (dist > 0.65) {
+          const sp = Math.min(maxSp, dist * 2.4);
+          tvx = (dx / dist) * sp;
+          tvz = (dz / dist) * sp;
+        }
+        const k = Math.min(1, dt * 6.5);
+        ref.vx = F.lerp(ref.vx, tvx, k);
+        ref.vz = F.lerp(ref.vz, tvz, k);
+        ref.x = F.clamp(ref.x + ref.vx * dt, -C.PITCH_HALF_L + 4, C.PITCH_HALF_L - 4);
+        ref.z = F.clamp(ref.z + ref.vz * dt, -C.PITCH_HALF_W + 2.5, C.PITCH_HALF_W - 2.5);
+        ref.y = 0;
+
+        const rSp = Math.hypot(ref.vx, ref.vz);
+        if (rSp > 0.35) {
+          ref.animPhase += dt * (4.4 + rSp * 1.15);
+          ref.stridePhase = ref.animPhase;
+        }
+        const faceAng = Math.atan2(faceZ - ref.z, faceX - ref.x);
+        ref.angle = F.lerpAngle(ref.angle, faceAng, Math.min(1, dt * 8.5));
+      }
+
+      // 2. Two Assistant Referees (Linesmen) patrolling top (z = -34.9) & bottom (z = +34.9) touchlines!
+      const lms = off.linesmen;
+      if (Array.isArray(lms)) {
+        const homeAtk = state.homeAttackDir || 1;
+        for (let i = 0; i < lms.length; i++) {
+          const lm = lms[i];
+          if (!lm) continue;
+          const side = lm.side < 0 ? -1 : 1; // -1 = North touchline (left half [-L..0]), +1 = South touchline (right half [0..+L])
+          lm.z = side * 34.9;
+          lm.y = 0;
+          lm.flagWavePhase = (lm.flagWavePhase || 0) + dt * (lm.flagState !== 'down' ? 11.5 : 5.0);
+
+          if (lm.flagTimer > 0) {
+            lm.flagTimer = Math.max(0, lm.flagTimer - dt);
+            if (lm.flagTimer <= 0) lm.flagState = 'down';
+          }
+
+          // Auto-sync flag raises on offside / out-of-bounds if not explicitly driven
+          if (state.phase === 'offside_pause' && state.offsideVisual) {
+            const attX = state.offsideVisual.attX || 0;
+            if ((side < 0 && attX <= 0) || (side > 0 && attX > 0)) {
+              lm.flagState = 'offside';
+              lm.flagTimer = Math.max(lm.flagTimer, 0.35);
+            }
+          } else if ((state.phase === 'out_transition' || state.phase === 'throwin') && state.pendingOut && state.pendingOut.type === 'throwin') {
+            const po = state.pendingOut;
+            if ((side < 0 && po.z < 0) || (side > 0 && po.z >= 0)) {
+              const awardAtk = F.Actions.getAttackDir(state, po.team);
+              lm.flagState = awardAtk > 0 ? 'right' : 'left';
+              lm.flagTimer = Math.max(lm.flagTimer, 0.35);
+            }
+          }
+
+          // Track the 2nd-last defender defending this linesman's half goal (or ball if deeper!)
+          const halfSign = side < 0 ? -1 : 1;
+          // Which team defends goal at halfSign * PITCH_HALF_L? Home defends -homeAtk, Away defends +homeAtk
+          const defTeam = (halfSign === -homeAtk) ? 0 : 1;
+          let targetX = halfSign * 14;
+
+          if (Array.isArray(state.players) && state.players.length > 0) {
+            const defXs = [];
+            for (let k = 0; k < state.players.length; k++) {
+              const pl = state.players[k];
+              if (pl && pl.team === defTeam && !pl.hidden && !pl.sentOff) {
+                defXs.push(pl.x);
+              }
+            }
+            // Sort closest to this goal first (if halfSign < 0, ascending; if halfSign > 0, descending)
+            defXs.sort((a, c) => halfSign < 0 ? (a - c) : (c - a));
+            const secondLast = defXs.length >= 2 ? defXs[1] : (defXs[0] ?? (halfSign * 14));
+            // Offside line is deepest of 2nd-last defender and ball, clamped strictly to this linesman's half!
+            const rawTrack = halfSign < 0 ? Math.min(secondLast, b.x) : Math.max(secondLast, b.x);
+            targetX = halfSign < 0
+              ? F.clamp(rawTrack, -C.PITCH_HALF_L + 0.5, 0)
+              : F.clamp(rawTrack, 0, C.PITCH_HALF_L - 0.5);
+          }
+
+          const dx = targetX - lm.x;
+          const tvx = Math.abs(dx) > 0.25 ? F.clamp(dx * 4.5, -8.2, 8.2) : 0;
+          lm.vx = F.lerp(lm.vx || 0, tvx, Math.min(1, dt * 8.5));
+          lm.vz = 0;
+          lm.x = halfSign < 0
+            ? F.clamp(lm.x + lm.vx * dt, -C.PITCH_HALF_L + 0.5, 0)
+            : F.clamp(lm.x + lm.vx * dt, 0, C.PITCH_HALF_L - 0.5);
+
+          const sp = Math.abs(lm.vx);
+          if (sp > 0.30) {
+            lm.animPhase += dt * (4.6 + sp * 1.2);
+            lm.stridePhase = lm.animPhase;
+          }
+          // Always face inward onto the pitch
+          lm.angle = side < 0 ? Math.PI * 0.5 : -Math.PI * 0.5;
+        }
+      }
+    },
+
     getTacticalHome(state, p) {
       const atkDir = F.Actions.getAttackDir(state, p.team);
       const b = state.ball;
       const inPoss = b.owner && b.owner.team === p.team;
       const ment = p.team === 0 ? state.mentality : 1; // 0 Def, 1 Bal, 2 Atk
       const mentShift = (ment - 1) * 7.5;
+      const tac = F.AI.getTeamTactics(state, p.team);
+
+      // Live Tactics Modifiers: Depth (0 Deep Block / 1 Mid / 2 High Line), Width (0 Narrow / 1 Bal / 2 Wide), Press (0 Low / 1 Bal / 2 High)
+      const depthShift = (tac.depth - 1) * 7.8;
+      const pressPush = !inPoss ? (tac.press - 1) * 5.2 : (tac.press === 2 ? 2.4 : 0);
+      const widthScale = tac.width === 0 ? 0.72 : (tac.width === 2 ? 1.24 : 1.0);
 
       // Base formation spot in world coordinates
       let hx = p.formX * (C.PITCH_HALF_L * 0.88) * atkDir;
-      let hz = p.formZ * (C.PITCH_HALF_W * 0.86) * atkDir; // Flip Z symmetrically with attack side
+      let hz = p.formZ * (C.PITCH_HALF_W * 0.86) * widthScale * atkDir; // Flip Z symmetrically with attack side
 
       if (p.role === 'GK') {
         return { x: -atkDir * (C.PITCH_HALF_L - 2.4), z: F.clamp(b.z * 0.22, -3.2, 3.2) };
@@ -9726,14 +10842,15 @@ window.FIFA = window.FIFA || {};
       // Dynamic pitch compression & shift toward the ball (real FIFA zonal tactics + cohesive offside back-line!)
       const ballXRatio = b.x / C.PITCH_HALF_L;
       const isDefLine = p.role === 'LB' || p.role === 'RB' || p.role === 'LCB' || p.role === 'RCB' || p.role === 'CB';
-      // When defending, fullbacks & center-backs hold a unified flat offside line instead of straggling deep!
-      const alignedFormX = (!inPoss && isDefLine) ? -0.58 : p.formX;
+      // When defending, fullbacks & center-backs hold a unified flat offside line adjusted by Live Defensive Depth!
+      const alignedFormX = (!inPoss && isDefLine) ? (-0.58 + (tac.depth - 1) * 0.13) : p.formX;
       hx = alignedFormX * (C.PITCH_HALF_L * 0.88) * atkDir;
-      const shiftX = ballXRatio * 20 + (inPoss ? atkDir * 7.5 : -atkDir * 4.2) + atkDir * mentShift;
-      const shiftZ = b.z * 0.34;
+      const shiftX = ballXRatio * 20 + (inPoss ? atkDir * 7.5 : -atkDir * 4.2) + atkDir * (mentShift + depthShift + pressPush);
+      const zBallFollow = tac.width === 0 ? 0.44 : (tac.width === 2 ? 0.24 : 0.34);
+      const shiftZ = b.z * zBallFollow;
 
       hx = F.clamp(hx + shiftX, -C.PITCH_HALF_L + 4.5, C.PITCH_HALF_L - 4.5);
-      hz = F.clamp(hz + shiftZ, -C.PITCH_HALF_W + 3.0, C.PITCH_HALF_W - 3.0);
+      hz = F.clamp(hz + shiftZ, -C.PITCH_HALF_W + 2.6, C.PITCH_HALF_W - 2.6);
 
       // Intelligent Off-Ball Attacking Runs right along the defender's shoulder (realistic occasional offside timing!)
       if (inPoss && b.owner !== p && (p.role.includes('ST') || p.role.includes('W') || p.role.includes('AM'))) {
@@ -9743,7 +10860,6 @@ window.FIFA = window.FIFA || {};
             .map(o => o.x * atkDir)
             .sort((a, b) => b - a);
           const offsideLine = oppXs.length > 0 ? oppXs[0] : 34;
-          // Attackers push right up onto the last defender's shoulder (-0.6m to +1.35m) — rewarding timed through-balls & causing real offsides if played late!
           const shoulderWave = Math.sin((state.matchSeconds || 0) * 0.11 + p.id * 2.1) * 1.45 + (ment === 2 ? 0.55 : 0.15);
           const targetDepth = Math.min(offsideLine + shoulderWave, C.PITCH_HALF_L - 4.8);
           hx = F.lerp(hx, targetDepth * atkDir, 0.90);
@@ -9753,29 +10869,69 @@ window.FIFA = window.FIFA || {};
       return { x: hx, z: hz };
     },
 
-    // Assign strict pressing roles (1 primary presser + 1 cover shadow) -> Zero beehive AI!
+    // Assign live-tactic-aware pressing roles (press=0 Low Block -> 1 presser near own half, press=1 Balanced -> 1+1, press=2 High Press -> 1+1+tertiary trap!)
     computePressers(state, team) {
       const b = state.ball;
+      const tac = F.AI.getTeamTactics(state, team);
+      const atkDir = F.Actions.getAttackDir(state, team);
       const list = state.players
-        .filter(p => p.team === team && p.role !== 'GK' && !p.hidden && p !== state.activeUserPlayer)
-        .map(p => ({ p, d: F.dist2D(p.x, p.z, b.x, b.z) }))
+        .filter(p => p.team === team && p.role !== 'GK' && !p.hidden && !p.sentOff && p !== state.activeUserPlayer)
+        .map(p => ({ p, d: F.dist2D(p.x, p.z, b.x, b.z) + ((p.wrongFoot || 0) > 0 ? 6.0 : 0) }))
         .sort((a, b) => a.d - b.d);
+
+      if (tac.press === 0) {
+        // Low Block / Contain: only engage primary presser inside own half or close range; hold compact shape!
+        const ballInOwnHalf = (b.x * atkDir) < 6;
+        const primary = list[0] && (ballInOwnHalf || list[0].d < 14) ? list[0].p : null;
+        const secondary = list[1] && (b.x * atkDir) < -18 && list[1].d < 16 ? list[1].p : null;
+        return { primary, secondary, tertiary: null, pressLevel: 0 };
+      }
+      if (tac.press === 2) {
+        // High Press / Gegenpress: aggressive primary + secondary + close-range tertiary pressing trap!
+        return {
+          primary: list[0] ? list[0].p : null,
+          secondary: list[1] ? list[1].p : null,
+          tertiary: list[2] && list[2].d < 16 ? list[2].p : null,
+          pressLevel: 2
+        };
+      }
       return {
         primary: list[0] ? list[0].p : null,
-        secondary: list[1] ? list[1].p : null
+        secondary: list[1] ? list[1].p : null,
+        tertiary: null,
+        pressLevel: 1
       };
     },
 
     movePlayerToward(p, tx, tz, maxSpeed, dt, facePoint = null) {
       const dx = tx - p.x, dz = tz - p.z;
       const dist = Math.hypot(dx, dz);
+
+      // Wrong-Footed defender suffers momentum overshoot & sluggish steering recovery!
+      if ((p.wrongFoot || 0) > 0) {
+        p.vx *= Math.exp(-1.25 * dt);
+        p.vz *= Math.exp(-1.25 * dt);
+        if (dist > 0.4) {
+          const weakSteer = Math.min(1, dt * 1.45);
+          p.vx = F.lerp(p.vx, (dx / dist) * maxSpeed * 0.38, weakSteer);
+          p.vz = F.lerp(p.vz, (dz / dist) * maxSpeed * 0.38, weakSteer);
+        }
+        if (facePoint) {
+          p.angle = F.lerpAngle(p.angle, Math.atan2(facePoint.z - p.z, facePoint.x - p.x), Math.min(1, dt * 3.0));
+        }
+        return;
+      }
+
       let tvx = 0, tvz = 0;
       if (dist > 0.35) {
         const sp = Math.min(maxSpeed, dist * 3.8);
         tvx = (dx / dist) * sp;
         tvz = (dz / dist) * sp;
       }
-      const accel = Math.min(1, dt * 8.5);
+      // Dual-Layer Fatigue: low long-term energy reduces acceleration sharpness!
+      const energy = F.getPlayerEnergy(p);
+      const accelScale = F.lerp(0.68, 1.0, (energy - 0.19) / 0.81);
+      const accel = Math.min(1, dt * 8.5 * accelScale);
       p.vx = F.lerp(p.vx, tvx, accel);
       p.vz = F.lerp(p.vz, tvz, accel);
 
@@ -9840,21 +10996,32 @@ window.FIFA = window.FIFA || {};
       }
 
       if (gk.animState === 'dive' || gk.animState === 'dive_low') {
+        // Keep GK IK hand save target subtly aligned to incoming ball during dive!
+        if (!b.owner && Math.abs(b.x - ownGoalX) < 12) {
+          const faceSign = Math.cos(gk.angle) >= 0 ? 1 : -1;
+          gk.saveTargetX = b.x;
+          gk.saveTargetY = F.lerp(gk.saveTargetY ?? b.y, F.clamp(b.y, 0.20, C.GOAL_H), Math.min(1, dt * 12));
+          gk.saveTargetZ = b.z;
+          gk.saveTargetSide = (b.z >= gk.z ? 1 : -1) * faceSign;
+        }
         gk.vx *= Math.exp(-3.0 * dt);
         gk.vz *= Math.exp(-3.0 * dt);
         return;
       }
 
-      // Detect incoming fast shot heading toward our goal -> Natural Human Reaction + Context-Aware Save Animation!
+      // Detect incoming fast shot heading toward our goal -> Natural Human Reaction + Star Style readDelay + IK Save Target!
       const headingAtGoal = (atkDir > 0 && b.vx < -9) || (atkDir < 0 && b.vx > 9);
       if (!b.owner && headingAtGoal && Math.abs(b.x - ownGoalX) < 36) {
         const tHit = (ownGoalX - b.x) / b.vx;
         if (tHit > 0.04 && tHit < 0.98) {
           if (gk.seenShotId !== b.shotId) {
             gk.seenShotId = b.shotId;
-            gk.gkReactTimer = diff.gkDelay * (0.85 + Math.random() * 0.30);
+            // Star Style signature shots add 0.04-0.09s realistic GK reaction delay (`readDelay`)!
+            const starReadDelay = b.gkReadDelayBonus || 0;
+            gk.gkReactTimer = diff.gkDelay * (0.85 + Math.random() * 0.30) + starReadDelay;
             gk.gkDiveCommitted = false;
-            const curveFool = b.spinY * 0.10;
+            const curveFactor = b.shotStyle === 'curve' ? 0.135 : 0.10;
+            const curveFool = b.spinY * curveFactor;
             gk.gkReadErrZ = (Math.random() - 0.5) * (1.45 - diff.gkReact) * 1.1 - curveFool;
           }
 
@@ -9872,6 +11039,12 @@ window.FIFA = window.FIFA || {};
             // Exact verified roll sign so head & gloves ALWAYS fly toward dz!
             const faceSign = Math.cos(gk.angle) >= 0 ? 1 : -1;
             const rollSign = (dz >= 0 ? 1 : -1) * faceSign;
+
+            // Populate exact GK IK Save Target for 3D Renderer hand-to-ball alignment!
+            gk.saveTargetX = ownGoalX + atkDir * 1.3;
+            gk.saveTargetY = F.clamp(predY, 0.20, C.GOAL_H);
+            gk.saveTargetZ = F.clamp(predZ, -C.GOAL_HALF_W - 0.5, C.GOAL_HALF_W + 0.5);
+            gk.saveTargetSide = rollSign;
 
             if (!gk.gkDiveCommitted && tHit < 0.44) {
               if (absDz < 1.32) {
@@ -9928,8 +11101,22 @@ window.FIFA = window.FIFA || {};
       const diff = F.DIFFICULTY[state.settings.difficulty] || F.DIFFICULTY.pro;
       const atkDir = F.Actions.getAttackDir(state, p.team);
       const oppGoalX = atkDir * C.PITCH_HALF_L;
-      const fatigueMul = p.stamina < 40 ? F.lerp(0.76, 1.0, p.stamina / 40) : 1.0;
+
+      // Dual-Layer Fatigue: long-term match `energy` (0.19..1.0) + short-term sprint `stamina` both govern top speed!
+      const energy = F.getPlayerEnergy(p);
+      const stam01 = F.getPlayerStamina01(p);
+      const energySpeedMul = F.lerp(0.74, 1.0, (energy - 0.19) / 0.81);
+      const stamSpeedMul = stam01 < 0.36 ? F.lerp(0.80, 1.0, stam01 / 0.36) : 1.0;
+      const fatigueMul = energySpeedMul * stamSpeedMul;
       const baseMaxSp = (6.4 + (p.pac / 100) * 3.1) * (p.team === 1 ? diff.aiSpeed : 0.96) * fatigueMul;
+
+      // Wrong-Footed defender suffers momentum overshoot and CANNOT instantly recover or reverse-tackle!
+      if ((p.wrongFoot || 0) > 0 && b.owner !== p) {
+        p.vx *= Math.exp(-1.35 * dt);
+        p.vz *= Math.exp(-1.35 * dt);
+        p.angle = F.lerpAngle(p.angle, Math.atan2(b.z - p.z, b.x - p.x), Math.min(1, dt * 2.8));
+        return;
+      }
 
       // 1. CPU BALL CARRIER DECISION MAKING
       if (b.owner === p) {
@@ -9952,8 +11139,10 @@ window.FIFA = window.FIFA || {};
           if (distToGoal < 25 && Math.abs(p.z) < 17) {
             const shotChance = F.clamp((26 - distToGoal) / 18, 0.25, 0.92);
             if (Math.random() < shotChance) {
+              const pStyle = F.getPlayerStyle(p);
               const pwr = F.clamp(0.55 + distToGoal * 0.015 + Math.random() * 0.16, 0.52, 0.86);
-              F.Actions.executeShot(state, p, pwr, distToGoal > 16 && Math.random() < 0.45);
+              const wantFinesse = (pStyle === 'curve' && distToGoal > 12) ? (Math.random() < 0.72) : (distToGoal > 16 && Math.random() < 0.45);
+              F.Actions.executeShot(state, p, pwr, wantFinesse);
               return;
             }
           }
@@ -9964,9 +11153,10 @@ window.FIFA = window.FIFA || {};
             return;
           }
 
-          // B2. Elite Flair Stars (DRI >= 88) occasionally pull off 5-Star Skill Moves 1v1!
-          if (p.dri >= 88 && p.skillCooldown <= 0 && nearestDef && minDefDist < 3.4 && distToGoal < 36 && Math.random() < 0.09) {
-            const aiMoves = ['stepover', 'roulette', 'elastico', 'heel'];
+          // B2. Elite Flair Stars (DRI >= 86) pull off signature 5-Star Skill Moves 1v1!
+          if (p.dri >= 86 && p.skillCooldown <= 0 && nearestDef && minDefDist < 3.1 && distToGoal < 36 && Math.random() < 0.11) {
+            const styleCfg = F.getStarStyleConfig(p);
+            const aiMoves = styleCfg.preferredMoves || ['stepover', 'roulette', 'elastico', 'heel'];
             F.Actions.executeSkillMove(state, p, aiMoves[Math.floor(Math.random() * aiMoves.length)]);
             return;
           }
@@ -10005,27 +11195,30 @@ window.FIFA = window.FIFA || {};
         return;
       }
 
-      // 2. DEFENSIVE PRESSING (Strict 1 primary presser + 1 cover shadow)
+      // 2. LIVE-TACTIC DEFENSIVE PRESSING (Low Block / Balanced / High Press)
       const oppHasBall = b.owner && b.owner.team !== p.team;
       const looseBall = !b.owner;
+      const pressLevel = pressers && pressers.pressLevel != null ? pressers.pressLevel : 1;
+      const pressPaceMul = pressLevel === 2 ? 1.09 : (pressLevel === 0 ? 0.96 : 1.04);
 
       if ((oppHasBall || looseBall) && p === pressers.primary) {
         const tx = b.x + b.vx * 0.20;
         const tz = b.z + b.vz * 0.20;
-        F.AI.movePlayerToward(p, tx, tz, baseMaxSp * 1.04, dt);
+        F.AI.movePlayerToward(p, tx, tz, baseMaxSp * pressPaceMul, dt);
         // Decisively tackle the ball carrier (with occasional realistic AI slide tackles when beaten!)
-        if (oppHasBall && p.tackleCooldown <= 0) {
+        if (oppHasBall && p.tackleCooldown <= 0 && (p.wrongFoot || 0) <= 0) {
           const victim = b.owner;
           const dBall = F.dist2D(p.x, p.z, b.x, b.z);
           const victimSpeed = Math.hypot(victim.vx, victim.vz);
           const ownGoalX = -atkDir * C.PITCH_HALF_L;
           const inOwnBox = Math.abs(p.x - ownGoalX) < C.PEN_BOX_L && Math.abs(p.z) < C.PEN_BOX_HALF_W;
-          const trySlide = dBall > 1.75 && dBall < 3.25 && victimSpeed > 6.2 && Math.random() < (inOwnBox ? 0.014 : 0.042);
+          const slideProb = (inOwnBox ? 0.014 : 0.042) * (pressLevel === 2 ? 1.25 : (pressLevel === 0 ? 0.65 : 1.0));
+          const trySlide = dBall > 1.75 && dBall < 3.25 && victimSpeed > 6.2 && Math.random() < slideProb;
           if (trySlide) {
             p.angle = Math.atan2(b.z - p.z, b.x - p.x);
             F.Actions.executeTackle(state, p, true);
           } else {
-            const tackleChance = victimSpeed < 1.35 ? 0.55 : 0.26;
+            const tackleChance = (victimSpeed < 1.35 ? 0.55 : 0.26) * (pressLevel === 2 ? 1.18 : 1.0);
             if (dBall < 2.05 && Math.random() < tackleChance) {
               p.angle = Math.atan2(b.z - p.z, b.x - p.x);
               F.Actions.executeTackle(state, p, false);
@@ -10036,11 +11229,21 @@ window.FIFA = window.FIFA || {};
       }
 
       if (oppHasBall && p === pressers.secondary) {
-        // Shadow space between ball and own goal (cut passing lanes!)
+        // Shadow space between ball and own goal (tighter squeeze on High Press!)
         const ownGoalX = -atkDir * C.PITCH_HALF_L;
-        const sx = F.lerp(b.x, ownGoalX, 0.26);
-        const sz = b.z * 0.85;
-        F.AI.movePlayerToward(p, sx, sz, baseMaxSp * 0.92, dt, b);
+        const shadowLerp = pressLevel === 2 ? 0.18 : 0.26;
+        const sx = F.lerp(b.x, ownGoalX, shadowLerp);
+        const sz = b.z * (pressLevel === 2 ? 0.90 : 0.85);
+        F.AI.movePlayerToward(p, sx, sz, baseMaxSp * (pressLevel === 2 ? 0.98 : 0.92), dt, b);
+        return;
+      }
+
+      if (oppHasBall && pressers && p === pressers.tertiary) {
+        // High-press 3rd man cuts nearest passing lane!
+        const ownGoalX = -atkDir * C.PITCH_HALF_L;
+        const sx = F.lerp(b.x, ownGoalX, 0.34);
+        const sz = F.clamp(b.z + (p.z >= b.z ? 6.5 : -6.5), -C.PITCH_HALF_W + 3, C.PITCH_HALF_W - 3);
+        F.AI.movePlayerToward(p, sx, sz, baseMaxSp * 0.94, dt, b);
         return;
       }
 
