@@ -4366,6 +4366,7 @@ window.FIFA = window.FIFA || {};
     setTension(level01) { this.tension = F.clamp(Number.isFinite(level01) ? level01 : 0, 0, 1); }
 
     setTeams(homeId, awayId) {
+      if (this._hushActive) this._releaseHushQuiet();
       this.teamIds = [homeId ?? 'home', awayId ?? 'away'];
       this.teamProfiles = [buildTeamProfile(this.teamIds[0]), buildTeamProfile(this.teamIds[1])];
     }
@@ -9588,6 +9589,7 @@ window.FIFA = window.FIFA || {};
       p.stamina01 = F.getPlayerStamina01(p);
       p._prevMaxStamPct = isPct ? (p.maxStamina ?? 100) : ((p.maxStamina ?? 1) * 100);
       p._fatigueTickStamp = state ? (state._physTickId || 0) : -1;
+      p._fatigueDone = true;
     },
 
     // Per-tick automatic sync of dual fatigue, wrongFoot timers, and foul counters
@@ -9610,6 +9612,13 @@ window.FIFA = window.FIFA || {};
         }
 
         if (p.hidden || p.sentOff) continue;
+
+        // If external game loop already called updatePlayerFatigue this frame, consume stamp & avoid double-drain!
+        if (p._fatigueDone) {
+          p._fatigueDone = false;
+          p._fatigueTickStamp = tickId;
+          continue;
+        }
 
         // If external game loop did not explicitly call updatePlayerFatigue this tick, sync energy & cap seamlessly
         if (p._fatigueTickStamp !== tickId) {
@@ -9645,10 +9654,10 @@ window.FIFA = window.FIFA || {};
         if (p && !p.sentOff) counts[p.team] = (counts[p.team] || 0) + 1;
       }
       if (counts[0] < 7) {
-        return { forfeitTeam: 0, winnerTeam: 1, activeCounts: counts, reason: 'Fewer than 7 players remaining (IFAB Law 3)' };
+        return { forfeit: true, forfeitTeam: 0, losingTeam: 0, winnerTeam: 1, activeCounts: counts, reason: 'Fewer than 7 players remaining (IFAB Law 3)' };
       }
       if (counts[1] < 7) {
-        return { forfeitTeam: 1, winnerTeam: 0, activeCounts: counts, reason: 'Fewer than 7 players remaining (IFAB Law 3)' };
+        return { forfeit: true, forfeitTeam: 1, losingTeam: 1, winnerTeam: 0, activeCounts: counts, reason: 'Fewer than 7 players remaining (IFAB Law 3)' };
       }
       return null;
     },
@@ -9841,16 +9850,20 @@ window.FIFA = window.FIFA || {};
       // Defer any yellow card into state.pendingCards for the next dead-ball ceremony!
       if (!Array.isArray(state.pendingCards)) state.pendingCards = [];
       if (foulData.severity === 'yellow') {
-        state.pendingCards.push({
-          player: foulData.offender,
-          team: foulData.offenderTeam,
-          severity: foulData.severity,
-          card: foulData.card,
-          reason: foulData.reason,
-          tag: foulData.tag,
-          minute: foulData.minute,
-          fromAdvantage: true
-        });
+        const alreadyQueued = state.pendingCards.some(c => (c.offender || c.player) === foulData.offender && c.fromAdvantage);
+        if (!alreadyQueued) {
+          state.pendingCards.push({
+            player: foulData.offender,
+            offender: foulData.offender,
+            team: foulData.offenderTeam ?? (foulData.offender ? foulData.offender.team : 0),
+            severity: foulData.severity,
+            card: foulData.card,
+            reason: foulData.reason,
+            tag: foulData.tag,
+            minute: foulData.minute,
+            fromAdvantage: true
+          });
+        }
       }
 
       // Referee advantage arm gesture & audio cue
@@ -9898,16 +9911,17 @@ window.FIFA = window.FIFA || {};
         }
         // Remove the deferred card for this foul so pull-back foul handling won't double-book
         if (Array.isArray(state.pendingCards) && fd && fd.offender) {
-          const idx = state.pendingCards.findIndex(c => c.player === fd.offender && c.fromAdvantage);
+          const idx = state.pendingCards.findIndex(c => (c.offender || c.player) === fd.offender && c.fromAdvantage);
           if (idx !== -1) state.pendingCards.splice(idx, 1);
         }
         if (state.overlay) {
           state.overlay.addPopup('FOUL PULLED BACK!', fd.x, 2.55, fd.z, '#ffd147');
         }
+        const pullMeta = fd ? { ...fd, skipAdvantage: true, alreadyCounted: true, foulCountApplied: true, statsCounted: true } : fd;
         if (callbacks && typeof callbacks.onPullBackFoul === 'function') {
-          callbacks.onPullBackFoul(fd);
+          callbacks.onPullBackFoul(pullMeta);
         } else if (callbacks && typeof callbacks.onFoul === 'function' && fd) {
-          callbacks.onFoul(fd.offender, fd.victim, fd.severity, fd.reason, fd);
+          callbacks.onFoul(fd.offender, fd.victim, fd.severity, fd.reason, pullMeta);
         }
         return;
       }
@@ -10325,7 +10339,7 @@ window.FIFA = window.FIFA || {};
                 const fd = {
                   offender: p, victim: oppVic, offenderTeam: p.team, awardTeam: 1 - p.team,
                   severity: 'minor', card: null, reason: `Illegal double-touch on ${dtType}`,
-                  tag: 'DOUBLE TOUCH', inBox: false, isDoubleTouch: true,
+                  tag: 'DOUBLE TOUCH', inBox: false, isDoubleTouch: true, skipAdvantage: true,
                   x: F.clamp(p.x, -C.PITCH_HALF_L + 4, C.PITCH_HALF_L - 4),
                   z: F.clamp(p.z, -C.PITCH_HALF_W + 3, C.PITCH_HALF_W - 3),
                   minute: Math.floor((state.matchSeconds || 0) / 60) + 1
@@ -10488,6 +10502,8 @@ window.FIFA = window.FIFA || {};
                 victim.animDur = 1.1;
                 victim.animTimer = 1.1;
                 victim.stunTimer = 1.1;
+                foulData.foulCountApplied = true;
+                foulData.skipAdvantage = true;
                 if (state.officials && state.officials.ref) state.officials.ref.whistleTimer = 0.80;
                 if (callbacks.onFoul) callbacks.onFoul(p, victim, foulData.severity, foulData.reason, foulData);
                 return;
@@ -10511,6 +10527,8 @@ window.FIFA = window.FIFA || {};
               victim.animDur = 0.95;
               victim.animTimer = 0.95;
               victim.stunTimer = 0.95;
+              foulData.foulCountApplied = true;
+              foulData.skipAdvantage = true;
               if (state.officials && state.officials.ref) state.officials.ref.whistleTimer = 0.75;
               if (callbacks.onFoul) callbacks.onFoul(p, victim, foulData.severity, foulData.reason, foulData);
               return;
@@ -10586,6 +10604,8 @@ window.FIFA = window.FIFA || {};
                 if (state.stats) state.stats[p.team].fouls++;
                 return;
               }
+              foulData.foulCountApplied = true;
+              foulData.skipAdvantage = true;
               if (state.officials && state.officials.ref) state.officials.ref.whistleTimer = 0.85;
               callbacks.onFoul(p, v, foulData.severity, foulData.reason, foulData);
               return;
@@ -12222,9 +12242,9 @@ window.FIFA = window.FIFA || {};
   const REC_CHUNK_FRAMES = 600; // 30s per Int16Array chunk (~172 KB)
   const REC_ANIMS = [
     'idle', 'kick', 'slide', 'dive', 'dive_low', 'gk_catch', 'celebrate', 'celeb_rush',
-    'celeb_clap', 'celeb_fist', 'dejected', 'react_miss', 'throw_hold', 'throw_release',
+    'celeb_clap', 'celeb_fist', 'dejected', 'react_miss', 'throw_hold', 'throw_in', 'throw_release',
     'skill_stepover', 'skill_roulette', 'skill_rainbow', 'skill_elastico', 'skill_heel',
-    'skill_cruyff', 'save_dive', 'save_reach', 'save_smother', 'fall'
+    'skill_cruyff', 'save_dive', 'save_reach', 'save_smother', 'fallen', 'fall'
   ];
   const REC_ANIM_MAP = {};
   REC_ANIMS.forEach((a, i) => { REC_ANIM_MAP[a] = i; });
@@ -12361,11 +12381,17 @@ window.FIFA = window.FIFA || {};
         ref.z = F.lerp(rz0, rz1, t);
         ref.vx = (rx1 - rx0) * this.hz;
         ref.vz = (rz1 - rz0) * this.hz;
+        const rSp = Math.hypot(ref.vx, ref.vz);
+        if (rSp > 0.35) {
+          ref.animPhase = ((floatIdx / this.hz) * (4.4 + rSp * 1.15)) % (Math.PI * 20);
+          ref.stridePhase = ref.animPhase;
+        }
         ref.angle = F.lerpAngle(a[ao + 10] * 0.001, bBuf[bo + 10] * 0.001, t);
         const rf = a[ao + 11];
         ref.whistleTimer = (rf & 1) ? 0.5 : 0;
         ref.advantageTimer = (rf & 2) ? 0.5 : 0;
         ref.cardTimer = (rf & 4) ? 0.8 : 0;
+        if (rf & 4) ref.cardDur = Math.max(ref.cardDur || 1.8, 1.8);
         ref.cardColor = (rf & 16) ? 'second_yellow' : ((rf & 8) ? 'red' : 'yellow');
       }
 
@@ -12402,7 +12428,9 @@ window.FIFA = window.FIFA || {};
           animState: p.animState, animTimer: p.animTimer,
           diveDir: p.diveDir, hidden: p.hidden
         })),
-        ref: (state.officials && state.officials.ref) ? { ...state.officials.ref } : null
+        ref: (state.officials && state.officials.ref) ? { ...state.officials.ref } : null,
+        linesmen: (state.officials && Array.isArray(state.officials.linesmen))
+          ? state.officials.linesmen.map(lm => ({ ...lm })) : null
       };
     }
 
@@ -12414,6 +12442,11 @@ window.FIFA = window.FIFA || {};
       }
       if (this.snapshot.ref && state.officials && state.officials.ref) {
         Object.assign(state.officials.ref, this.snapshot.ref);
+      }
+      if (this.snapshot.linesmen && state.officials && Array.isArray(state.officials.linesmen)) {
+        for (let i = 0; i < state.officials.linesmen.length && i < this.snapshot.linesmen.length; i++) {
+          Object.assign(state.officials.linesmen[i], this.snapshot.linesmen[i]);
+        }
       }
       this.snapshot = null;
     }
@@ -13442,6 +13475,7 @@ window.FIFA = window.FIFA || {};
         } else if (signal === 'card') {
           ref.whistleTimer = Math.max(ref.whistleTimer || 0, 0.65);
           ref.cardTimer = opts.duration || 2.6;
+          ref.cardDur = ref.cardTimer;
           ref.cardColor = opts.cardColor || 'yellow';
         } else if (signal === 'offside') {
           ref.whistleTimer = Math.max(ref.whistleTimer || 0, 0.9);
@@ -13478,8 +13512,22 @@ window.FIFA = window.FIFA || {};
       const s = this.state;
       if (typeof F.classifyDrama === 'function') {
         try {
-          const res = F.classifyDrama(s, eventType, ctx);
-          if (res && res.tag) return res;
+          const mappedType = eventType === 'penalty_save' ? 'save'
+            : ((eventType === 'fulltime' && ctx.fromShootout) ? 'shootout_win' : eventType);
+          const mappedCtx = {
+            ...ctx,
+            winnerTeam: ctx.winnerTeam != null ? ctx.winnerTeam : ctx.winner
+          };
+          const res = F.classifyDrama(s, mappedType, mappedCtx);
+          if (res && res.tag) {
+            let bs = res.bannerStyle || '';
+            if (res.tag === 'title') bs = 'drama-title';
+            else if (bs === 'epic' || bs === 'gold') bs = 'drama-gold';
+            else if (bs === 'electric') bs = 'drama-electric';
+            else if (bs === 'crimson') bs = 'drama-crimson';
+            else if (bs === 'normal') bs = '';
+            return { ...res, bannerStyle: bs };
+          }
         } catch (e) {}
       }
       // Built-in semantic Drama fallback so banners/audio/camera work cleanly pre-merge!
@@ -13533,8 +13581,18 @@ window.FIFA = window.FIFA || {};
 
     buildOffsideSvgData(claimer, pp) {
       const s = this.state;
-      if (pp && pp.offsideSvgData) return pp.offsideSvgData;
       const atkDir = (pp && pp.atkDir) || F.Actions.getAttackDir(s, claimer.team);
+      if (pp && pp.offsideSvgData) {
+        const base = pp.offsideSvgData;
+        if (!Array.isArray(base.extraPlayers)) {
+          const extraPlayers = s.players
+            .filter(p => p !== claimer && p.name !== base.defenderName && !p.hidden && !p.sentOff && (p.x * atkDir) > 0)
+            .slice(0, 8)
+            .map(p => ({ x: p.x, z: p.z, isAttackerTeam: p.team === claimer.team }));
+          return { ...base, defenderX: base.offsideLineX != null ? base.offsideLineX : base.defenderX, extraPlayers };
+        }
+        return base;
+      }
       const defTeam = 1 - claimer.team;
       const defenders = s.players
         .filter(p => p.team === defTeam && !p.sentOff && !p.hidden)
@@ -13584,7 +13642,7 @@ window.FIFA = window.FIFA || {};
       const queue = s.pendingCards.splice(0, s.pendingCards.length);
       for (let i = 0; i < queue.length; i++) {
         const entry = queue[i];
-        const offender = entry && entry.offender;
+        const offender = entry && (entry.offender || entry.player);
         if (!offender || offender.sentOff) continue;
         const severity = entry.severity || 'yellow';
         const reason = entry.reason || 'DELAYED BOOKING';
@@ -13669,7 +13727,7 @@ window.FIFA = window.FIFA || {};
       if (F.Physics && typeof F.Physics.checkForfeit === 'function') {
         const res = F.Physics.checkForfeit(s);
         if (typeof res === 'number' && (res === 0 || res === 1)) forfeitTeam = res;
-        else if (res && res.forfeit) forfeitTeam = (res.losingTeam ?? res.team ?? -1);
+        else if (res && (res.forfeit || res.forfeitTeam != null)) forfeitTeam = (res.forfeitTeam ?? res.losingTeam ?? res.team ?? -1);
       } else {
         for (let t = 0; t < 2; t++) {
           const active = s.players.filter(p => p.team === t && !p.sentOff).length;
@@ -13949,49 +14007,69 @@ window.FIFA = window.FIFA || {};
       const offenderOwnGoalX = -F.Actions.getAttackDir(s, offender.team) * C.PITCH_HALF_L;
       const inBox = Math.abs(victim.x - offenderOwnGoalX) < C.PEN_BOX_L && Math.abs(victim.z) < C.PEN_BOX_HALF_W;
 
-      // Upgrade reason labels for DOGSO / SPA / Persistent Foul
-      if (meta.isDOGSO) {
+      // Upgrade reason labels for DOGSO / SPA / Persistent Foul (supports both camelCase & UPPERCASE keys)
+      if (meta.isDogso || meta.isDOGSO) {
         severity = 'red';
-        reason = 'DOGSO — Denying Obvious Goal-Scoring Opportunity';
-      } else if (meta.isSPA) {
+        reason = reason || 'DOGSO — Denying Obvious Goal-Scoring Opportunity';
+      } else if (meta.isSpa || meta.isSPA) {
         if (severity === 'minor') severity = 'yellow';
-        reason = 'SPA — Stopping a Promising Attack';
+        reason = reason || 'SPA — Stopping a Promising Attack';
       }
 
-      // Track unified foulCount + foulsCommitted
-      if (!meta.alreadyCounted) {
+      // Track unified foulCount + foulsCommitted + team stats without double-counting!
+      if (!meta.alreadyCounted && !meta.statsCounted) {
         s.stats[offender.team].fouls++;
+      }
+      if (!meta.alreadyCounted && !meta.foulCountApplied) {
         offender.foulCount = (offender.foulCount || offender.foulsCommitted || 0) + 1;
         offender.foulsCommitted = offender.foulCount;
       }
 
       // Upgrade persistent fouling to yellow card!
-      if (severity === 'minor' && (meta.persistent || offender.foulCount >= 3)) {
+      if (severity === 'minor' && (meta.isPersistent || meta.persistent || offender.foulCount >= 3)) {
         severity = 'yellow';
         reason = 'PERSISTENT FOUL';
       }
 
-      // Evaluate IFAB Advantage Law before stopping play (skip if penalty box, straight violent red, or pulled back!)
+      // Evaluate IFAB Advantage Law before stopping play (skip if penalty box, straight violent red, or already evaluated!)
       if (!meta.skipAdvantage && !inBox && severity !== 'red') {
-        const foulData = { offender, victim, severity, reason, meta: { ...meta, alreadyCounted: true }, x: victim.x, z: victim.z, awardTeam };
+        const foulData = {
+          ...meta,
+          offender,
+          victim,
+          offenderTeam: offender.team,
+          severity,
+          reason,
+          inBox,
+          x: victim.x,
+          z: victim.z,
+          awardTeam,
+          minute: Math.floor((s.matchSeconds || 0) / 60) + 1
+        };
         let playAdvantage = false;
+        let handledByPhysics = false;
         if (F.Physics && typeof F.Physics.evaluateAdvantage === 'function') {
-          try { playAdvantage = !!F.Physics.evaluateAdvantage(s, foulData); } catch (e) {}
+          try {
+            playAdvantage = !!F.Physics.evaluateAdvantage(s, foulData);
+            handledByPhysics = playAdvantage;
+          } catch (e) {}
         }
         if (playAdvantage || s.advantage) {
           if (!s.advantage) {
             s.advantage = { team: awardTeam, timer: 2.6, maxTimer: 2.6, foulData, originX: victim.x, originZ: victim.z };
           }
-          if (severity === 'yellow') {
-            if (!Array.isArray(s.pendingCards)) s.pendingCards = [];
-            const alreadyQueued = s.pendingCards.some(c => c.offender === offender);
-            if (!alreadyQueued) {
-              s.pendingCards.push({ offender, severity, reason: `${reason} • DELAYED BOOKING` });
+          if (!handledByPhysics) {
+            if (severity === 'yellow') {
+              if (!Array.isArray(s.pendingCards)) s.pendingCards = [];
+              const alreadyQueued = s.pendingCards.some(c => (c.offender || c.player) === offender);
+              if (!alreadyQueued) {
+                s.pendingCards.push({ player: offender, offender, team: offender.team, severity, reason: `${reason} • DELAYED BOOKING`, fromAdvantage: true });
+              }
             }
+            if (F.audio && typeof F.audio.playAdvantageWhistle === 'function') F.audio.playAdvantageWhistle();
+            this.triggerRefSignal('advantage', { duration: 2.5 });
+            if (this.overlay) this.overlay.addPopup('ADVANTAGE!', victim.x, 2.5, victim.z, '#00e676');
           }
-          if (F.audio && typeof F.audio.playAdvantageWhistle === 'function') F.audio.playAdvantageWhistle();
-          this.triggerRefSignal('advantage', { duration: 2.5 });
-          if (this.overlay) this.overlay.addPopup('ADVANTAGE!', victim.x, 2.5, victim.z, '#00e676');
           return;
         }
       }
@@ -14274,6 +14352,10 @@ window.FIFA = window.FIFA || {};
             diveTargetZ = pen.userDiveZ;
           }
           const faceSign = Math.cos(gk.angle) >= 0 ? 1 : -1;
+          gk.saveTargetX = goalX;
+          gk.saveTargetY = F.clamp(ty, 0.20, C.GOAL_H);
+          gk.saveTargetZ = F.clamp(diveTargetZ, -C.GOAL_HALF_W - 0.5, C.GOAL_HALF_W + 0.5);
+          gk.saveTargetSide = Math.sign(diveTargetZ || 1) * faceSign;
           if (Math.abs(diveTargetZ) > 1.15) {
             gk.animState = ty < 1.15 ? 'dive_low' : 'dive';
             gk.animDur = gk.animState === 'dive_low' ? 0.72 : 0.86;
@@ -14382,19 +14464,30 @@ window.FIFA = window.FIFA || {};
       const s = this.state;
       const pen = s.penalty;
       const isSaved = !scored && reason.includes('SAVED');
+      let liftedViaHush = false;
       if (F.audio && typeof F.audio.liftHush === 'function') {
         F.audio.liftHush(scored ? 'goal' : (isSaved ? 'save' : 'miss'));
+        liftedViaHush = true;
       }
       if (scored) {
-        F.audio.goalRoar();
+        if (!liftedViaHush) F.audio.goalRoar();
         this.renderer.spawnGoalCelebration(pen.attackDir, s.kits[pen.takerTeam].primaryRgb);
-        const drama = this.evaluateDrama('goal', { scoringTeam: pen.takerTeam, scorer: pen.taker, isPenalty: true });
-        if (F.audio && typeof F.audio.playDramaReaction === 'function') {
+        if (!pen.isShootout) {
+          s.score[pen.takerTeam]++;
+        }
+        const isClinchPen = !!(pen.isShootout && s.shootout && s.shootout.round >= 5);
+        const drama = this.evaluateDrama(pen.isShootout ? 'penalty' : 'goal', {
+          scoringTeam: pen.takerTeam,
+          scorer: pen.taker,
+          isPenalty: true,
+          isShootout: pen.isShootout,
+          isClinch: isClinchPen
+        });
+        if (F.audio && typeof F.audio.playDramaReaction === 'function' && drama.tag !== 'normal') {
           F.audio.playDramaReaction(drama.tag, drama.intensity);
         }
         this.showEventBanner(s.teams[pen.takerTeam].name.toUpperCase(), drama.label || 'GOAL!', `${pen.taker.name} CONVERTS!`, 1.7, drama.bannerStyle || '');
         if (!pen.isShootout) {
-          s.score[pen.takerTeam]++;
           const minLabel = this.getMinuteLabel();
           s.scorers[pen.takerTeam].push(`${pen.taker.name} ${minLabel} (P)`);
           this.recordMatchEvent('goal', {
@@ -14412,7 +14505,7 @@ window.FIFA = window.FIFA || {};
         const isClinch = !!(pen.isShootout && s.shootout && s.shootout.round >= 5);
         const drama = this.evaluateDrama('penalty_save', { gk: pen.gk, isClinch });
         if (F.audio && typeof F.audio.playDramaReaction === 'function') {
-          F.audio.playDramaReaction(isSaved ? drama.tag : 'nearMiss', drama.intensity);
+          F.audio.playDramaReaction(isSaved ? (drama.tag === 'normal' ? 'save' : drama.tag) : 'nearMiss', drama.intensity);
         }
         this.showEventBanner(isSaved ? 'GREAT SAVE!' : 'PENALTY MISSED', isClinch && isSaved ? 'CLINCHING SAVE!' : 'NO GOAL!', reason, 1.6, isClinch && isSaved ? 'drama-gold' : '');
       }
@@ -14538,7 +14631,9 @@ window.FIFA = window.FIFA || {};
 
       const bannerHeadline = (drama && drama.label && drama.tag !== 'normal') ? drama.label : 'GOAL!';
       const dramaSub = (drama && drama.subtitle) ? ` • ${drama.subtitle}` : '';
-      const camHoldExtra = F.clamp(drama.camHold || 0, 0, 1.8);
+      const camHoldExtra = drama.camHold > 2.0
+        ? F.clamp(drama.camHold - 2.85, 0, 2.2)
+        : F.clamp(drama.camHold || 0, 0, 1.8);
 
       this.showEventBanner(
         s.teams[scoringTeam].name.toUpperCase(),
@@ -14970,28 +15065,24 @@ window.FIFA = window.FIFA || {};
         if (sp > 0.35 && p.animState === 'idle') {
           p.stridePhase += dt * (4.5 + sp * 1.18);
         }
-        // Realistic individual stamina & cumulative match fatigue for ALL 20 outfield players!
+        // Unified Dual-Layer Fatigue Updater (short-term sprint stamina 0..100 + long-term 90-min energy 0.19..1.0)!
         if (p.role !== 'GK') {
           const isUserSprinting = (p === s.activeUserPlayer && inp.sprint && sp > 2.0);
-          if (isUserSprinting) {
-            p.stamina = Math.max(0, p.stamina - dt * 5.8);
-            p.maxStamina = Math.max(19, p.maxStamina - dt * 0.58);
-          } else if (sp > 6.8) {
-            // High-intensity running drains stamina & erodes recoverable max ceiling for BOTH User & AI!
-            p.stamina = Math.max(0, p.stamina - dt * 3.4);
-            p.maxStamina = Math.max(19, p.maxStamina - dt * 0.42);
-          } else if (sp > 4.4) {
-            p.stamina = Math.max(0, p.stamina - dt * 0.85);
-            p.maxStamina = Math.max(22, p.maxStamina - dt * 0.14);
+          if (F.Physics && typeof F.Physics.updatePlayerFatigue === 'function') {
+            F.Physics.updatePlayerFatigue(p, dt, isUserSprinting, sp, s);
           } else {
-            // Catching breath recovers stamina smoothly up to cumulative match ceiling maxStamina
-            p.stamina = Math.min(p.maxStamina, p.stamina + dt * (sp < 1.5 ? 4.8 : 2.2));
-          }
-          // Sync dual-layer long-term energy (0.19..1.0) bidirectionally with maxStamina!
-          if (typeof p.energy === 'number' && p.energy * 100 < p.maxStamina - 0.5) {
-            p.maxStamina = F.clamp(p.energy * 100, 19, 100);
-            p.stamina = Math.min(p.stamina, p.maxStamina);
-          } else {
+            if (isUserSprinting) {
+              p.stamina = Math.max(0, p.stamina - dt * 5.8);
+              p.maxStamina = Math.max(19, p.maxStamina - dt * 0.58);
+            } else if (sp > 6.8) {
+              p.stamina = Math.max(0, p.stamina - dt * 3.4);
+              p.maxStamina = Math.max(19, p.maxStamina - dt * 0.42);
+            } else if (sp > 4.4) {
+              p.stamina = Math.max(0, p.stamina - dt * 0.85);
+              p.maxStamina = Math.max(22, p.maxStamina - dt * 0.14);
+            } else {
+              p.stamina = Math.min(p.maxStamina, p.stamina + dt * (sp < 1.5 ? 4.8 : 2.2));
+            }
             p.energy = F.clamp(p.maxStamina / 100, 0.19, 1.0);
           }
         }
@@ -15015,15 +15106,16 @@ window.FIFA = window.FIFA || {};
       // Separate overlapping players
       F.Physics.separatePlayers(s.players);
 
-      // Step 3D Ball Physics + Goal / Woodwork / Out-of-Bounds Callbacks
+      // Step 3D Ball Physics + Goal / Woodwork / Out-of-Bounds / IFAB 8s GK Hold Callbacks
+      const prevGkHold = s.gkHoldTimer || 0;
       F.Physics.stepBall(s, dt, {
         onGoal: (side) => this.onGoalScored(side),
         onWoodwork: () => { s.recentWoodworkTimer = 3.2; },
-        onOutOfBounds: (kind, wx, wz) => this.triggerOutOfBounds(kind, wx, wz)
+        onOutOfBounds: (kind, wx, wz) => this.triggerOutOfBounds(kind, wx, wz),
+        onGkHoldViolation: (gk) => this.handleGkHoldViolation(gk)
       });
 
-      // Player-Ball Claim, Tackling, Interceptions, FIFA Law 11 Offside, GK 8s Hold & Goalkeeper Saves
-      const prevGkHold = s.gkHoldTimer || 0;
+      // Player-Ball Claim, Tackling, Interceptions, FIFA Law 11 Offside, IFAB Rules & Goalkeeper Saves
       F.Physics.resolvePlayerBall(s, dt, {
         onClaim: (claimer) => {
           // Check pass completion & full multi-player FIFA Law 11 Offside!
@@ -15071,6 +15163,40 @@ window.FIFA = window.FIFA || {};
           }
         },
         onFoul: (offender, victim, severity, reason, meta) => this.handleFoul(offender, victim, severity, reason, meta),
+        onPullBackFoul: (fd) => {
+          if (fd && fd.offender && fd.victim) {
+            this.handleFoul(fd.offender, fd.victim, fd.severity, fd.reason, { ...fd, skipAdvantage: true, alreadyCounted: true, foulCountApplied: true, statsCounted: true });
+          }
+        },
+        onDoubleTouch: (pl, dtType) => {
+          F.audio.whistle('foul');
+          this.triggerRefSignal('whistle', { duration: 0.9 });
+          s.ball.owner = null;
+          const awardTeam = 1 - pl.team;
+          this.showEventBanner('IFAB LAW 13', 'ILLEGAL DOUBLE TOUCH!', `${pl.name} TOUCHED ${String(dtType || 'SET PIECE').toUpperCase()} TWICE`, 2.0);
+          this.recordMatchEvent('foul', {
+            team: pl.team, playerName: pl.name, playerNum: pl.num,
+            title: `DOUBLE TOUCH: ${pl.name}`, subtitle: `Illegal double-touch on ${dtType || 'set piece'}`
+          });
+          this.processPendingCards();
+          if (s.mode === 'fulltime') return;
+          this.setupSetPiece('freekick', awardTeam, F.clamp(pl.x, -C.PITCH_HALF_L + 5, C.PITCH_HALF_L - 5), F.clamp(pl.z, -C.PITCH_HALF_W + 3, C.PITCH_HALF_W - 3));
+        },
+        onBackpassViolation: (gk) => {
+          F.audio.whistle('foul');
+          this.triggerRefSignal('whistle', { duration: 0.95 });
+          s.ball.owner = null;
+          const awardTeam = 1 - gk.team;
+          const gkSide = Math.sign(gk.x || (-F.Actions.getAttackDir(s, gk.team)));
+          this.showEventBanner('IFAB LAW 12', 'BACKPASS VIOLATION!', `${gk.name} HANDLED DELIBERATE BACKPASS • INDIRECT FK`, 2.1);
+          this.recordMatchEvent('foul', {
+            team: gk.team, playerName: gk.name, playerNum: gk.num,
+            title: `BACKPASS VIOLATION: ${gk.name}`, subtitle: 'Indirect Free Kick Awarded'
+          });
+          this.processPendingCards();
+          if (s.mode === 'fulltime') return;
+          this.setupSetPiece('freekick', awardTeam, gkSide * (C.PITCH_HALF_L - 8.5), F.clamp(gk.z, -9, 9));
+        },
         onGkHoldViolation: (gk) => this.handleGkHoldViolation(gk),
         onSave: (gk) => {
           gk.rating = Math.min(9.9, gk.rating + 0.35);
@@ -15080,7 +15206,7 @@ window.FIFA = window.FIFA || {};
             s.lastSaveEventTime = nowT;
             const drama = this.evaluateDrama('save', { gk });
             if (F.audio && typeof F.audio.playDramaReaction === 'function') {
-              F.audio.playDramaReaction(drama.tag || 'save', drama.intensity || 0.72);
+              F.audio.playDramaReaction(drama.tag === 'normal' ? 'save' : (drama.tag || 'save'), drama.intensity || 0.72);
             }
             this.recordMatchEvent('save', {
               team: gk.team,
@@ -15364,7 +15490,9 @@ window.FIFA = window.FIFA || {};
         } else {
           const canSprint = inp.sprint && p.stamina > 4;
           const driPenalty = hasBall ? (canSprint ? 0.94 : 0.96) : 1.0;
-          const fatigue = p.stamina < 40 ? F.lerp(0.75, 1.0, p.stamina / 40) : 1.0;
+          const pEnergy = typeof F.getPlayerEnergy === 'function' ? F.getPlayerEnergy(p) : 1.0;
+          const energySpeedMul = F.lerp(0.76, 1.0, (pEnergy - 0.19) / 0.81);
+          const fatigue = (p.stamina < 40 ? F.lerp(0.78, 1.0, p.stamina / 40) : 1.0) * energySpeedMul;
           const maxSpeed = paceBase * (canSprint ? 1.24 : 0.90) * driPenalty * fatigue;
 
           let tvx = 0, tvz = 0;
@@ -15640,8 +15768,8 @@ window.FIFA = window.FIFA || {};
       const el = $('eventBanner');
       el.classList.remove('drama-gold', 'drama-crimson', 'drama-electric', 'drama-title');
       if (bannerStyle) {
-        const cls = bannerStyle.startsWith('drama-') ? bannerStyle : `drama-${bannerStyle}`;
-        if (['drama-gold', 'drama-crimson', 'drama-electric', 'drama-title'].includes(cls)) el.classList.add(cls);
+        const mapped = bannerStyle === 'epic' ? 'drama-gold' : (bannerStyle.startsWith('drama-') ? bannerStyle : `drama-${bannerStyle}`);
+        if (['drama-gold', 'drama-crimson', 'drama-electric', 'drama-title'].includes(mapped)) el.classList.add(mapped);
       }
       el.classList.add('show');
       clearTimeout(this.bannerTimeout);
@@ -15900,6 +16028,7 @@ window.FIFA = window.FIFA || {};
 
     returnToMenu() {
       if (this.exporter && this.exporter.recording) this.exporter.stop();
+      if (F.audio && F.audio._hushActive && typeof F.audio._releaseHushQuiet === 'function') F.audio._releaseHushQuiet();
       this.theater.active = false;
       this.state.mode = 'menu';
       $('penHud').classList.remove('show');
@@ -17202,7 +17331,7 @@ window.FIFA = window.FIFA || {};
       const rawDt = Math.min(0.05, (now - this.lastTime) / 1000);
       this.lastTime = now;
 
-      const inp = this.input.poll();
+      const inp = this.input.poll(this.state);
       const s = this.state;
 
       if (s.mode === 'replay') {
